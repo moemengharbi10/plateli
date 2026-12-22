@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PLATELI</title>
-<meta name="claude:search" content="Site de commande de plats riches en protéines pour la livraison, avec la section Bowlita (bowls, burgers, omelettes), des packs de la semaine et des drinks. Le client compose son plat ingrédient par ingrédient et voit chaque ingrédient flotter séparément au-dessus de son assiette, avec prix et macros en direct, puis suit sa livraison. Un espace admin permet de changer le thème, de modifier le menu et de faire avancer les commandes. Style carrelage bleu, lettrage crème arrondi, photos détourées.">
+<meta name="claude:search" content="Site de commande de plats riches en protéines pour la livraison, avec les sections Bowlita (bowls, riz, omelettes), Toasty Toast et Pâtes & Pasta, des packs de la semaine et des drinks. Le client compose son plat ingrédient par ingrédient et voit chaque ingrédient flotter séparément au-dessus de son assiette, avec prix et macros en direct, puis suit sa livraison. Un espace admin permet de changer le thème, de modifier le menu et de faire avancer les commandes. Style carrelage bleu, lettrage crème arrondi, photos détourées.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bagel+Fat+One&family=Fredoka:wght@500;600;700&family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600;700&family=Yellowtail&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bagel+Fat+One&family=Fredoka:wght@500;600;700&family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Yellowtail&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f2f8fb;--surface:#fff;--surface2:#e4f0f6;--ink:#10283a;--muted:#5b7080;--pri:#1c4a6e;--onpri:#fff;--price:#1c4a6e;--tile:#8fc1d9;--grout:#cfe5ef;--tileink:#fdf5dc;--line:rgba(16,40,58,.1);--hot:#e8452c;--fd:'Bagel Fat One','Fredoka',system-ui,sans-serif;--fb:Poppins,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -56,8 +56,8 @@ nav.links a:hover,nav.links a.on{background:var(--surface2)}
 .cartbtn b[hidden]{display:none}
 .cartbtn b{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:99px;background:var(--hot);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
 .menubtn{display:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--surface2)}
-@media(max-width:1180px){.ath .lbl{display:none}}
-@media(max-width:1020px){nav.links{display:none}.menubtn{display:grid;place-items:center;margin-left:auto}.ath .lbl{display:none}header.top .wrap{gap:8px}}
+@media(max-width:1340px){.ath .lbl{display:none}}
+@media(max-width:1180px){nav.links{display:none}.menubtn{display:grid;place-items:center;margin-left:auto}.ath .lbl{display:none}header.top .wrap{gap:8px}}
 nav.links.open{display:flex;position:absolute;top:70px;left:0;right:0;flex-direction:column;background:var(--surface);padding:12px;box-shadow:0 20px 40px -20px rgba(0,0,0,.3)}
 </style>
 <header class="top" id="hdr">
@@ -65,10 +65,12 @@ nav.links.open{display:flex;position:absolute;top:70px;left:0;right:0;flex-direc
     <a class="logo" href="#accueil" aria-label="PLATELI, accueil">P<i>la</i>TE<i>l</i>I</a>
     <nav class="links" id="nav">
       <a href="#bowls" data-nav="bowls">Bowlita</a>
-      <a href="#packs" data-nav="packs">Packs</a>
+      <a href="#toasts" data-nav="toasts">Toasty Toast</a>
+      <a href="#pasta" data-nav="pasta">Pâtes</a>
       <a href="#compose" data-nav="compose">Compose ton plat</a>
-      <a href="#drinks" data-nav="drinks">Nos drinks</a>
-      <a href="#suivi" data-nav="suivi">Suivre ma commande</a>
+      <a href="#packs" data-nav="packs">Packs</a>
+      <a href="#drinks" data-nav="drinks">Drinks</a>
+      <a href="#suivi" data-nav="suivi">Suivi</a>
     </nav>
     <button class="ath" id="athBtn" aria-pressed="false" title="Mode athlète : trie par protéines et affiche l'objectif 40 g"><span class="sw"></span><span class="lbl">Mode athlète</span></button>
     <button class="menubtn" id="menuBtn" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
@@ -229,6 +231,78 @@ nav.links.open{display:flex;position:absolute;top:70px;left:0;right:0;flex-direc
   </div>
 </section>
 
+<!-- ================================================================ TOASTY TOAST -->
+<style>
+#toasts{background:#fff7e3;color:#1d1a14}
+.tposter{position:relative;overflow:hidden;border-radius:34px;background:radial-gradient(120% 90% at 50% 40%,#ffc93c 0%,#f5a70f 75%);padding:clamp(24px,4vw,52px);min-height:clamp(420px,46vw,560px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:20px;margin-bottom:28px}
+.tposter h2{font-family:'Bagel Fat One',Fredoka,sans-serif;font-size:clamp(70px,10.5vw,150px);line-height:.82;color:#141210;letter-spacing:-1px;position:relative;z-index:2}
+.tposter h2 span{display:block;margin-left:clamp(30px,7vw,110px)}
+.tposter p{position:relative;z-index:2;max-width:34ch;margin:22px 0 18px;font-weight:600;color:#2a1f08;font-size:17px}
+.tposter .btn{background:#141210;color:#ffd75a}
+.tfloat{position:relative;height:100%;min-height:340px}
+.tfloat img{position:absolute;filter:drop-shadow(0 18px 16px rgba(80,40,0,.3));animation:bob 5s ease-in-out infinite}
+.tfloat .f1{width:56%;left:22%;top:26%;animation-delay:-1s;transform:rotate(-8deg)}
+.tfloat .f2{width:30%;left:4%;top:4%;animation-delay:-2s}
+.tfloat .f3{width:34%;right:0;top:8%;animation-delay:-3.2s}
+.tfloat .f4{width:22%;left:6%;bottom:6%;animation-delay:-.5s}
+.tfloat .f5{width:26%;right:6%;bottom:2%;animation-delay:-4s}
+.tposter .crumb{position:absolute;border-radius:3px;background:#c77a20;opacity:.7}
+.tgrid .card .vis.cover{padding:0;height:250px;background:#e9d9b8}
+.tgrid .card .vis.cover img{width:100%;height:100%;object-fit:cover}
+#toasts .card{box-shadow:0 1px 0 rgba(0,0,0,.06),0 20px 40px -30px rgba(80,40,0,.5)}
+@media(max-width:760px){.tposter{grid-template-columns:1fr}.tfloat{min-height:300px}}
+</style>
+<section class="band" id="toasts">
+  <div class="wrap">
+    <div class="tposter">
+      <div>
+        <h2>Toasty<span>Toast</span></h2>
+        <p>Pain au levain grillé minute, œufs, avocat, fromage fondu… Des toasts riches en protéines, du petit-déj jusqu'au soir.</p>
+        <button class="btn" data-base="toast">Compose ton toast</button>
+      </div>
+      <div class="tfloat" aria-hidden="true">
+        <img class="f1" src="img/toast-slice.webp" alt=""><img class="f2" src="img/oeuf.webp" alt=""><img class="f3" src="img/fromage-trous.webp" alt="">
+        <img class="f4" src="img/epinard.webp" alt=""><img class="f5" src="img/tomate-tranche.webp" alt="">
+      </div>
+    </div>
+    <div class="grid tgrid" id="toastGrid"></div>
+  </div>
+</section>
+
+<!-- ================================================================ PATES & PASTA -->
+<style>
+#pasta{background:#a9ddd6;color:#5a0d14}
+.pmenu{position:relative;border-radius:34px;background:#9fd6cf;padding:clamp(24px,4vw,52px);margin-bottom:28px;overflow:hidden}
+.pmenu .k{display:block;text-align:center;font-family:'Playfair Display',Georgia,serif;font-weight:700;letter-spacing:.35em;color:#c8202f;font-size:clamp(18px,2vw,24px)}
+.pmenu h2{font-family:'Playfair Display',Georgia,serif;font-weight:900;text-align:center;font-size:clamp(56px,9vw,120px);line-height:1;color:#c8202f;margin-top:4px}
+.pmenu h2 i{font-weight:700;font-size:.62em;margin:0 .12em;vertical-align:.18em}
+.zig{display:grid;gap:clamp(6px,1.5vw,16px);margin-top:clamp(14px,2.5vw,30px)}
+.zrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(10px,3vw,40px)}
+.zrow:nth-child(even) .zim{order:2}
+.zim{border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.zim img{max-height:clamp(150px,19vw,240px);width:auto;max-width:100%;filter:drop-shadow(0 22px 18px rgba(20,60,55,.35));transition:transform .25s}
+.zim:hover img{transform:translateY(-6px) rotate(-2deg)}
+.ztxt b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:clamp(26px,3.4vw,42px);line-height:1.05;color:#c8202f}
+.ztxt span{display:block;margin-top:8px;color:#3d1418;font-weight:600;font-size:15px}
+.ztxt em{font-style:normal;color:#c8202f;font-weight:700}
+.pgrid .card .vis.pic{--bg-card:#bfe6e0!important}
+#pasta .card h3{font-family:'Playfair Display',Georgia,serif;font-weight:700;color:#5a0d14}
+#pasta .btn{background:#c8202f;color:#fff}#pasta .btn.ghost{background:#fff;color:#5a0d14}
+#pasta .price{color:#c8202f}
+@media(max-width:600px){.zrow{grid-template-columns:1fr 1fr}.ztxt b{font-size:22px}}
+</style>
+<section class="band" id="pasta">
+  <div class="wrap">
+    <div class="pmenu">
+      <span class="k">MENU</span>
+      <h2>Pâtes <i>&amp;</i> Pasta</h2>
+      <div class="zig" id="zig"></div>
+      <p style="text-align:center;margin:24px 0 0"><button class="btn" data-base="pates">Compose tes pâtes</button></p>
+    </div>
+    <div class="grid pgrid" id="pastaGrid"></div>
+  </div>
+</section>
+
 <!-- ================================================================ COMPOSE -->
 <style>
 #compose{background:var(--surface2)}
@@ -348,7 +422,7 @@ footer .box a{color:#fff}
 </style>
 <footer class="tiles">
   <div class="wrap">
-    <div><span class="logo">P<i>la</i>TE<i>l</i>I</span><p style="margin-top:10px;font-weight:600;color:var(--tiletext)">Bowls protéinés, burgers et omelettes, livrés.</p></div>
+    <div><span class="logo">P<i>la</i>TE<i>l</i>I</span><p style="margin-top:10px;font-weight:600;color:var(--tiletext)">Bowls, toasts, pâtes et omelettes protéinés, livrés.</p></div>
     <div class="box"><h4>Livraison</h4><p>Frais fixes : <b id="feeFoot">2,000 DT</b> par commande.</p><p id="hoursFoot" style="margin-top:6px"></p></div>
     <div class="box"><h4>Ta commande</h4><p><a href="#suivi">Suivre ma livraison</a></p><p style="margin-top:6px"><a href="#admin">Espace admin</a></p></div>
   </div>
@@ -605,12 +679,14 @@ const I = (p) => "img/" + p;
 // q = portion in grams (cooked weight where it applies); per = [protein g, kcal, carbs g, fat g] per 100 g
 // Values: usual figures from the USDA FoodData Central and Ciqual tables (indicative).
 const DEFAULT_INGS = [
-  { g: "base", id: "burger", n: "Burger", d: "Pain brioché", q: 80, per: [9.0, 290, 49.0, 6.0], p: 6000, img: I("bun-top.webp"), w: 64 },
   { g: "base", id: "bowl", n: "Bowl verdure", d: "Chou kale et mesclun", q: 80, per: [2.2, 33, 5.2, 0.9], p: 5500, img: I("bowlita.webp"), w: 84 },
   { g: "base", id: "riz", n: "Riz basmati", d: "Cuit", q: 200, per: [2.7, 130, 28.2, 0.3], p: 5000, img: ART.riz, w: 80 },
   { g: "base", id: "omelette", n: "Omelette 3 œufs", d: "3 œufs + 5 g d'huile", q: 155, per: [12.2, 167, 0.7, 12.4], p: 6500, img: I("omelette.webp"), w: 74 },
+  { g: "base", id: "toast", n: "Toast au levain", d: "2 tranches grillées", q: 90, per: [10.8, 272, 51.9, 2.4], p: 4000, img: I("toast-slice.webp"), w: 62 },
+  { g: "base", id: "pates", n: "Pâtes", d: "Penne cuites", q: 200, per: [5.8, 158, 30.9, 0.9], p: 5500, img: I("pasta-mac.webp"), w: 80 },
   { g: "prot", id: "steak", n: "Steak haché", d: "Bœuf 15 % MG, poids cuit", q: 100, per: [25.9, 250, 0, 15.6], p: 5500, img: I("steak.webp"), w: 62, max: 3 },
   { g: "prot", id: "poulet", n: "Poulet grillé", d: "Blanc sans peau, poids cuit", q: 120, per: [31.0, 165, 0, 3.6], p: 5000, img: I("poulet.webp"), w: 60, mh: 110, max: 3 },
+  { g: "prot", id: "oeuf", n: "Œuf", d: "1 gros œuf, cuit", q: 50, per: [12.6, 143, 0.7, 9.5], p: 1200, img: I("oeuf.webp"), w: 40, mh: 90, max: 3 },
   { g: "prot", id: "bacon", n: "Bacon croustillant", d: "2 tranches, poids cuit", q: 20, per: [37.0, 541, 1.4, 41.8], p: 3000, img: I("bacon.webp"), w: 70, max: 2 },
   { g: "leg", id: "salade", n: "Salade romaine", q: 30, per: [1.2, 17, 3.3, 0.3], p: 500, img: I("salade.webp"), w: 70, max: 2 },
   { g: "leg", id: "tomate", n: "Tomate", q: 50, per: [0.9, 18, 3.9, 0.2], p: 800, img: I("tomate-tranche.webp"), w: 58, max: 2 },
@@ -620,14 +696,17 @@ const DEFAULT_INGS = [
   { g: "leg", id: "champignons", n: "Champignons", d: "Sautés", q: 60, per: [3.1, 26, 3.3, 0.8], p: 1500, img: I("champignons.webp"), w: 48, mh: 90, max: 2 },
   { g: "leg", id: "carottes", n: "Carottes", q: 50, per: [0.9, 41, 9.6, 0.2], p: 800, img: I("carottes.webp"), stack: I("carottes-h.webp"), w: 52, mh: 74, max: 2 },
   { g: "leg", id: "avocat", n: "Avocat", q: 50, per: [2.0, 160, 8.5, 14.7], p: 3000, img: I("avocat.webp"), w: 36, mh: 96, max: 2 },
+  { g: "leg", id: "epinards", n: "Pousses d'épinard", q: 20, per: [2.9, 23, 3.6, 0.4], p: 800, img: I("epinard.webp"), w: 26, mh: 80, max: 2 },
   { g: "leg", id: "mais", n: "Maïs doux", q: 50, per: [3.3, 86, 19.0, 1.4], p: 1000, img: ART.mais, w: 46, max: 2 },
   { g: "from", id: "cheddar", n: "Cheddar fondu", d: "1 tranche", q: 20, per: [24.9, 403, 1.3, 33.1], p: 2000, img: I("cheddar.webp"), w: 64, max: 2 },
   { g: "from", id: "mozzarella", n: "Mozzarella", q: 30, per: [22.2, 300, 2.2, 22.4], p: 2500, img: ART.mozza, w: 52, max: 2 },
   { g: "from", id: "gruyere", n: "Gruyère", q: 20, per: [29.8, 413, 0.4, 32.3], p: 2500, img: ART.gruyere, w: 50, max: 2 },
+  { g: "from", id: "emmental", n: "Emmental", d: "1 tranche", q: 20, per: [27.0, 380, 1.4, 29.0], p: 2000, img: I("fromage-trous.webp"), w: 50, max: 2 },
   { g: "from", id: "parmesan", n: "Parmesan", d: "Copeaux", q: 15, per: [35.8, 392, 3.2, 25.8], p: 2000, img: ART.parmesan, w: 48, max: 2 },
   { g: "sauce", id: "s-chili", n: "Sweet chili", q: 20, per: [0.4, 230, 55, 0.5], p: 800, img: I("sauce-chili.webp"), max: 1 },
   { g: "sauce", id: "s-samourai", n: "Samouraï", q: 20, per: [1.0, 600, 4, 64], p: 800, img: I("sauce-samourai.webp"), max: 1 },
   { g: "sauce", id: "s-piquante", n: "Piquante maison", q: 20, per: [2.0, 60, 9, 1.5], p: 800, img: I("sauce-piquante.webp"), max: 1 },
+  { g: "sauce", id: "s-pesto", n: "Pesto basilic", q: 15, per: [5.0, 450, 6.0, 45.0], p: 1000, img: I("pesto.webp"), max: 1 },
   { g: "sauce", id: "s-ranch", n: "Ranch", q: 20, per: [1.3, 430, 6, 44], p: 800, img: I("sauce-ranch.webp"), max: 1 },
 ];
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -643,13 +722,19 @@ const GROUPS = [
 ];
 const DEFAULT_DISHES = [
   { id: "d1", pic: I("bowlita.webp"), n: "Bowl poulet avocat", d: "Verdure, poulet grillé, avocat, maïs, concombre, oignon rouge, sauce ranch.", p: 18500, base: "bowl", ing: { poulet: 1, avocat: 1, mais: 1, concombre: 1, "oignon-rouge": 1, "s-ranch": 1 }, cat: "bowl", on: true },
-  { id: "d2", n: "Burger PLATELI", d: "Steak haché, cheddar fondu, bacon, romaine, tomate, oignon rouge, samouraï.", p: 19500, base: "burger", ing: { salade: 1, tomate: 1, "oignon-rouge": 1, cheddar: 1, bacon: 1, steak: 1, "s-samourai": 1 }, cat: "burger", on: true },
   { id: "d3", pic: I("bowl-steak.webp"), n: "Riz steak power", d: "Riz basmati, double steak haché, champignons, oignon vert, sauce piquante.", p: 22000, base: "riz", ing: { steak: 2, champignons: 1, "oignon-vert": 1, "s-piquante": 1 }, cat: "riz", on: true },
   { id: "d4", pic: I("omelette.webp"), n: "Omelette protéinée", d: "Trois œufs, champignons, cheddar, tomate et oignon vert.", p: 12000, base: "omelette", ing: { champignons: 1, cheddar: 1, tomate: 1, "oignon-vert": 1 }, cat: "omelette", on: true },
   { id: "d5", n: "Riz poulet sweet chili", d: "Riz basmati, poulet grillé, carottes, oignon vert, sweet chili.", p: 16500, base: "riz", ing: { poulet: 1, carottes: 1, "oignon-vert": 1, "s-chili": 1 }, cat: "riz", on: true },
-  { id: "d6", n: "Double burger athlète", d: "Deux steaks, double cheddar, romaine, tomate. Pour les grosses séances.", p: 24000, base: "burger", ing: { salade: 1, tomate: 1, cheddar: 2, steak: 2 }, cat: "burger", on: true },
   { id: "d7", n: "Bowl sèche", d: "Verdure, double poulet grillé, concombre, tomate, carottes, sauce piquante.", p: 19000, base: "bowl", ing: { poulet: 2, concombre: 1, tomate: 1, carottes: 1, "s-piquante": 1 }, cat: "bowl", on: true },
   { id: "d8", pic: I("bowl-summer.webp"), n: "Bowl veggie mozza", d: "Verdure, mozzarella, avocat, maïs, concombre, carottes, sweet chili.", p: 14000, base: "bowl", ing: { mozzarella: 1, avocat: 1, mais: 1, concombre: 1, carottes: 1, "s-chili": 1 }, cat: "veggie", on: true },
+  { id: "t1", pic: I("toast-avocat-oeuf.jpg"), n: "Toast avocat œuf", d: "Pain au levain grillé, avocat écrasé, œuf au plat, tomates.", p: 11500, base: "toast", ing: { avocat: 1, oeuf: 1, tomate: 1 }, cat: "toast", on: true },
+  { id: "t2", pic: I("toast-double-oeuf.jpg"), n: "Double toast œufs au plat", d: "Deux toasts, avocat, deux œufs au plat, tomates et coriandre.", p: 13500, base: "toast", ing: { avocat: 1, oeuf: 2, tomate: 1 }, cat: "toast", on: true },
+  { id: "t3", pic: I("toast-oeufs-durs.jpg"), n: "Toast œufs durs avocat", d: "Avocat écrasé, trois œufs durs en tranches, piment et poivre.", p: 13000, base: "toast", ing: { avocat: 1, oeuf: 3 }, cat: "toast", on: true },
+  { id: "t4", pic: I("toast-croque-pesto.jpg"), n: "Croque mozza pesto", d: "Toast grillé, mozzarella fondue, pesto basilic, pousses d'épinard.", p: 12500, base: "toast", ing: { mozzarella: 2, "s-pesto": 1, epinards: 1 }, cat: "toast", on: true },
+  { id: "t5", pic: I("toast-brouilles.jpg"), n: "Toast œufs brouillés", d: "Trois œufs brouillés crémeux sur pain au levain, oignon vert.", p: 11000, base: "toast", ing: { oeuf: 3, "oignon-vert": 1 }, cat: "toast", on: true },
+  { id: "pa1", pic: I("pasta-arrabbiata.webp"), n: "Penne arrabbiata poulet", d: "Penne, sauce tomate piquante, poulet grillé, parmesan.", p: 19500, base: "pates", ing: { poulet: 1, "s-piquante": 1, parmesan: 1 }, cat: "pasta", on: true },
+  { id: "pa2", pic: I("pasta-mac.webp"), n: "Mac & cheese protéiné", d: "Penne, double cheddar fondu, emmental gratiné.", p: 15500, base: "pates", ing: { cheddar: 2, emmental: 1 }, cat: "pasta", on: true },
+  { id: "pa3", pic: I("pasta-pesto.webp"), n: "Pâtes pesto poulet", d: "Penne au pesto basilic, poulet grillé, parmesan.", p: 19000, base: "pates", ing: { poulet: 1, "s-pesto": 1, parmesan: 1 }, cat: "pasta", on: true },
 ];
 const DEFAULT_DRINKS = [
   { id: "k1", n: "Shake chocolat protéiné", d: "250 ml de lait demi-écrémé, 30 g de whey chocolat, 1 banane.", p: 9500, m: [33.6, 324], c: ["#8a5a3b", "#4e2c1a"], lid: true, on: true },
@@ -662,11 +747,13 @@ const DEFAULT_DRINKS = [
   { id: "k8", n: "Eau minérale 0,5 L", d: "", p: 1000, m: [0, 0], c: ["#e6f4fb", "#bcdcec"], on: true },
 ];
 const DEFAULT_PACKS = [
-  { id: "p1", n: "Pack prise de masse", d: "5 plats riches en protéines : riz steak power ×2, double burger athlète, riz poulet sweet chili, bowl poulet avocat.", dishes: ["d3", "d3", "d6", "d5", "d1"], p: 89000, sleeve: "#c6d93a", on: true },
+  { id: "p1", n: "Pack prise de masse", d: "5 plats riches en protéines : riz steak power ×2, pâtes pesto poulet, riz poulet sweet chili, bowl poulet avocat.", dishes: ["d3", "d3", "pa3", "d5", "d1"], p: 89000, sleeve: "#c6d93a", on: true },
   { id: "p2", n: "Pack sèche", d: "5 plats légers et protéinés : bowl sèche ×3, omelette protéinée ×2.", dishes: ["d7", "d7", "d7", "d4", "d4"], p: 75000, sleeve: "#f07d2a", on: true },
-  { id: "p3", n: "Pack découverte", d: "3 plats pour goûter PLATELI : burger PLATELI, bowl poulet avocat, bowl veggie mozza.", dishes: ["d2", "d1", "d8"], p: 48000, sleeve: "#d63a2c", on: true },
+  { id: "p3", n: "Pack découverte", d: "3 plats pour goûter PLATELI : bowl poulet avocat, toast avocat œuf, penne arrabbiata poulet.", dishes: ["d1", "t1", "pa1"], p: 44000, sleeve: "#d63a2c", on: true },
 ];
-const CATS = [["all", "Tout"], ["ath", "Athlète 40 g+"], ["bowl", "Bowls"], ["burger", "Burgers"], ["riz", "Riz"], ["omelette", "Omelettes"], ["veggie", "Végé"]];
+const CATS = [["all", "Tout"], ["ath", "Athlète 40 g+"], ["bowl", "Bowls"], ["riz", "Riz"], ["omelette", "Omelettes"], ["veggie", "Végé"]];
+const DISH_CATS = [["bowl", "Bowls"], ["riz", "Riz"], ["omelette", "Omelettes"], ["veggie", "Végé"], ["toast", "Toasty Toast"], ["pasta", "Pâtes"]];
+const isBowlita = (d) => d.cat !== "toast" && d.cat !== "pasta";
 
 // ================================================================ theme (same idea as QOFFI's menu-theme.ts)
 const PRESETS = [
@@ -682,7 +769,7 @@ const PRESETS = [
   { id: "nuit", n: "Nuit", primary: "#9fd4ec", accent: "#22465e", mode: "dark" },
 ];
 const FONTS = { fun: { n: "Fun", d: "'Bagel Fat One','Fredoka',system-ui,sans-serif", b: "Poppins,system-ui,sans-serif" }, modern: { n: "Moderne", d: "Poppins,system-ui,sans-serif", b: "Poppins,system-ui,sans-serif" }, rounded: { n: "Arrondie", d: "Fredoka,ui-rounded,system-ui,sans-serif", b: "Fredoka,ui-rounded,system-ui,sans-serif" } };
-const HEROES = [{ id: "affiche", n: "Affiche", img: I("hero.jpg") }, { id: "flottant", n: "Burger flottant", img: I("steak.webp") }, { id: "simple", n: "Simple", img: null }];
+const HEROES = [{ id: "affiche", n: "Affiche", img: I("hero.jpg") }, { id: "flottant", n: "Bowl flottant", img: I("bowlita.webp") }, { id: "simple", n: "Simple", img: null }];
 const DEFAULT_THEME = { preset: "piscine", primary: "#1c4a6e", accent: "#8fc1d9", mode: "light", font: "fun", layout: "grid", hero: "affiche" };
 const HEX = /^#[0-9a-f]{6}$/i;
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -744,6 +831,12 @@ const S = {
 S.ings = S.ings.filter((i) => i.id !== "feta" || i.custom);
 DEFAULT_INGS.forEach((d, k) => { const x = S.ings.find((i) => i.id === d.id); if (!x) { const after = S.ings.findLastIndex((i) => i.g === d.g); S.ings.splice(after + 1, 0, clone(d)); } else if (!x.custom && x.img !== d.img) { x.img = d.img; x.w = d.w; x.mh = d.mh; } });
 S.dishes.forEach((d) => { const def = DEFAULT_DISHES.find((x) => x.id === d.id); if (def) { d.pic = def.pic; d.anchor = def.anchor; } });
+// v7: burgers replaced by Toasty Toast; new Pâtes & Pasta section
+S.ings = S.ings.filter((i) => i.id !== "burger" || i.custom);
+S.dishes = S.dishes.filter((d) => !["d2", "d6"].includes(d.id) && d.base !== "burger");
+DEFAULT_DISHES.forEach((d) => { if (!S.dishes.some((x) => x.id === d.id)) S.dishes.push(clone(d)); });
+S.packs.forEach((k, n) => { if (k.dishes.some((id) => !S.dishes.some((d) => d.id === id))) { const def = DEFAULT_PACKS.find((x) => x.id === k.id); if (def) S.packs[n] = clone(def); } });
+if (S.cmp.base === "burger") S.cmp.base = "bowl";
 // v3: precise nutrition from grams
 S.ings.forEach((x) => { const d = DEFAULT_INGS.find((i) => i.id === x.id); if (!x.per) { if (d) { x.per = [...d.per]; x.q = d.q; x.d = d.d; } else { x.q = 100; x.per = [...x.m]; } } calcM(x); });
 const GORD = GROUPS.map((g) => g.id), dIdx = (id) => { const k = DEFAULT_INGS.findIndex((d) => d.id === id); return k < 0 ? 999 : k; };
@@ -758,7 +851,7 @@ if (!S.orders) {
   S.orders = [
     { id: "PL-1041", at: now - 26 * 60000, name: "Yassine (exemple)", phone: "55 000 111", addr: "Rue de Marseille, Centre-ville", pay: "Espèces", items: [{ k: "d", ref: "d3", n: "Riz steak power", q: 1, p: 22000 }, { k: "k", ref: "k1", n: "Shake chocolat protéiné", q: 1, p: 9500 }], fee: 2000, status: 2, sample: true },
     { id: "PL-1042", at: now - 12 * 60000, name: "Amira (exemple)", phone: "55 000 222", addr: "Avenue Habib Bourguiba, Bloc B", pay: "Carte à la livraison", items: [{ k: "d", ref: "d1", n: "Bowl poulet avocat", q: 2, p: 18500 }], fee: 2000, status: 1, sample: true },
-    { id: "PL-1043", at: now - 3 * 60000, name: "Karim (exemple)", phone: "55 000 333", addr: "Cité Ennasr, Immeuble 4", pay: "Espèces", items: [{ k: "c", n: "Ma création · Burger", q: 1, p: 21300, sel: { base: "burger", ing: { steak: 2, cheddar: 1, salade: 1, "s-samourai": 1 } } }], fee: 2000, status: 0, sample: true },
+    { id: "PL-1043", at: now - 3 * 60000, name: "Karim (exemple)", phone: "55 000 333", addr: "Cité Ennasr, Immeuble 4", pay: "Espèces", items: [{ k: "c", n: "Ma création · Toast", q: 1, p: 12200, sel: { base: "toast", ing: { oeuf: 2, avocat: 1, emmental: 1 } } }], fee: 2000, status: 0, sample: true },
   ];
 }
 const persist = () => { save("ings", S.ings); save("dishes", S.dishes); save("drinks", S.drinks); save("packs", S.packs); };
@@ -850,7 +943,8 @@ function renderHero(root = document, t = S.theme) {
   hero.classList.toggle("simple", t.hero === "simple");
   const pic = $(".pic", hero);
   if (t.hero === "affiche") pic.innerHTML = `<img class="poster" src="${I("hero.jpg")}" alt="Bowl PLATELI sur un mur carrelé bleu">`;
-  else if (t.hero === "flottant") pic.innerHTML = `<div class="stage floatstage">${stackHTML({ base: "burger", ing: { salade: 1, tomate: 1, "oignon-rouge": 1, cheddar: 1, bacon: 1, steak: 1, "s-samourai": 1, "s-ranch": 1 } })}</div>`;
+  else if (t.hero === "flottant") pic.innerHTML = `<div class="stage floatstage">${stackHTML({ base: "bowl", dishImg: I("bowlita.webp"), ing: { poulet: 1, avocat: 1, tomate: 1, mais: 1, "s-ranch": 1 } })}</div>`;
+  else if (false) pic.innerHTML = `<div class="stage floatstage">${stackHTML({ base: "burger", ing: { salade: 1, tomate: 1, "oignon-rouge": 1, cheddar: 1, bacon: 1, steak: 1, "s-samourai": 1, "s-ranch": 1 } })}</div>`;
   else pic.innerHTML = "";
   fitStacks(hero);
 }
@@ -861,9 +955,10 @@ function dishCard(d, i = 0) {
   const [pr, kc] = dishMacros(d);
   const off = !d.on || [d.base, ...Object.keys(d.ing)].some((id) => ING(id) && ING(id).on === false);
   const src = d.photo || d.pic;
-  const vis = src ? `<img class="bowlpic ${d.photo ? "" : esc(d.anchor || "")}" src="${esc(src)}" alt="${esc(d.n)}">` : `<div class="stage">${stackHTML({ base: d.base, ing: d.ing }, { compact: true })}</div>`;
+  const cover = d.cat === "toast" && src;
+  const vis = cover ? `<img src="${esc(src)}" alt="${esc(d.n)}" loading="lazy">` : src ? `<img class="bowlpic ${d.photo ? "" : esc(d.anchor || "")}" src="${esc(src)}" alt="${esc(d.n)}">` : `<div class="stage">${stackHTML({ base: d.base, ing: d.ing }, { compact: true })}</div>`;
   return `<article class="card ${off ? "off" : ""}">
-    <div class="vis ${src ? "pic" : ""}" style="--bg-card:${CARD_BG[i % 3]}"><div class="badges"><span class="tag p">${g1(pr)} g de protéines</span></div>${pr >= 40 ? `<span class="tag ath2">Athlète</span>` : ""}${vis}</div>
+    <div class="vis ${cover ? "cover" : src ? "pic" : ""}" style="--bg-card:${CARD_BG[i % 3]}"><div class="badges"><span class="tag p">${g1(pr)} g de protéines</span></div>${pr >= 40 ? `<span class="tag ath2">Athlète</span>` : ""}${vis}</div>
     <div class="body"><h3>${esc(d.n)}</h3><p class="desc">${esc(d.d)}</p>
       <div class="macros"><span><b>${g1(pr)} g</b> prot.</span><span><b>${kc}</b> kcal</span><span><b>${g1(dishWeight(d))} g</b></span></div>
       <div class="row"><span class="price">${dt(d.p)}</span>${off ? `<span class="tag">Indisponible</span>` : `<button class="btn ghost sm" data-custom="${esc(d.id)}">+ Options</button><button class="btn sm" data-add="${esc(d.id)}" aria-label="Ajouter ${esc(d.n)}">Ajouter</button>`}</div>
@@ -872,7 +967,7 @@ function dishCard(d, i = 0) {
 function visibleDishes(cat = S.cat) {
   const meat = ["steak", "poulet", "bacon"];
   const inCat = (d) => cat === "all" || (cat === "ath" ? dishMacros(d)[0] >= 40 : cat === "bowl" ? d.cat === "bowl" || d.cat === "veggie" || d.base === "bowl" : cat === "veggie" ? !meat.some((m) => d.ing[m]) : d.cat === cat);
-  let list = S.dishes.filter(inCat);
+  let list = S.dishes.filter((d) => isBowlita(d) && inCat(d));
   if (S.ath) list = [...list].sort((a, b) => dishMacros(b)[0] - dishMacros(a)[0]);
   return list;
 }
@@ -884,6 +979,15 @@ function renderDishes() {
   $("#trio").innerHTML = stars.map((d) => `<button class="tb" data-custom="${esc(d.id)}" aria-label="${esc(d.n)} : ajouter des options"><span class="im"><img src="${esc(d.photo || d.pic)}" alt=""></span><span class="cap"><b>${esc(d.n)}</b><span><span class="pp">${g1(dishMacros(d)[0])} g de protéines · </span><em>${dt(d.p)}</em></span></span></button>`).join("");
   g.innerHTML = list.length ? list.map((d, i) => dishCard(d, i)).join("") : `<p class="muted">Aucun plat dans cette catégorie pour le moment.</p>`;
   fitStacks(g);
+  const sortP = (l) => S.ath ? [...l].sort((a, b) => dishMacros(b)[0] - dishMacros(a)[0]) : l;
+  const toasts = sortP(S.dishes.filter((d) => d.cat === "toast"));
+  const tg = $("#toastGrid"); tg.classList.toggle("list", S.theme.layout === "list");
+  tg.innerHTML = toasts.map((d, i) => dishCard(d, i)).join("") || `<p class="muted">Aucun toast pour le moment.</p>`;
+  const pastas = sortP(S.dishes.filter((d) => d.cat === "pasta"));
+  const pg = $("#pastaGrid"); pg.classList.toggle("list", S.theme.layout === "list");
+  pg.innerHTML = pastas.map((d, i) => dishCard(d, i)).join("") || `<p class="muted">Aucune pâte pour le moment.</p>`;
+  $("#zig").innerHTML = pastas.filter((d) => d.on && (d.photo || d.pic)).slice(0, 3).map((d) => `<div class="zrow"><button class="zim" data-custom="${esc(d.id)}" aria-label="${esc(d.n)} : ajouter des options"><img src="${esc(d.photo || d.pic)}" alt=""></button><div class="ztxt"><b>${esc(d.n)}</b><span>${g1(dishMacros(d)[0])} g de protéines · <em>${dt(d.p)}</em></span></div></div>`).join("");
+  fitStacks(tg); fitStacks(pg);
 }
 
 // ================================================================ customer: compose
@@ -1086,7 +1190,7 @@ function adminOrders(m) {
   m.innerHTML = `<h1>Commandes</h1><p class="sub">Faites avancer chaque commande : le client voit l'étape en direct sur « Suivre ma commande ».</p>
     <div class="kan">${STATUS.map((s, i) => { const list = S.orders.filter((o) => statusOf(o) === i).sort((a, b) => b.at - a.at); return `<div class="col"><h4>${s}<span>${list.length}</span></h4>${list.map((o) => `<div class="oc"><b>${esc(o.id)}</b> · ${new Date(o.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}<br>${esc(o.name)} · ${esc(o.phone)}<br><span style="color:#6f7f8a">${esc(o.addr)}</span><ul>${o.items.map((c) => `<li>${c.q} × ${esc(c.n)}${c.sel ? ` (${esc(selText(c.sel))})` : ""}</li>`).join("")}</ul>${o.note ? `<i>« ${esc(o.note)} »</i><br>` : ""}<b>${dt(o.items.reduce((a, c) => a + c.p * c.q, 0) + o.fee)}</b> · ${esc(o.pay)}${i < 3 ? `<button class="abtn" data-adv="${esc(o.id)}">Passer à : ${STATUS[i + 1]}</button>` : ""}</div>`).join("")}</div>`; }).join("")}</div>`;
 }
-function imgPick(kind, id) { return `<label class="th" title="Changer la photo"><img src="${esc(kind === "k" ? (S.drinks.find((x) => x.id === id)?.img || "") : kind === "d" ? (S.dishes.find((x) => x.id === id)?.photo || ING(S.dishes.find((x) => x.id === id)?.base)?.img || "") : ING(id)?.img)}" alt=""><input type="file" accept="image/*" data-up="${kind}" data-id="${esc(id)}" aria-label="Changer la photo"></label>`; }
+function imgPick(kind, id) { return `<label class="th" title="Changer la photo"><img src="${esc(kind === "k" ? (S.drinks.find((x) => x.id === id)?.img || "") : kind === "d" ? (S.dishes.find((x) => x.id === id)?.photo || S.dishes.find((x) => x.id === id)?.pic || ING(S.dishes.find((x) => x.id === id)?.base)?.img || "") : ING(id)?.img)}" alt=""><input type="file" accept="image/*" data-up="${kind}" data-id="${esc(id)}" aria-label="Changer la photo"></label>`; }
 const tgl = (on, attrs) => `<button class="tg" aria-pressed="${on}" ${attrs}><span class="sw"></span>${on ? "Dispo" : "Épuisé"}</button>`;
 function adminMenu(m) {
   const tab = S.menuTab;
@@ -1096,7 +1200,7 @@ function adminMenu(m) {
   if (tab === "packs") rows = S.packs.map((k) => `<div class="mrow"><span class="th" style="cursor:default"><span style="width:54px;height:30px;border-radius:5px;background:${esc(k.sleeve)};display:grid;place-items:center;font:9px 'Archivo Black',sans-serif">PLATELI</span></span><div class="nm"><input type="text" value="${esc(k.n)}" data-f="n" data-k="p" data-id="${k.id}" aria-label="Nom"><span style="color:#6f7f8a;font-size:13px">${k.dishes.map((id) => esc(S.dishes.find((d) => d.id === id)?.n || "?")).join(", ")}</span></div><label class="lb">Prix pack (DT)<input type="number" step="0.5" min="0" value="${k.p / 1000}" data-f="p" data-k="p" data-id="${k.id}"></label><span style="font-size:13px">au lieu de<br><b>${dt(packFull(k))}</b></span><label class="lb">Couleur<input type="color" value="${esc(k.sleeve)}" data-f="c" data-k="p" data-id="${k.id}" style="height:42px;width:100%;border-radius:10px;border:1.5px solid rgba(18,50,74,.1)"></label>${tgl(k.on, `data-tog="p" data-id="${k.id}"`)}<span></span></div>`).join("");
   if (tab === "drinks") rows = S.drinks.map((k) => `<div class="mrow">${k.img ? imgPick("k", k.id) : `<label class="th" title="Ajouter une photo">${svgCup(k.c[0], k.c[1], k.lid).replace("<svg ", '<svg style="height:56px" ')}<input type="file" accept="image/*" data-up="k" data-id="${k.id}" aria-label="Ajouter une photo"></label>`}<div class="nm"><input type="text" value="${esc(k.n)}" data-f="n" data-k="k" data-id="${k.id}" aria-label="Nom"></div><label class="lb">Prix (DT)<input type="number" step="0.5" min="0" value="${k.p / 1000}" data-f="p" data-k="k" data-id="${k.id}"></label><label class="lb">Prot. (g)<input type="number" min="0" step="0.1" value="${k.m[0]}" data-f="m0" data-k="k" data-id="${k.id}"></label><label class="lb">kcal<input type="number" min="0" value="${k.m[1]}" data-f="m1" data-k="k" data-id="${k.id}"></label>${tgl(k.on, `data-tog="k" data-id="${k.id}"`)}<button class="del" data-del="k" data-id="${k.id}" aria-label="Supprimer">×</button></div>`).join("");
   m.innerHTML = `<h1>Menu</h1><p class="sub">Vos plats, vos ingrédients et vos drinks. Les changements s'appliquent tout de suite au site client.</p>
-    <div class="atabs">${[["dishes", "Bowlita (plats)"], ["ings", "Ingrédients et sauces"], ["packs", "Packs"], ["drinks", "Drinks"]].map(([id, n]) => `<button aria-pressed="${tab === id}" data-mt="${id}">${n}</button>`).join("")}</div>
+    <div class="atabs">${[["dishes", "Plats"], ["ings", "Ingrédients et sauces"], ["packs", "Packs"], ["drinks", "Drinks"]].map(([id, n]) => `<button aria-pressed="${tab === id}" data-mt="${id}">${n}</button>`).join("")}</div>
     <div class="apanel"><p class="hint">${tab === "dishes" ? "Les protéines et calories se calculent seules à partir des ingrédients. Touchez la photo pour la remplacer." : tab === "ings" ? "Indiquez la portion servie (poids cuit) et les protéines pour 100 g : les protéines et calories des plats se recalculent seules. Un ingrédient « Épuisé » est grisé dans Compose ton plat et rend indisponibles les plats qui l'utilisent." : "Touchez l'illustration pour mettre votre propre photo."}</p>${rows}
     <div class="savebar">${tab === "ings" || tab === "packs" ? "" : `<button class="abtn" data-new="${tab}">+ Ajouter ${tab === "dishes" ? "un plat" : "un drink"}</button>`}<button class="abtn soft" id="resetMenu">Revenir au menu de départ</button></div></div>`;
 }
@@ -1106,7 +1210,7 @@ function editDish(id) {
   const draw = () => {
     dlg.innerHTML = `<div class="dh"><b style="font-size:18px">${d.isNew ? "Nouveau plat" : "Modifier le plat"}</b><button class="x" data-dlg-close aria-label="Fermer">×</button></div><div class="db">
       <label>Nom<input class="ainput" id="edN" value="${esc(d.n)}"></label><label>Description<textarea id="edD" rows="2">${esc(d.d)}</textarea></label>
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><label>Prix (DT)<input class="ainput" type="number" step="0.5" id="edP" value="${d.p / 1000}"></label><label>Base<select id="edB" class="ainput">${S.ings.filter((x) => x.g === "base").map((x) => `<option value="${esc(x.id)}" ${d.base === x.id ? "selected" : ""}>${esc(x.n)}</option>`).join("")}</select></label><label>Catégorie<select id="edC" class="ainput">${CATS.slice(2).map(([c, n]) => `<option value="${c}" ${d.cat === c ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><label>Prix (DT)<input class="ainput" type="number" step="0.5" id="edP" value="${d.p / 1000}"></label><label>Base<select id="edB" class="ainput">${S.ings.filter((x) => x.g === "base").map((x) => `<option value="${esc(x.id)}" ${d.base === x.id ? "selected" : ""}>${esc(x.n)}</option>`).join("")}</select></label><label>Catégorie<select id="edC" class="ainput">${DISH_CATS.map(([c, n]) => `<option value="${c}" ${d.cat === c ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
       <b>Ingrédients</b><div class="icount">${S.ings.filter((x) => x.g !== "base").map((x) => `<div><img src="${esc(x.img)}" alt=""><span>${esc(x.n)}</span><button data-ic="${esc(x.id)}" data-v="-1" aria-label="Moins">−</button><b>${d.ing[x.id] || 0}</b><button data-ic="${esc(x.id)}" data-v="1" aria-label="Plus">+</button></div>`).join("")}</div>
       <p style="margin:0;color:#6f7f8a;font-size:14px">${dishMacros(d)[0]} g de protéines · ${dishMacros(d)[1]} kcal</p>
       <div class="savebar" style="margin-top:4px"><button class="abtn" id="edSave">Enregistrer le plat</button><button class="abtn soft" data-dlg-close>Annuler</button></div></div>`;
@@ -1121,7 +1225,7 @@ function editDish(id) {
   };
   dlg.showModal();
 }
-function heroThumb(h, t) { return h.id === "affiche" ? `<img src="${h.img}" alt="" style="border-radius:8px">` : h.id === "flottant" ? `<div style="display:grid;gap:2px;width:64px"><img src="${I("bun-top.webp")}" alt=""><img src="${I("cheddar.webp")}" alt=""><img src="${I("steak.webp")}" alt=""><img src="${I("bun-bottom.webp")}" alt=""></div>` : "Logo + nom"; }
+function heroThumb(h, t) { return h.id === "affiche" ? `<img src="${h.img}" alt="" style="border-radius:8px">` : h.id === "flottant" ? `<div style="display:grid;gap:2px;width:70px;justify-items:center"><img src="${I("poulet.webp")}" alt="" style="width:46px"><img src="${I("bowlita.webp")}" alt=""></div>` : "Logo + nom"; }
 function previewHTML(t) {
   const list = S.dishes.filter((d) => d.on).slice(0, 3);
   return `<div class="scr" style="${varsStyle(t)};color-scheme:${t.mode}">
@@ -1174,6 +1278,7 @@ document.addEventListener("click", (e) => {
   if (d.minus) { e.stopPropagation(); minusIng(d.minus); return; }
   if (d.ing) { tapIng(d.ing); return; }
   if (d.add) { const x = S.dishes.find((y) => y.id === d.add); cartAdd({ k: "d", ref: x.id, n: x.n, p: x.p }); return; }
+  if (d.base && t.closest("#toasts,#pasta")) { S.cmp = { base: d.base, ing: {}, from: null }; S.last = null; renderPicker(); renderCompose(); $("#compose").scrollIntoView(); return; }
   if (d.custom) { const x = S.dishes.find((y) => y.id === d.custom); S.cmp = { base: x.base, ing: {}, from: x.id }; S.last = null; renderPicker(); renderCompose(); $("#compose").scrollIntoView(); toast(`${x.n} : ajoute tes options`); return; }
   if (d.pack) { const x = S.packs.find((y) => y.id === d.pack); cartAdd({ k: "p", ref: x.id, n: x.n, p: x.p }); return; }
   if (d.drink) { const x = S.drinks.find((y) => y.id === d.drink); cartAdd({ k: "k", ref: x.id, n: x.n, p: x.p }); return; }

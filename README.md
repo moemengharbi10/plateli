@@ -1,6 +1,6 @@
 # PLATELI — site de commande
 
-Site client (Bowlita, Compose ton plat, Packs, Drinks, panier, suivi de livraison) et espace admin (commandes, menu, apparence, paramètres), dans un seul fichier `index.html` avec ses images dans `img/`.
+Site client (Bowlita, Toasty Toast, Pâtes & Pasta, Compose ton plat, Packs, Drinks, panier, suivi de livraison) et espace admin (commandes, menu, apparence, paramètres), dans un seul fichier `index.html` avec ses images dans `img/`.
 
 ## Lancer le site
 
@@ -36,6 +36,6 @@ Ouvrez un terminal dans ce dossier, puis :
 - Nutrition : chaque ingrédient a une portion en grammes (poids cuit) et ses protéines pour 100 g
   (valeurs usuelles des tables USDA et Ciqual). Les protéines et calories des plats se calculent toutes seules.
   Vous pouvez ajuster portion et protéines dans Admin → Menu → Ingrédients et sauces.
-- Photos : riz, maïs, mozzarella, gruyère et parmesan sont des illustrations ; remplacez-les par vos photos
+- Photos : riz, maïs, mozzarella, gruyère et parmesan sont des illustrations, et les photos de bowls, toasts et pâtes viennent d'affiches d'inspiration ; remplacez-les par vos propres photos
   dans Admin → Menu (touchez l'image). Les photos de concombre, champignons et oignon vert ont des filigranes :
   à remplacer avant le lancement.
