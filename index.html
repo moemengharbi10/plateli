@@ -39,6 +39,8 @@ h1,h2,h3{font-family:var(--fd);font-weight:400;line-height:1.05;margin:0}
 </head>
 <body>
 
+<style>#demoBar{background:#10283a;color:#fdf5dc;font:500 13.5px/1.4 Poppins,system-ui,sans-serif;text-align:center;padding:8px 16px}#demoBar.err{background:#b9321d;color:#fff}</style>
+<div id="demoBar" hidden>Mode démo : les commandes restent sur cet appareil. En ligne sur Vercel, elles arrivent dans l'espace admin.</div>
 <!-- ================================================================ HEADER -->
 <style>
 header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -452,7 +454,8 @@ footer .box a{color:#fff}
 .lines{margin:10px 0 0;padding:0;list-style:none}
 .lines li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .lines li small{display:block;color:var(--muted);font-size:13px}
-.find{display:flex;gap:8px;margin-top:16px}
+.find{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.find input{flex:1 1 150px}
 .find input{flex:1;min-height:46px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);padding:0 18px;font-size:16px}
 @media(max-width:860px){.track{grid-template-columns:1fr}}
 </style>
@@ -525,6 +528,7 @@ form.co .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .apanel h3{font-family:Poppins,system-ui;font-weight:600;font-size:18px;margin:0 0 4px}
 .apanel .hint{color:#b0703a;font-size:14px;margin:2px 0 14px}
 .abtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--a-ink);color:#fff;font-weight:600;font-size:14.5px}
+.abtn[hidden]{display:none}
 .abtn.soft{background:var(--a-surface);color:var(--a-ink);box-shadow:inset 0 0 0 1.5px var(--a-line)}
 .abtn.warm{background:#f0cfa6;color:var(--a-ink)}
 .atabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
@@ -612,7 +616,7 @@ dialog textarea,dialog select{width:100%;border-radius:12px;border:1.5px solid r
     <button class="nv" data-at="theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>Apparence</button>
     <button class="nv" data-at="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Paramètres</button>
     <button class="nv" id="toSite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Voir le site client</button>
-    <div class="who"><b>Gérant PLATELI</b><br><span style="color:#6f7f8a">Propriétaire · démo</span></div>
+    <div class="who"><b>Gérant PLATELI</b><br><span style="color:#6f7f8a" id="whoMode">Propriétaire · démo</span><br><button class="abtn soft" id="logoutBtn" hidden style="margin-top:10px;min-height:38px;font-size:13.5px">Se déconnecter</button></div>
   </aside>
   <div class="amain" id="amain"></div>
 </div>
@@ -752,6 +756,7 @@ const DEFAULT_PACKS = [
   { id: "p3", n: "Pack découverte", d: "3 plats pour goûter PLATELI : bowl poulet avocat, toast avocat œuf, penne arrabbiata poulet.", dishes: ["d1", "t1", "pa1"], p: 44000, sleeve: "#d63a2c", on: true },
 ];
 const CATS = [["all", "Tout"], ["ath", "Athlète 40 g+"], ["bowl", "Bowls"], ["riz", "Riz"], ["omelette", "Omelettes"], ["veggie", "Végé"]];
+window.__PLATELI_DEFAULTS = { ings: DEFAULT_INGS, dishes: DEFAULT_DISHES, drinks: DEFAULT_DRINKS, packs: DEFAULT_PACKS };
 const DISH_CATS = [["bowl", "Bowls"], ["riz", "Riz"], ["omelette", "Omelettes"], ["veggie", "Végé"], ["toast", "Toasty Toast"], ["pasta", "Pâtes"]];
 const isBowlita = (d) => d.cat !== "toast" && d.cat !== "pasta";
 
@@ -816,7 +821,7 @@ const S = {
   settings: { fee: 2000, hours: "Tous les jours, 11:00 – 23:00", phone: "", ...load("settings", {}) },
   cart: load("cart", []),
   orders: load("orders", null),
-  mine: load("mine", []),
+  mine: load("mine", []).map((m) => (typeof m === "string" ? { id: m } : m)),
   ath: load("ath", false),
   cat: "all",
   cmp: { base: "bowl", ing: {} },
@@ -826,6 +831,7 @@ const S = {
   draft: null,
   menuTab: "dishes",
 };
+function migrate() {
 // keep ingredients added in later versions (art for those without an uploaded photo)
 // v2: feta replaced by mozzarella, gruyère, parmesan; real photos for poulet and avocat
 S.ings = S.ings.filter((i) => i.id !== "feta" || i.custom);
@@ -844,6 +850,8 @@ S.ings.sort((a, b) => GORD.indexOf(a.g) - GORD.indexOf(b.g) || dIdx(a.id) - dIdx
 const OLD_DRINK_M = { k1: "30,280", k2: "25,260", k3: "28,240", k4: "20,190", k5: "1,110", k6: "1,45", k7: "1,95" };
 S.drinks.forEach((k) => { const d = DEFAULT_DRINKS.find((x) => x.id === k.id); if (d && OLD_DRINK_M[k.id] === k.m.join(",")) { k.m = [...d.m]; k.d = d.d; } });
 S.dishes.forEach((d) => { if (d.ing.feta && !S.ings.some((i) => i.id === "feta")) { d.ing.mozzarella = d.ing.feta; delete d.ing.feta; if (d.n === "Bowl veggie feta") { d.n = "Bowl veggie mozza"; d.d = d.d.replace("feta", "mozzarella"); } } });
+}
+migrate();
 const ING = (id) => S.ings.find((i) => i.id === id);
 if (!S.orders) {
   // sample orders so the admin opens mid-service (marked as exemples in the admin)
@@ -854,7 +862,32 @@ if (!S.orders) {
     { id: "PL-1043", at: now - 3 * 60000, name: "Karim (exemple)", phone: "55 000 333", addr: "Cité Ennasr, Immeuble 4", pay: "Espèces", items: [{ k: "c", n: "Ma création · Toast", q: 1, p: 12200, sel: { base: "toast", ing: { oeuf: 2, avocat: 1, emmental: 1 } } }], fee: 2000, status: 0, sample: true },
   ];
 }
-const persist = () => { save("ings", S.ings); save("dishes", S.dishes); save("drinks", S.drinks); save("packs", S.packs); };
+// ================================================================ server (live mode once deployed on Vercel)
+let LIVE = false;
+const TOK = "plateli:admin-token";
+const adminTok = () => { try { return sessionStorage.getItem(TOK) || ""; } catch { return ""; } };
+async function api(path, { method = "GET", data, auth = false, timeout = 15000 } = {}) {
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const headers = {};
+    if (data !== undefined) headers["Content-Type"] = "application/json";
+    if (auth) headers.Authorization = "Bearer " + adminTok();
+    const r = await fetch(path, { method, headers, body: data !== undefined ? JSON.stringify(data) : undefined, signal: ctl.signal, cache: "no-store" });
+    let j = null; try { j = await r.json(); } catch {}
+    if (!r.ok || !j || j.ok === false) { const e = new Error(j?.error || (r.status === 404 ? "Service introuvable." : "Connexion impossible, réessaie.")); e.status = r.status; throw e; }
+    return j;
+  } catch (e) { if (e.name === "AbortError") { const x = new Error("Le serveur ne répond pas, réessaie."); x.status = 0; throw x; } throw e; }
+  finally { clearTimeout(tm); }
+}
+let pushT;
+function pushState() {
+  clearTimeout(pushT);
+  pushT = setTimeout(async () => {
+    try { await api("/api/state", { method: "PUT", auth: true, data: { ings: S.ings, dishes: S.dishes, drinks: S.drinks, packs: S.packs, theme: S.theme, settings: S.settings } }); toast("Enregistré en ligne"); }
+    catch (e) { toast(e.message); if (e.status === 401) logout(); }
+  }, 500);
+}
+const persist = () => { if (LIVE) return pushState(); save("ings", S.ings); save("dishes", S.dishes); save("drinks", S.drinks); save("packs", S.packs); };
 
 // ================================================================ dish maths
 function totals(sel) {
@@ -1104,15 +1137,25 @@ function renderCart() {
 }
 function openCart() { renderCart(); $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false"); setTimeout(() => $(".panel .x").focus(), 50); }
 function closeCart() { $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true"); }
-function placeOrder() {
-  const name = $("#coName").value.trim(), phone = $("#coPhone").value.trim(), addr = $("#coAddr").value.trim();
+async function placeOrder() {
+  const name = $("#coName").value.trim(), phone = $("#coPhone").value.trim(), addr = $("#coAddr").value.trim(), note = $("#coNote").value.trim();
   if (!name || !phone || !addr) { $("#coErr").textContent = "Renseigne ton nom, ton téléphone et ton adresse."; return; }
   const pay = $("[data-pay][aria-pressed=true]")?.dataset.pay || "Espèces";
-  const n = Math.max(1040, ...S.orders.map((o) => +o.id.slice(3))) + 1;
-  const o = { id: "PL-" + n, at: Date.now(), name, phone, addr, note: $("#coNote").value.trim(), pay, items: S.cart.map(({ uid, ...c }) => c), fee: S.settings.fee, status: 0, auto: true };
-  S.orders.push(o); S.mine.push(o.id); S.cart = [];
-  save("orders", S.orders); save("mine", S.mine); save("cart", S.cart); save("me", { name, phone, addr });
-  closeCart(); renderCartBadge(); location.hash = "suivi"; toast(`Commande ${o.id} envoyée`);
+  if (!LIVE) {
+    const n = Math.max(1040, ...S.orders.map((o) => +o.id.slice(3))) + 1;
+    const o = { id: "PL-" + n, at: Date.now(), name, phone, addr, note, pay, items: S.cart.map(({ uid, ...c }) => c), fee: S.settings.fee, status: 0, auto: true };
+    S.orders.push(o); S.mine.push({ id: o.id }); S.cart = [];
+    save("orders", S.orders); save("mine", S.mine); save("cart", S.cart); save("me", { name, phone, addr });
+    closeCart(); renderCartBadge(); location.hash = "suivi"; toast(`Commande ${o.id} envoyée`);
+    return;
+  }
+  const btn = $("#placeBtn"); const label = btn.textContent; btn.disabled = true; btn.textContent = "Envoi de la commande…"; $("#coErr").textContent = "";
+  try {
+    const r = await api("/api/orders", { method: "POST", data: { name, phone, addr, note, pay, items: S.cart.map((c) => ({ k: c.k, ref: c.ref, q: c.q, sel: c.sel })) } });
+    S.mine.push({ id: r.id, t: r.t }); S.cart = [];
+    save("mine", S.mine); save("cart", S.cart); save("me", { name, phone, addr });
+    closeCart(); renderCartBadge(); location.hash = "suivi"; toast(`Commande ${r.id} envoyée · ${dt(r.total)}`);
+  } catch (e) { $("#coErr").textContent = e.message; btn.disabled = false; btn.textContent = label; }
 }
 
 // ================================================================ tracking
@@ -1124,12 +1167,23 @@ function statusOf(o) {
   return Math.max(o.status, s);
 }
 const ico = { r: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13h16a8 8 0 0 1-16 0z"/><path d="M9 9c0-2 2-2 2-4M14 9c0-2 2-2 2-4"/></svg>`, h: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`, m: `<svg width="46" height="34" viewBox="0 0 46 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="26" r="6"/><circle cx="37" cy="26" r="6"/><path d="M9 26h12l6-12h7l3 12M27 14l-4-6h-6M14 18h9"/><rect x="2" y="8" width="12" height="9" rx="2" fill="currentColor"/></svg>` };
-function renderSuivi(id) {
+let trackSeq = 0;
+async function renderSuivi(id, opts = {}) {
   const w = $("#suiviWrap");
-  const want = id || S.mine[S.mine.length - 1];
-  const o = S.orders.find((x) => x.id === want);
-  const find = `<div class="find"><input id="findIn" placeholder="Numéro de commande, ex. PL-1044" aria-label="Numéro de commande"><button class="btn" id="findBtn">Suivre</button></div>`;
-  if (!o) { w.innerHTML = `<div class="tcard" style="max-width:620px;margin:0 auto;text-align:center"><h2>Suivre ma commande</h2><p class="muted">Tu n'as pas encore de commande sur cet appareil. Entre ton numéro ou compose ton premier plat.</p>${find}<p style="margin-top:18px"><a class="btn ghost" href="#compose">Compose ton plat</a></p></div>`; return; }
+  const want = id || S.mine[S.mine.length - 1]?.id;
+  let o = null, err = "";
+  if (LIVE) {
+    const ent = S.mine.find((m) => m.id === want);
+    const q = opts.phone ? "phone=" + encodeURIComponent(opts.phone) : ent?.t ? "t=" + encodeURIComponent(ent.t) : "";
+    if (want && q) {
+      const my = ++trackSeq;
+      try { o = (await api(`/api/track?id=${encodeURIComponent(want)}&${q}`)).order; } catch (e) { err = e.message; }
+      if (my !== trackSeq) return;
+      if (o && !S.mine.some((m) => m.id === o.id && m.t)) { S.mine = S.mine.filter((m) => m.id !== o.id); S.mine.push({ id: o.id, t: o.t }); save("mine", S.mine); }
+    }
+  } else o = S.orders.find((x) => x.id === want);
+  const find = `<div class="find"><input id="findIn" placeholder="N° de commande, ex. PL-1044" aria-label="Numéro de commande">${LIVE ? `<input id="findPhone" type="tel" inputmode="tel" placeholder="Ton téléphone" aria-label="Téléphone utilisé pour la commande">` : ""}<button class="btn" id="findBtn">Suivre</button></div>`;
+  if (!o) { w.innerHTML = `<div class="tcard" style="max-width:620px;margin:0 auto;text-align:center"><h2>Suivre ma commande</h2><p class="muted">${err ? esc(err) : LIVE ? "Entre le numéro de ta commande et le téléphone utilisé pour la retrouver." : "Tu n'as pas encore de commande sur cet appareil. Entre ton numéro ou compose ton premier plat."}</p>${find}<p style="margin-top:18px"><a class="btn ghost" href="#compose">Compose ton plat</a></p></div>`; return; }
   const st = statusOf(o), pct = [6, 34, 70, 100][st];
   const sub = o.items.reduce((s, c) => s + c.p * c.q, 0);
   const mins = ETA[st];
@@ -1137,10 +1191,10 @@ function renderSuivi(id) {
     <p class="eta">${st === 3 ? "Livrée" : "~" + mins + " min"}</p><p class="muted" style="margin:0">${st === 3 ? "Merci d'avoir commandé chez PLATELI." : "Arrivée estimée chez toi"}</p>
     <div class="route"><div class="line"></div><div class="done" style="width:calc((100% - 68px) * ${pct / 100})"></div><div class="pt" style="left:34px">${ico.r}</div><div class="moto" style="left:calc(34px + (100% - 68px) * ${pct / 100})">${ico.m}</div><div class="pt" style="left:calc(100% - 34px)">${ico.h}</div></div>
     <ol class="steps">${STEPS.map((s, i) => `<li class="${i < st ? "ok" : i === st ? "now" : ""}"><span class="dot">${i < st ? "✓" : i + 1}</span><div><b>${s[0]}</b><span>${s[1]}</span></div></li>`).join("")}</ol>
-    <p class="muted" style="font-size:13px;margin:12px 0 0">Démo : la commande avance seule toutes les 40 s, ou depuis l'espace admin.</p></div>
+    <p class="muted" style="font-size:13px;margin:12px 0 0">${LIVE ? "Cette page se met à jour toute seule. Garde ton numéro : " + esc(o.id) + "." : "Démo : la commande avance seule toutes les 40 s, ou depuis l'espace admin."}</p></div>
     <div class="tcard"><h3 style="font-size:28px;color:var(--pri)">Ta commande</h3><ul class="lines">${o.items.map((c) => `<li><span>${c.q} × ${esc(c.n)}${c.sel ? `<small>${esc(selText(c.sel))}</small>` : ""}</span><span>${dt(c.p * c.q)}</span></li>`).join("")}
       <li><span>Livraison</span><span>${dt(o.fee)}</span></li><li style="font-weight:700;font-size:18px;border:0"><span>Total</span><span>${dt(sub + o.fee)}</span></li></ul>
-      <p class="muted" style="font-size:14px">${esc(o.addr)} · ${esc(o.pay)}</p>${find}</div></div>`;
+      <p class="muted" style="font-size:14px">${o.addr ? esc(o.addr) + " · " : ""}${esc(o.pay)}</p>${find}</div></div>`;
 }
 
 // ================================================================ routing
@@ -1153,7 +1207,7 @@ function route() {
   $$("nav.links a").forEach((a) => a.classList.toggle("on", a.dataset.nav === h));
   $("#nav").classList.remove("open");
   if (suivi) { renderSuivi(); window.scrollTo(0, 0); }
-  if (admin) renderAdmin();
+  if (admin) { renderAdmin(); if (LIVE && adminTok()) loadOrders().then((ok) => ok && S.view === "admin" && (S.at === "overview" || S.at === "orders") && renderAdmin()); }
   if (!admin && !suivi) { const el = h && document.getElementById(h); if (el) requestAnimationFrame(() => el.scrollIntoView()); setTimeout(() => fitStacks(), 60); }
   renderCartBadge();
 }
@@ -1171,9 +1225,22 @@ function applyTheme() {
 
 // ================================================================ ADMIN
 const STATUS = ["Reçue", "En préparation", "En route", "Livrée"];
+async function loadOrders() {
+  try { S.orders = (await api("/api/orders", { auth: true })).orders; return true; }
+  catch (e) { if (e.status === 401) logout(); else toast(e.message); return false; }
+}
+function logout() { try { sessionStorage.removeItem(TOK); } catch {} S.orders = []; if (S.view === "admin") renderAdmin(); }
+function adminLogin(m) {
+  m.innerHTML = `<div class="apanel" style="max-width:440px;margin:6vh auto"><h1 style="font-size:36px">Espace admin</h1><p class="sub">Entrez le mot de passe PLATELI pour voir les commandes et modifier le menu.</p>
+    <form id="loginForm" style="display:grid;gap:12px"><input class="ainput" type="password" id="pw" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" required><button class="abtn" type="submit" id="loginBtn">Se connecter</button><p class="hint" id="loginErr" style="margin:0" aria-live="polite"></p></form></div>`;
+  setTimeout(() => $("#pw")?.focus(), 50);
+}
 function renderAdmin() {
-  $$(".aside button.nv[data-at]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.at === S.at)));
+  const locked = LIVE && !adminTok();
+  $("#logoutBtn").hidden = !LIVE || locked; $("#whoMode").textContent = LIVE ? (locked ? "Non connecté" : "Connecté · en ligne") : "Propriétaire · démo";
+  $$(".aside button.nv[data-at]").forEach((b) => { b.setAttribute("aria-current", String(!locked && b.dataset.at === S.at)); b.disabled = locked; });
   const m = $("#amain");
+  if (locked) return adminLogin(m);
   ({ overview: adminOverview, orders: adminOrders, menu: adminMenu, theme: adminTheme, settings: adminSettings })[S.at](m);
 }
 function adminOverview(m) {
@@ -1182,7 +1249,7 @@ function adminOverview(m) {
   const live = S.orders.filter((o) => statusOf(o) < 3).length;
   const count = {}; S.orders.forEach((o) => o.items.forEach((c) => { count[c.n] = (count[c.n] || 0) + c.q; }));
   const top = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 6); const mx = top[0]?.[1] || 1;
-  m.innerHTML = `<h1>Vue d'ensemble</h1><p class="sub">Aujourd'hui chez PLATELI. Les 3 premières commandes sont des exemples.</p>
+  m.innerHTML = `<h1>Vue d'ensemble</h1><p class="sub">Aujourd'hui chez PLATELI.${LIVE ? " Mise à jour toutes les 10 secondes." : " Les 3 premières commandes sont des exemples."}</p>
     <div class="kpis"><div class="kpi"><span>Commandes du jour</span><b>${today.length}</b></div><div class="kpi"><span>Chiffre d'affaires (hors livraison)</span><b>${dt(rev)}</b></div><div class="kpi"><span>Panier moyen</span><b>${dt(today.length ? rev / today.length : 0)}</b></div><div class="kpi"><span>En cours</span><b style="color:#d4442a">${live}</b></div></div>
     <div class="apanel"><h3>Les plus commandés</h3><p class="hint">Sur toutes les commandes enregistrées.</p><div class="bars">${top.map(([n, q]) => `<div><span>${esc(n)}</span><i style="width:${(q / mx) * 100}%"></i><b>${q}</b></div>`).join("") || "<p>Aucune commande.</p>"}</div></div>`;
 }
@@ -1260,7 +1327,7 @@ function adminSettings(m) {
     <label style="display:grid;gap:4px;font-weight:500">Frais de livraison (DT)<input class="ainput" type="number" step="0.5" min="0" id="sFee" value="${S.settings.fee / 1000}"></label>
     <label style="display:grid;gap:4px;font-weight:500">Horaires<input class="ainput" id="sHours" value="${esc(S.settings.hours)}"></label>
     <p class="hint" style="margin:0">Exemple d'horaires : remplacez-les par les vôtres.</p>
-    <div class="savebar" style="margin-top:4px"><button class="abtn" id="saveSet">Enregistrer</button><button class="abtn soft" id="wipe">Effacer toutes les commandes</button></div>
+    <div class="savebar" style="margin-top:4px"><button class="abtn" id="saveSet">Enregistrer</button>${LIVE ? "" : `<button class="abtn soft" id="wipe">Effacer toutes les commandes</button>`}</div>
   </div>`;
 }
 function setDraft(p) { S.draft = { ...S.draft, ...p }; const scr = $("#phone .scr"); const keepTop = scr?.scrollTop || 0; adminTheme($("#amain")); const n = $("#phone .scr"); if (n) n.scrollTop = keepTop; }
@@ -1290,11 +1357,21 @@ document.addEventListener("click", (e) => {
   if (t.id === "athBtn") { S.ath = !S.ath; save("ath", S.ath); t.setAttribute("aria-pressed", S.ath); if (S.ath && S.cat === "all") S.cat = "ath"; else if (!S.ath && S.cat === "ath") S.cat = "all"; renderDishes(); renderDrinks(); toast(S.ath ? "Mode athlète : plats triés par protéines" : "Mode athlète désactivé"); return; }
   if (t.id === "resetCmp") { S.cmp = { base: "bowl", ing: {}, from: null }; renderPicker(); renderCompose(); return; }
   if (t.id === "cmpAdd") { const { p } = totals(S.cmp); cartAdd({ k: "c", n: cmpName(S.cmp), p, sel: clone(S.cmp) }); return; }
-  if (t.id === "findBtn") { const v = $("#findIn").value.trim().toUpperCase().replace(/^(\d)/, "PL-$1"); if (!S.orders.some((o) => o.id === v)) { toast("Commande introuvable sur cet appareil"); return; } if (!S.mine.includes(v)) { S.mine.push(v); save("mine", S.mine); } renderSuivi(v); return; }
+  if (t.id === "findBtn") {
+    const v = $("#findIn").value.trim().toUpperCase().replace(/^(\d)/, "PL-$1");
+    if (LIVE) { const ph = $("#findPhone").value.trim(); if (!v || !ph) { toast("Entre le numéro de commande et ton téléphone"); return; } renderSuivi(v, { phone: ph }); return; }
+    if (!S.orders.some((o) => o.id === v)) { toast("Commande introuvable sur cet appareil"); return; }
+    if (!S.mine.some((m) => m.id === v)) { S.mine.push({ id: v }); save("mine", S.mine); } renderSuivi(v); return;
+  }
+  if (t.id === "logoutBtn") { logout(); toast("Déconnecté"); return; }
   // admin
   if (d.at) { S.at = d.at; if (d.at !== "theme") S.draft = null; renderAdmin(); $("#amain").scrollTop = 0; return; }
   if (t.id === "toSite") { location.hash = "accueil"; return; }
-  if (d.adv) { const o = S.orders.find((x) => x.id === d.adv); o.status = Math.min(3, statusOf(o) + 1); o.auto = false; save("orders", S.orders); renderAdmin(); toast(`${o.id} : ${STATUS[o.status]}`); return; }
+  if (d.adv) {
+    const o = S.orders.find((x) => x.id === d.adv); if (!o) return; const next = Math.min(3, statusOf(o) + 1);
+    if (LIVE) { t.disabled = true; api("/api/orders", { method: "PATCH", auth: true, data: { id: o.id, status: next } }).then(() => { o.status = next; renderAdmin(); toast(`${o.id} : ${STATUS[next]}`); }).catch((e) => { t.disabled = false; toast(e.message); if (e.status === 401) logout(); }); return; }
+    o.status = next; o.auto = false; save("orders", S.orders); renderAdmin(); toast(`${o.id} : ${STATUS[o.status]}`); return;
+  }
   if (d.mt) { S.menuTab = d.mt; renderAdmin(); return; }
   if (d.tog) { const list = d.tog === "d" ? S.dishes : d.tog === "k" ? S.drinks : d.tog === "p" ? S.packs : S.ings; const x = list.find((y) => y.id === d.id); x.on = x.on === false ? true : !x.on; persist(); renderAdmin(); applyTheme(); renderPicker(); return; }
   if (d.del) { if (d.del === "d") S.dishes = S.dishes.filter((x) => x.id !== d.id); else S.drinks = S.drinks.filter((x) => x.id !== d.id); persist(); renderAdmin(); applyTheme(); toast("Supprimé"); return; }
@@ -1305,9 +1382,9 @@ document.addEventListener("click", (e) => {
   if (d.preset) { const p = PRESETS.find((x) => x.id === d.preset); setDraft({ preset: p.id, primary: p.primary, accent: p.accent, mode: p.mode }); return; }
   if (d.hero) { setDraft({ hero: d.hero }); return; }
   if (d.opt) { setDraft({ [d.opt]: d.v }); return; }
-  if (t.id === "saveTheme") { S.theme = { ...S.draft }; save("theme", S.theme); applyTheme(); toast("Apparence enregistrée"); return; }
+  if (t.id === "saveTheme") { S.theme = { ...S.draft }; if (LIVE) pushState(); else { save("theme", S.theme); toast("Apparence enregistrée"); } applyTheme(); return; }
   if (t.id === "cancelTheme") { S.draft = { ...S.theme }; adminTheme($("#amain")); return; }
-  if (t.id === "saveSet") { S.settings.fee = Math.round(+$("#sFee").value * 1000) || 0; S.settings.hours = $("#sHours").value.trim(); save("settings", S.settings); applyTheme(); renderCartBadge(); toast("Paramètres enregistrés"); return; }
+  if (t.id === "saveSet") { S.settings.fee = Math.round(+$("#sFee").value * 1000) || 0; S.settings.hours = $("#sHours").value.trim(); if (LIVE) pushState(); else { save("settings", S.settings); toast("Paramètres enregistrés"); } applyTheme(); renderCartBadge(); return; }
   if (t.id === "wipe") { S.orders = []; save("orders", S.orders); toast("Commandes effacées"); renderAdmin(); return; }
 });
 document.addEventListener("input", (e) => {
@@ -1331,12 +1408,13 @@ document.addEventListener("change", async (e) => {
   }
   if (d.up && t.files[0]) {
     try {
-      const { url } = await resizeImage(t.files[0]);
+      let { url } = await resizeImage(t.files[0]);
+      if (LIVE) { toast("Envoi de la photo…"); url = (await api("/api/image", { method: "POST", auth: true, data: { data: url } })).url; }
       if (d.up === "i") { const x = ING(d.id); x.img = url; x.stack = null; x.custom = true; }
       if (d.up === "d") S.dishes.find((y) => y.id === d.id).photo = url;
       if (d.up === "k") S.drinks.find((y) => y.id === d.id).img = url;
       persist(); renderAdmin(); applyTheme(); renderPicker(); renderCompose(); toast("Photo mise à jour");
-    } catch { toast("Image illisible"); }
+    } catch (err) { toast(err?.message && LIVE ? err.message : "Image illisible"); if (err?.status === 401) logout(); }
     return;
   }
   if (t.id === "logoIn" && t.files[0]) {
@@ -1349,14 +1427,51 @@ document.addEventListener("change", async (e) => {
     } catch { toast("Image illisible"); }
   }
 });
+document.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (e.target.id === "coForm") return placeOrder();
+  if (e.target.id === "loginForm") {
+    const btn = $("#loginBtn"); btn.disabled = true; $("#loginErr").textContent = "";
+    try { const r = await api("/api/login", { method: "POST", data: { password: $("#pw").value } }); try { sessionStorage.setItem(TOK, r.token); } catch {} await loadOrders(); renderAdmin(); toast("Bienvenue dans l'espace admin"); }
+    catch (err) { $("#loginErr").textContent = err.message; btn.disabled = false; }
+  }
+});
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCart(); if (e.key === "Enter" && e.target.id === "findIn") $("#findBtn").click(); });
 window.addEventListener("hashchange", route);
-setInterval(() => { if (S.view === "suivi" && $("#suiviWrap .track")) { const cur = $("#suiviWrap .tag")?.textContent; renderSuivi(cur); } if (S.view === "admin" && S.at === "orders") renderAdmin(); }, 5000);
 
 // ================================================================ boot
-$("#athBtn").setAttribute("aria-pressed", S.ath);
-if (S.ath) S.cat = "ath";
-applyTheme(); renderPicker(); renderCompose(); route();
+async function boot() {
+  if (/^https?:$/.test(location.protocol)) {
+    try {
+      const j = await api("/api/state", { timeout: 8000 });
+      if (j.live) {
+        LIVE = true;
+        const st = j.state || {};
+        S.ings = st.ings || clone(DEFAULT_INGS); S.dishes = st.dishes || clone(DEFAULT_DISHES); S.drinks = st.drinks || clone(DEFAULT_DRINKS); S.packs = st.packs || clone(DEFAULT_PACKS);
+        S.theme = { ...DEFAULT_THEME, ...(st.theme || {}) };
+        S.settings = { fee: 2000, hours: "Tous les jours, 11:00 – 23:00", phone: "", ...(st.settings || {}) };
+        S.orders = [];
+        migrate();
+      }
+    } catch (e) {
+      // the API answered with an error (e.g. database not connected): stay in live mode and say so
+      if (e.status && e.status !== 404) { LIVE = true; S.orders = []; $("#demoBar").textContent = "Service momentanément indisponible : " + e.message; $("#demoBar").classList.add("err"); }
+    }
+  }
+  $("#demoBar").hidden = LIVE && !$("#demoBar").classList.contains("err");
+  $("#athBtn").setAttribute("aria-pressed", S.ath);
+  if (S.ath) S.cat = "ath";
+  applyTheme(); renderPicker(); renderCompose(); route();
+  setInterval(() => {
+    const typing = ["findIn", "findPhone", "pw"].includes(document.activeElement?.id);
+    if (S.view === "suivi" && $("#suiviWrap .track") && !typing) renderSuivi($("#suiviWrap .tag")?.textContent);
+    if (S.view === "admin" && (S.at === "orders" || S.at === "overview")) {
+      if (LIVE) { if (adminTok()) loadOrders().then((ok) => ok && S.view === "admin" && (S.at === "orders" || S.at === "overview") && renderAdmin()); }
+      else if (S.at === "orders") renderAdmin();
+    }
+  }, LIVE ? 10000 : 5000);
+}
+boot();
 ro.observe(document.body);
 }
 </script>

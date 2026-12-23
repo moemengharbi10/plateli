@@ -1,41 +1,101 @@
-# PLATELI — site de commande
+# PLATELI — site de commande (Vercel)
 
-Site client (Bowlita, Toasty Toast, Pâtes & Pasta, Compose ton plat, Packs, Drinks, panier, suivi de livraison) et espace admin (commandes, menu, apparence, paramètres), dans un seul fichier `index.html` avec ses images dans `img/`.
+Site client (Bowlita, Toasty Toast, Pâtes & Pasta, Compose ton plat, Packs, Drinks, panier, suivi de livraison),
+espace admin protégé par mot de passe, et API qui enregistre les commandes dans une base de données.
 
-## Lancer le site
+```
+index.html        le site (client + admin)
+img/              les photos
+api/              le serveur (fonctions Vercel)
+  state.js        menu, apparence et paramètres
+  orders.js       passer une commande / liste et statut des commandes (admin)
+  track.js        suivi d'une commande par le client
+  login.js        connexion admin
+  image.js        photos envoyées depuis l'admin
+  _lib.js         code commun (base de données, prix, sécurité)
+  _defaults.js    menu de départ (le même que dans index.html)
+dev-server.mjs    serveur pour tester sur ton ordinateur
+```
 
-### Option 1 : le plus simple
-Double-cliquez sur `index.html`. Le site s'ouvre dans votre navigateur (Chrome ou Edge conseillé).
-Les polices viennent de Google Fonts : gardez une connexion internet pour avoir le bon style.
+## Ce que fait le serveur
+- Les commandes de tous les clients arrivent dans **Admin → Commandes**, mises à jour toutes les 10 secondes.
+- Les **prix sont recalculés par le serveur** : un client ne peut pas modifier le prix dans son navigateur.
+- Le client suit sa commande en direct ; depuis un autre appareil, il la retrouve avec son numéro + son téléphone.
+  Le suivi n'affiche jamais le nom, le téléphone ni l'adresse.
+- L'admin est protégé par le mot de passe `ADMIN_PASSWORD` (session de 12 h).
+- Anti-abus : 8 commandes max par 10 min et par connexion, 8 essais de mot de passe max par 10 min.
+- Menu, prix, apparence, frais de livraison et photos modifiés dans l'admin sont visibles par tous les visiteurs.
 
-### Option 2 : avec un petit serveur local (conseillé)
-Ouvrez un terminal dans ce dossier, puis :
+---
 
-- **Avec Node.js** (comme pour QOFFI) :
-  ```
-  npm start
-  ```
-  puis ouvrez http://localhost:3000
+## Déployer sur Vercel (environ 10 minutes)
 
-- **Avec Python** :
-  ```
-  python -m http.server 3000
-  ```
-  puis ouvrez http://localhost:3000
+### 1. Mettre le code sur GitHub
+Copie ce dossier dans ton dépôt `plateli` puis, dans PowerShell, depuis ce dossier :
+```powershell
+git add -A
+git commit -m "PLATELI v8 : serveur, commandes en ligne, admin protégé"
+git push
+```
 
-## Les pages
-- Site client : http://localhost:3000
-- Suivi de commande : http://localhost:3000/#suivi
-- Espace admin : http://localhost:3000/#admin (lien « Espace admin » en bas du site)
+### 2. Créer le projet Vercel
+1. Va sur https://vercel.com et connecte-toi avec ton compte GitHub.
+2. **Add New… → Project**, choisis le dépôt **plateli** → **Import**.
+3. **Framework Preset : Other**. Ne change rien d'autre → **Deploy**.
 
-## Bon à savoir
-- C'est une maquette : le menu, l'apparence et les commandes sont enregistrés dans le navigateur (localStorage).
-  Une commande passée sur un téléphone n'apparaît pas dans l'admin d'un autre ordinateur.
-  Pour un vrai lancement, il faut un serveur et une base de données (comme QOFFI en Next.js).
-- Remettre le site à zéro : Admin → Menu → « Revenir au menu de départ », et Admin → Paramètres → « Effacer toutes les commandes ».
-- Nutrition : chaque ingrédient a une portion en grammes (poids cuit) et ses protéines pour 100 g
-  (valeurs usuelles des tables USDA et Ciqual). Les protéines et calories des plats se calculent toutes seules.
-  Vous pouvez ajuster portion et protéines dans Admin → Menu → Ingrédients et sauces.
-- Photos : riz, maïs, mozzarella, gruyère et parmesan sont des illustrations, et les photos de bowls, toasts et pâtes viennent d'affiches d'inspiration ; remplacez-les par vos propres photos
-  dans Admin → Menu (touchez l'image). Les photos de concombre, champignons et oignon vert ont des filigranes :
-  à remplacer avant le lancement.
+### 3. Ajouter la base de données (Upstash Redis)
+1. Dans le projet Vercel : onglet **Storage** (ou **Integrations → Marketplace**) → **Upstash** → **Redis** → **Create**.
+2. Choisis une région proche (Europe, par ex. Francfort) et l'offre gratuite pour commencer.
+3. **Connect Project** → sélectionne `plateli` et coche tous les environnements.
+   Vercel ajoute tout seul les variables `KV_REST_API_URL` et `KV_REST_API_TOKEN`.
+
+### 4. Choisir le mot de passe admin
+**Settings → Environment Variables → Add** :
+- Key : `ADMIN_PASSWORD`
+- Value : un mot de passe long, que toi seul connais (12 caractères ou plus)
+- Environnements : Production et Preview → **Save**
+
+### 5. Redéployer
+Onglet **Deployments** → sur le dernier déploiement : **⋯ → Redeploy**.
+(Les variables ne sont prises en compte qu'après un nouveau déploiement.)
+
+### 6. Vérifier
+1. Ouvre l'adresse du site (`https://plateli-xxxx.vercel.app`). Le bandeau « Mode démo » ne doit **pas** apparaître.
+2. Passe une commande test.
+3. Ouvre `/#admin`, connecte-toi : la commande est dans **Commandes**. Fais-la avancer jusqu'à « Livrée ».
+4. Sur le téléphone, la page de suivi suit les étapes.
+
+Un bandeau rouge « Service momentanément indisponible » veut dire que la base Upstash n'est pas connectée
+ou que le projet n'a pas été redéployé après l'avoir connectée (étapes 3 et 5).
+
+### 7. Ton propre nom de domaine (facultatif)
+**Settings → Domains → Add** (par ex. `plateli.tn`), puis suis les instructions DNS de Vercel.
+
+Chaque `git push` sur GitHub redéploie automatiquement le site.
+
+---
+
+## Tester sur ton ordinateur
+```powershell
+npm install
+npm start
+```
+Ouvre http://localhost:3000 — admin : http://localhost:3000/#admin, mot de passe local `admin123`.
+Sans base configurée, les commandes sont gardées en mémoire et effacées quand tu arrêtes le serveur.
+Pour tester avec ta vraie base : `npx vercel env pull .env.local` puis `npm start`.
+
+En ouvrant `index.html` directement (double-clic), le site passe en **mode démo** : tout fonctionne,
+mais les commandes restent dans le navigateur.
+
+## Avant d'ouvrir au public
+- **Offre Vercel** : l'offre gratuite Hobby est réservée à un usage personnel et non commercial.
+  Un site qui vend des repas doit passer à l'offre **Pro** avant de prendre de vraies commandes.
+- **Photos** : celles des bowls, toasts et pâtes viennent d'affiches d'inspiration, et les photos de concombre,
+  champignons et oignon vert portent des filigranes de banques d'images. Remplace-les par tes propres photos
+  (Admin → Menu, touche la photo) avant le lancement.
+- **Données des clients** : le site enregistre nom, téléphone et adresse pour la livraison.
+  Ajoute une courte mention de confidentialité et ne garde que ce qui est utile.
+- **Nutrition** : protéines et calories sont calculées d'après les tables USDA / Ciqual ; pèse tes vraies portions
+  et ajuste-les dans Admin → Menu → Ingrédients.
+- Si tu changes le menu de départ dans `index.html`, mets aussi à jour `api/_defaults.js`
+  (ou modifie simplement le menu depuis l'admin, c'est enregistré dans la base).
