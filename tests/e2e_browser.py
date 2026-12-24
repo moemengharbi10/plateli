@@ -1,0 +1,176 @@
+"""End-to-end test in a real browser (customer + admin side by side, two windows).
+
+Needs Python and Playwright:  pip install playwright && playwright install chromium
+Start the local server first (npm start, admin password admin123), then:
+    python tests/e2e_browser.py http://localhost:3000 [screenshot-folder]
+"""
+import asyncio, os, re, sys
+from playwright.async_api import async_playwright, expect
+
+URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3000"
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
+PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
+expect.set_options(timeout=20000)
+
+async def shot(page, name):
+    if SHOTS:
+        os.makedirs(SHOTS, exist_ok=True)
+        await page.screenshot(path=os.path.join(SHOTS, name + ".png"))
+
+def ok(msg): print("  ok -", msg, flush=True)
+
+async def main():
+    async with async_playwright() as p:
+        browser = await p.chromium.launch()
+        errors = []
+        cust_ctx = await browser.new_context(viewport={"width": 1280, "height": 900})
+        admin_ctx = await browser.new_context(viewport={"width": 1366, "height": 900})
+        cust, admin = await cust_ctx.new_page(), await admin_ctx.new_page()
+        for pg in (cust, admin):
+            pg.on("pageerror", lambda e: errors.append(str(e)))
+
+        print("customer: menu and mandatory choices")
+        await cust.goto(URL + "/")
+        await expect(cust.locator("#demoBar")).to_be_hidden()
+        for anchor in ["bowls", "salades", "toasts", "pasta", "sweet", "drinks"]:
+            await expect(cust.locator(f"section#{anchor}")).to_have_count(1)
+        ok("6 sections, in order: " + " > ".join(await cust.eval_on_selector_all("main section[data-cat]", "els => els.map(e => e.id)")))
+        await cust.locator('[data-pid="smoky-chicken-toast"] [data-add]').click()
+        sheet = cust.locator("#czDrawer")
+        await expect(sheet).to_have_class(re.compile("open"))
+        await cust.locator("#czAdd").click()
+        await expect(cust.locator("#czErr")).to_contain_text("Choisis : Pain, Cuisson")
+        ok("toast cannot be added without bread and cooking choice")
+        await sheet.locator('[data-sko="pain|tourte"]').click()
+        await sheet.locator('[data-sko="cuisson|beurre"]').click()
+        await sheet.locator('[data-skm="avocat|1"]').click()
+        await expect(cust.locator("#czAdd")).to_contain_text("16,000 DT")
+        ok("+35 g avocado = +2,500 DT, shown before adding")
+        await shot(cust, "1-sheet-toast")
+        await cust.locator("#czAdd").click()
+        await expect(sheet).not_to_have_class(re.compile("open"))
+
+        print("customer: bowls with eggs ask for white or yellow rice, with their photos")
+        await cust.locator('[data-pid="triple-egg-power-bowl"] [data-add]').click()
+        rice = sheet.locator('[data-sko^="riz|"]')
+        await expect(rice).to_have_count(2)
+        await expect(rice.nth(0).locator("img")).to_have_attribute("src", "img/i/riz-blanc.webp")
+        await expect(rice.nth(1).locator("img")).to_have_attribute("src", "img/i/riz-jaune.webp")
+        await cust.locator("#czAdd").click()
+        await expect(cust.locator("#czErr")).to_contain_text("Riz")
+        await sheet.locator('[data-sko="riz|jaune"]').click(); await sheet.locator('[data-sko="cuisson|huile"]').click()
+        await expect(cust.locator("#czAdd")).to_contain_text("14,500 DT")
+        await shot(cust, "1b-sheet-rice")
+        await cust.locator("#czDrawer .x").click()
+        ok("Triple Egg Power Bowl: rice choice with the two rice photos is mandatory")
+
+        print("customer: « Personnalise ton plat » by section, then dish, then grams")
+        await expect(cust.locator("[data-cmpcat]")).to_have_count(5)
+        await cust.locator('[data-cmpcat="sweet"]').click()
+        await expect(cust.locator("#cmpPick [data-cmp]")).to_have_count(3)
+        await cust.locator('[data-cmp="golden-granola-bowl"]').click()
+        await cust.locator('[data-cmm="granola|1"]').first.click()
+        await expect(cust.locator("#cmpPrice")).to_have_text("12,000 DT")
+        await cust.locator('.ingw:has([data-cmm="miel|1"]) .minus').click()
+        await expect(cust.locator("#cmpPrice")).to_have_text("12,000 DT")
+        await expect(cust.locator("#cmpPicked")).to_contain_text("Sans miel")
+        ok("granola +20 g = 12,000 DT, removing honey keeps 12,000 DT")
+        await cust.locator("#compose").scroll_into_view_if_needed()
+        await shot(cust, "2-compose-granola")
+        await cust.locator("#cmpAdd").click()
+
+        print("customer: pasta sauce is mandatory")
+        await cust.locator('[data-pid="mushroom-velvet"] [data-add]').click()
+        await expect(sheet.locator('[data-sko^="sauce-pates|"]')).to_have_count(2)
+        await sheet.locator('[data-sko="sauce-pates|rosee"]').click()
+        await sheet.locator('[data-sko="cuisson|huile"]').click()
+        await cust.locator("#czAdd").click()
+        ok("Mushroom Velvet: rosé sauce + olive oil")
+
+        print("customer: cart and order")
+        await cust.locator("#cartBtn").click()
+        body = cust.locator("#cartBody")
+        await expect(body.locator(".citem")).to_have_count(3)
+        await expect(body).to_contain_text("Pain : Pain tourte")
+        await expect(body).to_contain_text("Avocat : 50 g + 35 g")
+        await expect(body).to_contain_text("Sauce : Sauce rosée")
+        await expect(cust.locator("#cartSum")).to_contain_text("48,500 DT")  # 16 + 12 + 18.5 + 2
+        ok("cart keeps every choice per dish; total 48,500 DT with delivery")
+        await cust.fill("#coName", "Client Test"); await cust.fill("#coPhone", "23 338 609"); await cust.fill("#coAddr", "Rue de Test 1, Tunis")
+        await shot(cust, "3-cart")
+        await cust.locator("#placeBtn").click()
+        await expect(cust).to_have_url(re.compile("#suivi"))
+        await expect(cust.locator("#suiviWrap h2")).to_have_text("Commande reçue")
+        order_id = (await cust.locator("#suiviWrap .tag").first.text_content()).strip()
+        ok("order placed: " + order_id)
+
+        print("admin: notification, details, status")
+        await admin.goto(URL + "/#admin")
+        await admin.fill("#pw", PASSWORD); await admin.locator("#loginBtn").click()
+        note = admin.locator(".anote", has_text=order_id)
+        await expect(note).to_have_count(1)
+        await expect(admin.locator("#ordBadge")).to_have_text("1")
+        ok("persistent notification + badge for " + order_id)
+        await shot(admin, "4-admin-notification")
+        await note.locator("[data-odet]").click()
+        dlg = admin.locator("#dlg")
+        for txt in ["Pain : Pain tourte", "Cuisson : Beurre", "Avocat : 50 g + 35 g = 85 g", "Retiré : Miel", "Sauce : Sauce rosée", "Total 48,500 DT"]:
+            await expect(dlg).to_contain_text(txt)
+        ok("order details show bread, cooking, sauce, extra grams, removed ingredient, total")
+        await shot(admin, "5-admin-details")
+        await admin.select_option("#oSt", "1"); await admin.locator("[data-osave]").click()
+        await expect(admin.locator(".anote", has_text=order_id)).to_have_count(0)
+        await dlg.locator("[data-dlg-close]").first.click()
+
+        print("customer: live status updates without reload")
+        await expect(cust.locator("#suiviWrap h2")).to_have_text("En préparation", timeout=15000)
+        await expect(cust.locator("#cnote")).to_have_class(re.compile("on"))
+        ok("customer page moved to « En préparation » and showed a notification")
+        await shot(cust, "6-tracking-live")
+        await admin.locator('[data-at="orders"]').click()
+        await admin.locator(f'.oc:has-text("{order_id}") [data-ocancel]').click()
+        await admin.locator('#dlg2 [data-cf="1"]').click()
+        await expect(cust.locator("#suiviWrap h2")).to_have_text("Commande annulée", timeout=15000)
+        ok("cancellation reaches the customer")
+        await admin.locator('[data-ot="cancelled"]').click()
+        await expect(admin.locator("#amain")).to_contain_text(order_id)
+        await admin.locator('[data-at="overview"]').click()
+        await expect(admin.locator(".kpi").nth(3)).to_contain_text("0")
+        ok("cancelled order listed apart and not counted as active")
+
+        print("admin: menu change reaches an open customer page")
+        await cust.goto(URL + "/#sweet")
+        await expect(cust.locator("section#sweet")).to_have_count(1)
+        await admin.locator('[data-at="menu"]').click(); await admin.locator('[data-mt="categories"]').click()
+        await admin.locator('[data-tog="cat|sweet"]').click()
+        await expect(cust.locator("section#sweet")).to_have_count(0, timeout=25000)
+        ok("hidden category disappeared from the customer page without reload")
+        await admin.locator('[data-tog="cat|sweet"]').click()
+        await expect(cust.locator("section#sweet")).to_have_count(1, timeout=25000)
+        await admin.locator('[data-mt="ingredients"]').click()
+        await admin.fill("#iq", "Beurre")
+        await admin.locator('[data-tog="ing|beurre"]').click()
+        await cust.wait_for_timeout(16500)
+        await cust.locator('[data-pid="classic-caesar"] [data-add]').click()
+        await expect(sheet.locator('[data-sko="cuisson|beurre"]')).to_be_disabled()
+        ok("sold-out ingredient (butter) can no longer be chosen")
+        await cust.locator("#czDrawer .x").click()
+        await admin.locator('[data-tog="ing|beurre"]').click()
+
+        print("admin: create a category and a product")
+        await admin.locator('[data-mt="categories"]').click()
+        await admin.locator('[data-new="cat"]').click()
+        await admin.fill("#cN", "Petit-déj"); await admin.locator("#cSave").click()
+        await admin.locator('[data-mt="products"]').click()
+        await admin.locator('[data-new="prod"]').click()
+        await admin.fill("#pN", "Bowl test"); await admin.select_option("#pC", "petit-dej"); await admin.fill("#pP", "9.5")
+        await admin.locator("#pSave").click()
+        await expect(cust.locator("section#petit-dej")).to_contain_text("Bowl test", timeout=25000)
+        ok("new category + product visible on the customer site")
+        await shot(admin, "7-admin-products")
+
+        await browser.close()
+        if errors: raise SystemExit("page errors: " + " | ".join(errors))
+        print("\nALL BROWSER CHECKS PASSED")
+
+asyncio.run(main())

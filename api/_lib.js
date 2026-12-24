@@ -1,7 +1,8 @@
 // Shared server code for the PLATELI API (Vercel Functions, Node.js runtime).
 // Files whose name starts with "_" are not exposed as endpoints by Vercel.
 import crypto from "node:crypto";
-import DEFAULT_MENU from "./_defaults.js";
+import * as core from "./_core.js";
+export { core };
 
 const P = "plateli:"; // key prefix in the database
 
@@ -29,7 +30,7 @@ function memoryDb() {
   const clone = (v) => (v === undefined || v === null ? null : JSON.parse(JSON.stringify(v)));
   return {
     async get(k) { return alive(k) ? clone(g.kv.get(k)) : null; },
-    async set(k, v, o) { g.kv.set(k, clone(v)); if (o?.ex) g.exp.set(k, Date.now() + o.ex * 1000); return "OK"; },
+    async set(k, v, o) { if (o?.nx && alive(k)) return null; g.kv.set(k, clone(v)); if (o?.ex) g.exp.set(k, Date.now() + o.ex * 1000); return "OK"; },
     async del(k) { g.kv.delete(k); g.z.delete(k); return 1; },
     async incr(k) { const v = (alive(k) ? Number(g.kv.get(k)) : 0) + 1; g.kv.set(k, v); return v; },
     async expire(k, s) { g.exp.set(k, Date.now() + s * 1000); return 1; },
@@ -45,9 +46,13 @@ export const K = {
   orders: P + "orders",
   img: (id) => P + "img:" + id,
   rl: (k) => P + "rl:" + k,
+  menuRev: P + "rev:menu",
+  ordersRev: P + "rev:orders",
+  stateV1: P + "state:v1-backup",
 };
 
 // ---------------------------------------------------------------- http helpers
+// Every response carries Cache-Control: no-store unless the route sets its own caching.
 export function send(res, code, body, headers = {}) {
   res.statusCode = code;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -122,71 +127,21 @@ export function requireAdmin(req) {
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) fail(401, "Session admin invalide, reconnectez-vous.");
 }
 
-// ---------------------------------------------------------------- menu + pricing
-// _defaults.js is generated from the defaults in index.html (same menu the site shows
-// before the admin saves anything).
-export function defaults() { return DEFAULT_MENU; }
-export async function loadState() {
+// ---------------------------------------------------------------- menu (V2)
+// The menu lives in one record (plateli:state). A saved V1 menu is migrated to V2 the first
+// time it is read: the old record is kept under plateli:state:v1-backup.
+export async function loadMenu() {
   const r = await db();
-  return (await r.get(K.state)) || null;
+  const st = await r.get(K.state);
+  const { menu, migrated } = core.migrateMenu(st);
+  const theme = st && typeof st.theme === "object" ? st.theme : null;
+  let rev = Number(st && st.rev) || 0;
+  if (migrated && st) {
+    await r.set(K.stateV1, st, { nx: true });
+    rev = await r.incr(K.menuRev);
+    await r.set(K.state, { ...menu, theme, rev, updatedAt: Date.now() });
+  }
+  return { menu, theme, rev };
 }
-export async function menu() {
-  const st = await loadState();
-  const d = defaults();
-  return {
-    ings: st?.ings || d.ings, dishes: st?.dishes || d.dishes, drinks: st?.drinks || d.drinks, packs: st?.packs || d.packs,
-    settings: { fee: 2000, ...(d.settings || {}), ...(st?.settings || {}) },
-  };
-}
-const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
-// Recomputes the price of one cart line from the menu on the server: what the browser
-// sends as a price is ignored.
-export function priceLine(m, it) {
-  if (!it || typeof it !== "object") fail(400, "Article invalide.");
-  const q = Number(it.q);
-  if (!int(q, 1, 20)) fail(400, "Quantité invalide.");
-  const ING = (id) => m.ings.find((x) => x.id === id);
-  const usable = (x) => x && x.on !== false;
-  if (it.k === "d") {
-    const d = m.dishes.find((x) => x.id === it.ref);
-    if (!d || d.on === false || [d.base, ...Object.keys(d.ing || {})].some((id) => ING(id) && ING(id).on === false)) fail(409, `« ${d ? d.n : "Ce plat"} » n'est plus disponible.`);
-    return { k: "d", ref: d.id, n: d.n, q, p: d.p };
-  }
-  if (it.k === "k") {
-    const k = m.drinks.find((x) => x.id === it.ref);
-    if (!k || k.on === false) fail(409, `« ${k ? k.n : "Ce drink"} » n'est plus disponible.`);
-    return { k: "k", ref: k.id, n: k.n, q, p: k.p };
-  }
-  if (it.k === "p") {
-    const k = m.packs.find((x) => x.id === it.ref);
-    if (!k || k.on === false) fail(409, `« ${k ? k.n : "Ce pack"} » n'est plus disponible.`);
-    return { k: "p", ref: k.id, n: k.n, q, p: k.p };
-  }
-  if (it.k === "c") {
-    const sel = it.sel || {};
-    const base = ING(sel.base);
-    if (!usable(base) || base.g !== "base") fail(409, "La base choisie n'est plus disponible.");
-    const ing = {};
-    for (const [id, n] of Object.entries(sel.ing || {})) {
-      const x = ING(id);
-      if (!n) continue;
-      if (!usable(x) || x.g === "base") fail(409, `« ${x ? x.n : id} » n'est plus disponible.`);
-      if (!int(n, 1, x.max ?? 2)) fail(400, `Trop de portions de « ${x.n} ».`);
-      ing[id] = n;
-    }
-    const fd = sel.from && m.dishes.find((d) => d.id === sel.from && d.base === sel.base && d.on !== false);
-    let p, n;
-    if (fd) {
-      p = fd.p + Object.entries(ing).reduce((s, [id, k]) => s + ING(id).p * k, 0);
-      n = fd.n + (Object.keys(ing).length ? " + options" : "");
-    } else {
-      p = base.p + Object.entries(ing).reduce((s, [id, k]) => s + ING(id).p * k, 0);
-      const firstSauce = Object.keys(ing).find((id) => ING(id).g === "sauce");
-      if (firstSauce) p -= ING(firstSauce).p; // first sauce free
-      n = "Ma création · " + base.n.split(" ")[0];
-    }
-    return { k: "c", n, q, p, sel: { base: base.id, ing, from: fd ? fd.id : null } };
-  }
-  fail(400, "Article invalide.");
-}
+export async function bump(kind) { return (await db()).incr(kind === "menu" ? K.menuRev : K.ordersRev); }
 export const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);

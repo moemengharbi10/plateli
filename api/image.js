@@ -1,5 +1,6 @@
 // POST /api/image (admin) {data: "data:image/webp;base64,..."} -> {url: "/api/image?id=..."}
 // GET  /api/image?id=...  -> the picture, cached by browsers for a year
+// DELETE /api/image?id=... (admin) -> removes an uploaded picture that is no longer used
 import crypto from "node:crypto";
 import { handler, send, body, db, K, query, requireAdmin, fail } from "./_lib.js";
 
@@ -15,6 +16,13 @@ export default handler({
     const id = crypto.randomBytes(10).toString("base64url");
     await (await db()).set(K.img(id), { type: m[1], b64: m[2] });
     send(res, 201, { ok: true, url: "/api/image?id=" + id });
+  },
+  async DELETE(req, res) {
+    requireAdmin(req);
+    const id = query(req).get("id") || "";
+    if (!/^[\w-]{6,40}$/.test(id)) fail(400, "Image invalide.");
+    await (await db()).del(K.img(id));
+    send(res, 200, { ok: true });
   },
   async GET(req, res) {
     const id = query(req).get("id") || "";
