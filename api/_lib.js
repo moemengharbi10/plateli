@@ -49,6 +49,9 @@ export const K = {
   menuRev: P + "rev:menu",
   ordersRev: P + "rev:orders",
   stateV1: P + "state:v1-backup",
+  stateV2: P + "state:v2-backup",
+  adminPass: P + "admin-pass",
+  authRev: P + "rev:auth", // changes when the admin password changes: open admin pages check their session
 };
 
 // ---------------------------------------------------------------- http helpers
@@ -98,46 +101,67 @@ export async function limit(key, max, seconds) {
 }
 
 // ---------------------------------------------------------------- admin auth
-// The admin password lives only in the ADMIN_PASSWORD environment variable.
-// A login returns a signed token valid 12 hours: "<expiry>.<hmac>".
-function secret() {
+// The admin password: ADMIN_PASSWORD (Vercel environment variable) until it is changed from the admin
+// (Paramètres). A changed password is kept in the database as a salted scrypt hash, never in clear.
+// Recovery when it is forgotten: put a new ADMIN_PASSWORD in Vercel and redeploy: a different
+// ADMIN_PASSWORD always takes over again from the password changed in the admin.
+// A login returns a signed token valid 12 hours: "<expiry>.<hmac>". Changing the password signs
+// out every session (both admins log in again with the new password).
+const sha = (v) => crypto.createHash("sha256").update(String(v)).digest();
+function envPassword() {
   const pw = process.env.ADMIN_PASSWORD;
   if (!pw) fail(500, "ADMIN_PASSWORD n'est pas configuré sur le serveur.");
-  return crypto.createHash("sha256").update("plateli-admin:" + pw).digest();
+  return pw;
 }
-export function checkPassword(given) {
-  const pw = process.env.ADMIN_PASSWORD;
-  if (!pw) fail(500, "ADMIN_PASSWORD n'est pas configuré sur le serveur.");
-  const a = crypto.createHash("sha256").update(String(given || "")).digest();
-  const b = crypto.createHash("sha256").update(pw).digest();
-  return crypto.timingSafeEqual(a, b);
+const envMark = (pw) => sha("plateli-env:" + pw).toString("base64url");
+const scrypt = (pw, salt) => new Promise((res, rej) => crypto.scrypt(String(pw), Buffer.from(salt, "base64url"), 32, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (e, k) => (e ? rej(e) : res(k))));
+async function storedPassword() {
+  const pw = envPassword();
+  const rec = await (await db()).get(K.adminPass);
+  return rec && rec.hash && rec.salt && rec.env === envMark(pw) ? rec : null;
 }
-export function makeToken() {
+async function secret() {
+  const rec = await storedPassword();
+  return sha("plateli-admin:" + (rec ? "db:" + rec.hash : envPassword()));
+}
+export async function checkPassword(given) {
+  const rec = await storedPassword();
+  if (rec) return crypto.timingSafeEqual(await scrypt(String(given ?? ""), rec.salt), Buffer.from(rec.hash, "base64url"));
+  return crypto.timingSafeEqual(sha(String(given ?? "")), sha(envPassword()));
+}
+export async function setPassword(next) {
+  const salt = crypto.randomBytes(16).toString("base64url");
+  const hash = (await scrypt(next, salt)).toString("base64url");
+  const r = await db();
+  await r.set(K.adminPass, { salt, hash, env: envMark(envPassword()), at: Date.now() });
+  await r.incr(K.authRev);
+}
+export async function makeToken() {
   const exp = Date.now() + 12 * 3600 * 1000;
-  const sig = crypto.createHmac("sha256", secret()).update(String(exp)).digest("base64url");
+  const sig = crypto.createHmac("sha256", await secret()).update(String(exp)).digest("base64url");
   return `${exp}.${sig}`;
 }
-export function requireAdmin(req) {
+export async function requireAdmin(req) {
   const h = String(req.headers.authorization || "");
   const tok = h.startsWith("Bearer ") ? h.slice(7) : "";
   const [exp, sig] = tok.split(".");
   if (!exp || !sig || Number(exp) < Date.now()) fail(401, "Session admin expirée, reconnectez-vous.");
-  const want = crypto.createHmac("sha256", secret()).update(String(exp)).digest("base64url");
+  const want = crypto.createHmac("sha256", await secret()).update(String(exp)).digest("base64url");
   const a = Buffer.from(sig), b = Buffer.from(want);
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) fail(401, "Session admin invalide, reconnectez-vous.");
 }
 
-// ---------------------------------------------------------------- menu (V2)
-// The menu lives in one record (plateli:state). A saved V1 menu is migrated to V2 the first
-// time it is read: the old record is kept under plateli:state:v1-backup.
+// ---------------------------------------------------------------- menu (V3)
+// The menu lives in one record (plateli:state). An older saved menu is migrated the first time it
+// is read; the old record is kept untouched under plateli:state:v1-backup or plateli:state:v2-backup.
 export async function loadMenu() {
   const r = await db();
   const st = await r.get(K.state);
-  const { menu, migrated } = core.migrateMenu(st);
+  const { menu, migrated, from } = core.migrateMenu(st);
   const theme = st && typeof st.theme === "object" ? st.theme : null;
   let rev = Number(st && st.rev) || 0;
   if (migrated && st) {
-    await r.set(K.stateV1, st, { nx: true });
+    await r.set(from === 2 ? K.stateV2 : K.stateV1, st, { nx: true });
     rev = await r.incr(K.menuRev);
     await r.set(K.state, { ...menu, theme, rev, updatedAt: Date.now() });
   }

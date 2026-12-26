@@ -2,3 +2,5 @@ node_modules/
 .vercel/
 .env
 .env.*
+# database backups contain customers' names and phone numbers: never in git
+backups/

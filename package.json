@@ -1,14 +1,16 @@
 {
   "name": "plateli",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "PLATELI V2 — commande de plats protéinés personnalisables : site client, espace admin, API et synchronisation en direct (Vercel + Upstash Redis)",
+  "description": "PLATELI V3 — commande de plats protéinés : site client, suppléments par plat, sauces, espace admin, API et synchronisation en direct (Vercel + Upstash Redis)",
   "type": "module",
   "scripts": {
     "dev": "node dev-server.mjs",
     "start": "node dev-server.mjs",
     "sync-core": "node tools/sync-core.mjs",
-    "test": "node tools/sync-core.mjs --check && node --test \"tests/*.test.mjs\""
+    "test": "node tools/sync-core.mjs --check && node --test \"tests/*.test.mjs\"",
+    "backup": "node tools/backup.mjs",
+    "restore": "node tools/restore.mjs"
   },
   "dependencies": {
     "@upstash/redis": "^1.41.1"

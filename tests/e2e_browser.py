@@ -1,8 +1,8 @@
 """End-to-end test in a real browser (customer + admin side by side, two windows).
 
 Needs Python and Playwright:  pip install playwright && playwright install chromium
-Start the local server first (npm start, admin password admin123), then:
-    python tests/e2e_browser.py http://localhost:3000 [screenshot-folder]
+Start the local server first (npm start), then, with the admin password of the server:
+    ADMIN_PASSWORD=... python tests/e2e_browser.py http://localhost:3000 [screenshot-folder]
 """
 import asyncio, os, re, sys
 from playwright.async_api import async_playwright, expect
@@ -25,9 +25,12 @@ async def main():
         errors = []
         cust_ctx = await browser.new_context(viewport={"width": 1280, "height": 900})
         admin_ctx = await browser.new_context(viewport={"width": 1366, "height": 900})
-        cust, admin = await cust_ctx.new_page(), await admin_ctx.new_page()
-        for pg in (cust, admin):
+        partner_ctx = await browser.new_context(viewport={"width": 1366, "height": 900})
+        cust, admin, partner = await cust_ctx.new_page(), await admin_ctx.new_page(), await partner_ctx.new_page()
+        for pg in (cust, admin, partner):
             pg.on("pageerror", lambda e: errors.append(str(e)))
+            # the Content-Security-Policy of vercel.json (also sent by the local server) must not block anything
+            pg.on("console", lambda m: errors.append("CSP: " + m.text) if m.type == "error" and "Content Security Policy" in m.text else None)
 
         print("customer: menu and mandatory choices")
         await cust.goto(URL + "/")
@@ -43,9 +46,14 @@ async def main():
         ok("toast cannot be added without bread and cooking choice")
         await sheet.locator('[data-sko="pain|tourte"]').click()
         await sheet.locator('[data-sko="cuisson|beurre"]').click()
+        await expect(sheet).to_contain_text("Sauce : Sauce fait maison incluse")
+        await expect(sheet.locator('[data-skm$="|1"]')).to_have_count(3)  # poulet fumé, œufs pochés, avocat
+        await expect(sheet.locator('[data-skm="roquette|1"]')).to_have_count(0)  # fixed
+        await expect(sheet.locator('[data-skm="avocat|-1"]')).to_be_disabled()  # nothing to take away
         await sheet.locator('[data-skm="avocat|1"]').click()
-        await expect(cust.locator("#czAdd")).to_contain_text("16,000 DT")
-        ok("+35 g avocado = +2,500 DT, shown before adding")
+        await expect(cust.locator("#czAdd")).to_contain_text("17,500 DT")
+        await expect(sheet).to_contain_text("½ avocat + ¼ avocat")
+        ok("Smoky Chicken Toast: sauce fait maison shown, 3 supplements only, +¼ avocat = +2,500 DT before adding")
         await shot(cust, "1-sheet-toast")
         await cust.locator("#czAdd").click()
         await expect(sheet).not_to_have_class(re.compile("open"))
@@ -59,25 +67,41 @@ async def main():
         await cust.locator("#czAdd").click()
         await expect(cust.locator("#czErr")).to_contain_text("Riz")
         await sheet.locator('[data-sko="riz|jaune"]').click(); await sheet.locator('[data-sko="cuisson|huile"]').click()
-        await expect(cust.locator("#czAdd")).to_contain_text("14,500 DT")
+        await expect(cust.locator("#czAdd")).to_contain_text("13,500 DT")
+        await sheet.locator('[data-skm="oeufs|1"]').click(); await sheet.locator('[data-skm="oeufs|1"]').click()
+        await expect(cust.locator("#czAdd")).to_contain_text("15,100 DT")
+        await expect(sheet).to_contain_text("3 œufs + 2 œufs")
+        await sheet.locator("#czAdd").click()
         await shot(cust, "1b-sheet-rice")
-        await cust.locator("#czDrawer .x").click()
-        ok("Triple Egg Power Bowl: rice choice with the two rice photos is mandatory")
+        await expect(sheet).not_to_have_class(re.compile("open"))
+        ok("Triple Egg Power Bowl: rice choice with photos is mandatory; +2 eggs = 15,100 DT")
 
-        print("customer: « Personnalise ton plat » by section, then dish, then grams")
-        await expect(cust.locator("[data-cmpcat]")).to_have_count(5)
-        await cust.locator('[data-cmpcat="sweet"]').click()
-        await expect(cust.locator("#cmpPick [data-cmp]")).to_have_count(3)
-        await cust.locator('[data-cmp="golden-granola-bowl"]').click()
-        await cust.locator('[data-cmm="granola|1"]').first.click()
-        await expect(cust.locator("#cmpPrice")).to_have_text("12,000 DT")
-        await cust.locator('.ingw:has([data-cmm="miel|1"]) .minus').click()
-        await expect(cust.locator("#cmpPrice")).to_have_text("12,000 DT")
-        await expect(cust.locator("#cmpPicked")).to_contain_text("Sans miel")
-        ok("granola +20 g = 12,000 DT, removing honey keeps 12,000 DT")
+        print("customer: « Personnalise ton plat » by section, then dish, then supplements")
+        await expect(cust.locator("[data-cmpcat]")).to_have_count(4)  # bowls, salads, toasts, pasta: sweets and drinks are fixed
+        await expect(cust.locator('[data-cmpcat="sweet"]')).to_have_count(0)
+        await cust.locator('[data-cmpcat="pates"]').click()
+        await cust.locator('[data-cmp="creamy-carbonara"]').click()
+        await expect(cust.locator("#picker [data-cmm$='|1']")).to_have_count(2)  # ham and cheese only
+        await cust.locator('[data-cmm="jambon-fume|1"]').click()
+        await cust.locator('[data-cmm="fromage-rape|1"]').click(); await cust.locator('[data-cmm="fromage-rape|1"]').click()
+        await cust.locator('[data-cmo="cuisson|huile"]').click()
+        await expect(cust.locator("#cmpPrice")).to_have_text("16,900 DT")
+        await cust.locator('[data-cmm="fromage-rape|-1"]').click()
+        await expect(cust.locator("#cmpPrice")).to_have_text("14,400 DT")
+        await cust.locator('[data-cmm="fromage-rape|1"]').click()
+        await expect(cust.locator("#cmpPrice")).to_have_text("16,900 DT")
+        await expect(cust.locator("#cmpPicked")).to_contain_text("Fromage râpé : 60 g + 60 g")
+        ok("Creamy Carbonara: + ham + 2 cheese = 16,900 DT (the example of the specification)")
         await cust.locator("#compose").scroll_into_view_if_needed()
-        await shot(cust, "2-compose-granola")
+        await shot(cust, "2-compose-carbonara")
         await cust.locator("#cmpAdd").click()
+
+        print("customer: sweets and drinks are fixed, Ruby Fresh is gone")
+        for pid in ["tiramisu-dream", "fresh-glow-bowl", "golden-granola-bowl", "pancake-paradise", "power-shake", "strawberry-vanilla"]:
+            await expect(cust.locator(f'[data-pid="{pid}"] [data-cz]')).to_have_count(0)
+        await expect(cust.locator('[data-pid="ruby-fresh"]')).to_have_count(0)
+        await expect(cust.locator('[data-pid="fresh-glow-bowl"]')).to_contain_text("fruits frais de saison")
+        ok("no « Personnaliser » on sweets and drinks; Ruby Fresh not on the menu")
 
         print("customer: pasta sauce is mandatory")
         await cust.locator('[data-pid="mushroom-velvet"] [data-add]').click()
@@ -87,15 +111,40 @@ async def main():
         await cust.locator("#czAdd").click()
         ok("Mushroom Velvet: rosé sauce + olive oil")
 
+        print("partner admin: logs in first, with the eye on the password field")
+        await partner.goto(URL + "/#admin")
+        await partner.fill("#pw", PASSWORD)
+        await partner.locator('[data-eye="pw"]').click()
+        await expect(partner.locator("#pw")).to_have_attribute("type", "text")
+        await partner.locator('[data-eye="pw"]').click()
+        await expect(partner.locator("#pw")).to_have_attribute("type", "password")
+        await partner.locator("#loginBtn").click()
+        await expect(partner.locator("#logoutBtn")).to_be_visible()
+        ok("eye shows / hides the password; partner logged in")
+        await partner.reload()
+        await expect(partner.locator("[data-sndon]")).to_be_visible()  # after a reload the browser needs a gesture
+        await partner.locator("[data-sndon]").click()
+        await expect(partner.locator("[data-sndon]")).to_have_count(0)
+        ok("« Activer le son » card after a reload, gone once the sound is on")
+        chimes0 = await partner.evaluate("Number(document.documentElement.dataset.chimes || 0)")
+
         print("customer: cart and order")
         await cust.locator("#cartBtn").click()
         body = cust.locator("#cartBody")
-        await expect(body.locator(".citem")).to_have_count(3)
+        await expect(body.locator(".citem")).to_have_count(4)
         await expect(body).to_contain_text("Pain : Pain tourte")
-        await expect(body).to_contain_text("Avocat : 50 g + 35 g")
+        await expect(body).to_contain_text("Sauce : Sauce fait maison")
+        await expect(body).to_contain_text("Sauce : Sauce Chili")
+        await expect(body).to_contain_text("Avocat : ½ avocat + ¼ avocat")
         await expect(body).to_contain_text("Sauce : Sauce rosée")
-        await expect(cust.locator("#cartSum")).to_contain_text("48,500 DT")  # 16 + 12 + 18.5 + 2
-        ok("cart keeps every choice per dish; total 48,500 DT with delivery")
+        await expect(cust.locator("#cartSum")).to_contain_text("68,000 DT")  # 17.5 + 15.1 + 16.9 + 16.5 + 2
+        ok("cart keeps every choice and sauce per dish; total 68,000 DT with delivery")
+        await cust.reload(); await cust.locator("#cartBtn").click()
+        await expect(cust.locator("#cartSum")).to_contain_text("68,000 DT")
+        ok("same total after reloading the page")
+        await body.locator('.citem:has-text("Mushroom Velvet") [data-q="-1"]').click()
+        await expect(cust.locator("#cartSum")).to_contain_text("51,500 DT")
+        ok("removing an item updates the total (51,500 DT)")
         await cust.fill("#coName", "Client Test"); await cust.fill("#coPhone", "23 338 609"); await cust.fill("#coAddr", "Rue de Test 1, Tunis")
         await shot(cust, "3-cart")
         await cust.locator("#placeBtn").click()
@@ -103,6 +152,16 @@ async def main():
         await expect(cust.locator("#suiviWrap h2")).to_have_text("Commande reçue")
         order_id = (await cust.locator("#suiviWrap .tag").first.text_content()).strip()
         ok("order placed: " + order_id)
+
+        print("partner admin: notification card + sound, repeated while nobody opened the order")
+        pnote = partner.locator(".anote", has_text=order_id)
+        await expect(pnote).to_have_count(1, timeout=15000)
+        await expect(partner.locator("#ordBadge")).to_have_text("1")
+        assert await partner.evaluate("Number(document.documentElement.dataset.chimes || 0)") > chimes0, "no sound on the partner's device"
+        c1 = await partner.evaluate("Number(document.documentElement.dataset.chimes || 0)")
+        await partner.wait_for_timeout(22000)
+        assert await partner.evaluate("Number(document.documentElement.dataset.chimes || 0)") > c1, "the sound was not repeated"
+        ok("partner received the order with the sound, repeated after 20 s")
 
         print("admin: notification, details, status")
         await admin.goto(URL + "/#admin")
@@ -113,14 +172,30 @@ async def main():
         ok("persistent notification + badge for " + order_id)
         await shot(admin, "4-admin-notification")
         await note.locator("[data-odet]").click()
+        await expect(admin.locator(".anote", has_text=order_id)).to_have_count(0)
+        await expect(pnote).to_have_count(1)  # each admin closes their own card
+        c2 = await partner.evaluate("Number(document.documentElement.dataset.chimes || 0)"); await partner.wait_for_timeout(22000)
+        assert await partner.evaluate("Number(document.documentElement.dataset.chimes || 0)") == c2, "the sound kept repeating after the order was opened"
+        await pnote.locator("[data-oseen]").click()
+        await expect(pnote).to_have_count(0)
+        ok("admin opened the order: their card closed, the partner's stayed until OK; the sound stopped")
         dlg = admin.locator("#dlg")
-        for txt in ["Pain : Pain tourte", "Cuisson : Beurre", "Avocat : 50 g + 35 g = 85 g", "Retiré : Miel", "Sauce : Sauce rosée", "Total 48,500 DT"]:
+        for txt in ["Pain : Pain tourte", "Cuisson : Beurre", "Sauce : Sauce fait maison", "Sauce : Sauce Chili", "Avocat : ½ avocat + ¼ avocat = ¾ avocat · 1 supplément (+2,500 DT)",
+                    "Œufs : 3 œufs + 2 œufs = 5 œufs · 2 suppléments (+1,600 DT)", "Fromage râpé : 60 g + 60 g = 120 g · 2 suppléments (+5,000 DT)", "Total 51,500 DT"]:
             await expect(dlg).to_contain_text(txt)
-        ok("order details show bread, cooking, sauce, extra grams, removed ingredient, total")
+        ok("order details show bread, cooking, sauce, supplements with quantity and price, total")
         await shot(admin, "5-admin-details")
         await admin.select_option("#oSt", "1"); await admin.locator("[data-osave]").click()
         await expect(admin.locator(".anote", has_text=order_id)).to_have_count(0)
         await dlg.locator("[data-dlg-close]").first.click()
+
+        print("admin: « Voir le site client » keeps the session")
+        await admin.locator("#toSite").click()
+        await expect(admin.locator("#site")).to_be_visible(); await expect(admin.locator("#adminView")).to_be_hidden()
+        await admin.goto(URL + "/#admin")
+        await expect(admin.locator("#pw")).to_have_count(0)
+        await expect(admin.locator("#logoutBtn")).to_be_visible()
+        ok("back on the customer site, then back in the admin without logging in again")
 
         print("customer: live status updates without reload")
         await expect(cust.locator("#suiviWrap h2")).to_have_text("En préparation", timeout=15000)
@@ -157,6 +232,29 @@ async def main():
         await cust.locator("#czDrawer .x").click()
         await admin.locator('[data-tog="ing|beurre"]').click()
 
+        print("admin: supplements are managed per dish")
+        await admin.locator('[data-mt="products"]').click()
+        await admin.locator('[data-edit="prod|mediterranean-pasta-bowl"]').click()
+        row = admin.locator('#dlg .rrow:has(select[data-r="ing"] option[selected][value="thon"])')
+        await expect(row.locator("[data-rsup]")).to_have_attribute("aria-pressed", "true")
+        await row.locator('[data-r="extra"]').fill("2")
+        olives = admin.locator('#dlg .rrow:has(select[data-r="ing"] option[selected][value="olives"])')
+        await expect(olives.locator('[data-r="extra"]')).to_be_disabled()
+        await olives.locator("[data-rsup]").click()
+        await admin.locator('#dlg .rrow:has(select[data-r="ing"] option[selected][value="olives"]) [data-r="extra"]').fill("1")
+        await admin.locator("#pSave").click()
+        await cust.goto(URL + "/#salades"); await cust.wait_for_timeout(1500)
+        await cust.locator('[data-pid="mediterranean-pasta-bowl"] [data-cz]').click()
+        await sheet.locator('[data-skm="thon|1"]').click(); await sheet.locator('[data-skm="olives|1"]').click()
+        await expect(cust.locator("#czAdd")).to_contain_text("16,000 DT")  # 13 + 2 + 1
+        await expect(sheet.locator('[data-skm="persil|1"]')).to_have_count(0)
+        ok("admin changed the tuna supplement price and opened olives as a supplement: the customer sheet follows (16,000 DT)")
+        await cust.locator("#czDrawer .x").click()
+        await admin.locator('[data-edit="prod|mediterranean-pasta-bowl"]').click()
+        await admin.locator('#dlg .rrow:has(select[data-r="ing"] option[selected][value="thon"]) [data-r="extra"]').fill("1.5")
+        await admin.locator('#dlg .rrow:has(select[data-r="ing"] option[selected][value="olives"]) [data-rsup]').click()
+        await admin.locator("#pSave").click()
+
         print("admin: create a category and a product")
         await admin.locator('[data-mt="categories"]').click()
         await admin.locator('[data-new="cat"]').click()
@@ -168,6 +266,49 @@ async def main():
         await expect(cust.locator("section#petit-dej")).to_contain_text("Bowl test", timeout=25000)
         ok("new category + product visible on the customer site")
         await shot(admin, "7-admin-products")
+
+        print("admin: new ingredient used as a supplement of the new product, then delete / restore")
+        await admin.locator('[data-mt="ingredients"]').click()
+        await admin.locator('[data-new="ing"]').click(); await admin.fill("#askV", "Graines de chia"); await admin.locator("#askF [type=submit]").click()
+        await expect(admin.locator('input[data-e="ing|graines-de-chia|name"]')).to_have_count(1)
+        await admin.locator('[data-mt="products"]').click()
+        await admin.locator('[data-edit="prod|bowl-test"]').click()
+        await admin.select_option("#rAdd", "graines-de-chia"); await admin.locator("#rAddBtn").click()
+        await admin.locator("#pCu").check()
+        chia = admin.locator('#dlg .rrow:has(select[data-r="ing"] option[selected][value="graines-de-chia"])')
+        await chia.locator("[data-rsup]").click()
+        chia = admin.locator('#dlg .rrow:has(select[data-r="ing"] option[selected][value="graines-de-chia"])')
+        await chia.locator('[data-r="step"]').fill("10"); await chia.locator('[data-r="extra"]').fill("1")
+        await admin.locator("#pSave").click()
+        await cust.reload()
+        await cust.locator('[data-pid="bowl-test"] [data-cz]').click()
+        await sheet.locator('[data-skm="graines-de-chia|1"]').click()
+        await expect(cust.locator("#czAdd")).to_contain_text("10,500 DT")
+        await cust.locator("#czDrawer .x").click()
+        ok("ingredient created, set as a 10 g / 1 DT supplement of « Bowl test »: 9,500 + 1,000 = 10,500 DT on the site")
+        await admin.locator('[data-del="prod|bowl-test"]').click(); await admin.locator('#dlg2 [data-cf="1"]').click()
+        await expect(cust.locator('[data-pid="bowl-test"]')).to_have_count(0, timeout=25000)
+        await admin.locator("#trashTgl").check()
+        await admin.locator('[data-restore="prod|bowl-test"]').click()
+        await expect(cust.locator('[data-pid="bowl-test"]')).to_have_count(1, timeout=25000)
+        ok("deleted product leaves the site, restored product comes back (soft delete)")
+
+        print("admin: password change signs the partner out; the new password works")
+        await admin.locator('[data-at="settings"]').click()
+        await admin.fill("#pwCur", PASSWORD); await admin.fill("#pwNew", "Essai-mdp-2027"); await admin.fill("#pwNew2", "Essai-mdp-2027")
+        await admin.locator("#pwBtn").click()
+        await expect(admin.locator("#pwMsg")).to_contain_text("Mot de passe changé")
+        await partner.locator('[data-at="orders"]').click()
+        await expect(partner.locator("#pw")).to_be_visible(timeout=20000)
+        await partner.fill("#pw", PASSWORD); await partner.locator("#loginBtn").click()
+        await expect(partner.locator("#loginErr")).to_contain_text("incorrect")
+        await partner.fill("#pw", "Essai-mdp-2027"); await partner.locator("#loginBtn").click()
+        await expect(partner.locator("#logoutBtn")).to_be_visible()
+        await admin.locator('[data-at="settings"]').click()
+        await admin.fill("#pwCur", "Essai-mdp-2027"); await admin.fill("#pwNew", PASSWORD); await admin.fill("#pwNew2", PASSWORD)
+        await admin.locator("#pwBtn").click()
+        await expect(admin.locator("#pwMsg")).to_contain_text("Mot de passe changé")
+        ok("password changed from the admin, partner signed out then back in with the new one; original password restored")
 
         await browser.close()
         if errors: raise SystemExit("page errors: " + " | ".join(errors))

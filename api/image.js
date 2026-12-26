@@ -8,7 +8,7 @@ const TYPES = { "image/webp": 1, "image/jpeg": 1, "image/png": 1 };
 
 export default handler({
   async POST(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const b = await body(req);
     const m = /^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/.exec(String(b?.data || ""));
     if (!m || !TYPES[m[1]]) fail(400, "Image invalide (WebP, JPEG ou PNG).");
@@ -18,7 +18,7 @@ export default handler({
     send(res, 201, { ok: true, url: "/api/image?id=" + id });
   },
   async DELETE(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const id = query(req).get("id") || "";
     if (!/^[\w-]{6,40}$/.test(id)) fail(400, "Image invalide.");
     await (await db()).del(K.img(id));

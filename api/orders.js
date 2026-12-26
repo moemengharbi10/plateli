@@ -9,7 +9,8 @@ const PAYS = ["Espèces", "Carte à la livraison"];
 
 export default handler({
   async POST(req, res) {
-    await limit("order:" + ip(req), 8, 600);
+    // 30 orders per address per 10 minutes: mobile networks often share one address between many customers
+    await limit("order:" + ip(req), 30, 600);
     const b = await body(req);
     if (!b || !Array.isArray(b.items) || !b.items.length) fail(400, "Votre panier est vide.");
     if (b.items.length > 30) fail(400, "Trop d'articles dans une seule commande.");
@@ -33,7 +34,7 @@ export default handler({
     send(res, 201, { ok: true, id, t: order.t, total: order.total });
   },
   async GET(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const lim = Math.min(500, Math.max(1, Number(query(req).get("limit")) || 300));
     const r = await db();
     const ids = await r.zrange(K.orders, 0, lim - 1, { rev: true });
@@ -41,7 +42,7 @@ export default handler({
     send(res, 200, { ok: true, orders });
   },
   async PATCH(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const b = await body(req);
     const r = await db();
     const o = b && typeof b.id === "string" ? await r.get(K.order(b.id)) : null;

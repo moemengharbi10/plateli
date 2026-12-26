@@ -21,7 +21,7 @@ export default handler({
     send(res, 200, { ok: true, live: true, v: core.CORE_VERSION, rev, state: { ...menu, theme } });
   },
   async PUT(req, res) {
-    requireAdmin(req);
+    await requireAdmin(req);
     const b = await body(req);
     if (!b || typeof b !== "object") fail(400, "Données invalides.");
     const cur = await loadMenu();

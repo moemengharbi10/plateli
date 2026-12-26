@@ -1,0 +1,7 @@
+# Not deployed: development and test files (they would otherwise be served as public files)
+tests/
+tools/
+dev-server.mjs
+README.md
+DEPLOIEMENT.md
+.env*

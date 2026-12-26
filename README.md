@@ -1,191 +1,179 @@
-# PLATELI V2
+# PLATELI V3
 
-Site de commande de plats protéinés (site client + espace admin + API), hébergé sur Vercel avec une base Upstash Redis.
-La V2 garde le design de la V1 et ajoute : le nouveau menu, les choix obligatoires (cuisson, pain, sauce), la personnalisation au gramme avec prix calculé par le serveur, l'admin complet (CRUD), la synchronisation quasi temps réel et les notifications de commande.
+Site de commande de plats protéinés : site client, panier, suivi de livraison, espace admin, API et synchronisation en direct.
+La V3 garde le design et toutes les fonctions de la V2 et applique le nouveau cahier des charges : nouveaux prix, suppléments définis plat par plat (tout le reste est fixe), sauces d'accompagnement, œufs pochés, retrait de Ruby Fresh, préparation à la mise en production.
 
-## 1. Ce qui est fait
+## 1. Architecture
 
-**Menu (site client)**: sections dans l'ordre du site, de Bowlita à Drinks :
-- **Bowlita** : 6 bowls (Oriental Green, Golden Chicken, Triple Egg Power, Beef Melt, Earthy Balance, Creamy Steak Signature), avec leurs mots-clés (ex. « Fresh • Oriental • Protein ») ;
-- **Slayta** : 3 salades (The Classic Caesar, Mediterranean Pasta Bowl, Plateli Signature Salade) ;
-- **Toasty Toast**, **Pâtes & Pasta**, **Sweet Moments** ;
-- « Personnalise ton plat », Packs (visible quand un pack existe), puis **Nos drinks**.
-
-27 produits au total, avec leurs ingrédients, sans ajout ni changement de recette.
-
-**Choix obligatoires, plat par plat**
-- Cuisson huile d'olive / beurre : toasts, Classic Caesar, Plateli Signature Bowl, les 3 pâtes. Ce réglage se fait produit par produit dans l'admin.
-- Pain céréales / pain tourte : les 4 toasts.
-- Sauce blanche / rosée : Mushroom Velvet Pasta.
-- Riz blanc parfumé / riz jaune oriental, avec leur photo : Triple Egg Power Bowl et Earthy Balance Bowl (les bowls aux œufs), ainsi que Beef Melt Bowl (« riz au choix »).
-- Maïs / houmous : Oriental Green Bowl. Mozzarella / gruyère : Beef Melt Bowl.
-- Cuisson huile d'olive / beurre : aussi les 6 bowls.
-- Sans le choix, le bouton « Ajouter » refuse et indique ce qu'il manque (le serveur refuse aussi).
-- Chaque ligne du panier garde ses propres choix : 3 plats peuvent avoir 3 cuissons différentes.
-
-**« Personnalise ton plat » en 3 étapes** : 1. choisir sa base parmi nos sections (Bowls, Salades, Toasts, Pâtes, Desserts) ; 2. choisir le plat ; 3. le faire à sa façon (choix obligatoires et grammes). Le bouton de chaque affiche (« Personnalise ton toast »…) ouvre directement la bonne catégorie. Le « type de plat » affiché sur l'étape 1 se règle dans chaque catégorie de l'admin.
-
-**Personnalisation au gramme**: composition fixe définie par le restaurant. Pour chaque ingrédient, le client peut :
-- le retirer, sans baisse du prix ;
-- l'augmenter par pas, chaque pas ajoutant son prix ;
-- dans la limite d'un maximum.
-
-Il voit la quantité de base, la quantité ajoutée et le prix final avant d'ajouter au panier. On peut l'activer ou la désactiver produit par produit.
-
-**Commande** : le serveur recalcule chaque ligne à partir du menu en vigueur (prix envoyés par le navigateur ignorés) et enregistre une **photo** de la ligne : nom, catégorie, prix de base, options choisies, ingrédients retirés, grammes ajoutés et leur prix, prix final, quantité.
-
-**Suivi client** : 5 statuts (Reçue, En préparation, En route, Livrée, Annulée), barre de progression, description de l'étape. La page se met à jour seule. Un bandeau prévient le client à chaque changement, même s'il est sur une autre page du site. En option, une notification du navigateur s'affiche si le client l'autorise.
-
-**Admin**
-- **Vue d'ensemble** : commandes du jour, chiffre d'affaires, panier moyen, en cours, annulées. Les commandes annulées ne sont pas comptées.
-- **Commandes** : tableau Reçue → En préparation → En route → Livrée, détail complet (pain, cuisson, sauce, grammes ajoutés et leur prix, ingrédients retirés), changement de statut, annulation (avec confirmation), archivage, onglet Annulées, historique avec recherche.
-- **Notification de nouvelle commande** :
-  - une carte qui reste affichée jusqu'à « OK » ou « Voir » (numéro, montant, client, articles), un compteur sur « Commandes » et un son si le navigateur l'autorise ;
-  - en option, une notification du navigateur ;
-  - une seule alerte par commande sur chaque appareil ; la carte disparaît sur tous les appareils une fois la commande vue.
-- **Menu** : CRUD de tout le menu, sans toucher au code.
-  - Catégories : nom, image, ordre, présentation, visible/masquée.
-  - Produits : nom, description, prix, photo, catégorie, dispo, options demandées, recette en grammes, valeurs nutritionnelles.
-  - Ingrédients : bibliothèque d'images, pas, prix par pas, maximum, dispo/épuisé.
-  - Options : groupes obligatoires ou facultatifs et leurs choix.
-  - Packs.
-- **Apparence** et **Paramètres** : inchangés par rapport à la V1.
-
-**Bibliothèque d'images d'ingrédients** : une pastille ronde par ingrédient, stockée une seule fois et réutilisée dans toutes les recettes et options. 70 pastilles viennent des photos fournies (riz blanc et riz jaune, whey, vanille et tiramisu compris). Le gruyère reprend la photo du fromage râpé. Sauce rosée, Cacahuètes, Houmous et Mozzarella affichent l'image de remplacement commune en attendant une photo. Depuis l'admin, la photo d'un ingrédient s'ajoute, se remplace ou se retire ; une photo envoyée est mise automatiquement au format pastille. Les photos des produits sont distinctes de celles des ingrédients.
-
-**Suppressions sans perte** : supprimer une catégorie, un produit, un ingrédient, un groupe ou un pack les cache (suppression douce, restaurable via « Voir les éléments supprimés »). Les commandes ne sont jamais effacées : annuler garde la commande avec le statut Annulée, archiver la retire seulement du tableau.
-- Catégorie masquée ou supprimée → ses produits disparaissent du site.
-- Produit masqué → il disparaît.
-- Ingrédient épuisé → il n'est plus proposé (et le produit devient indisponible s'il est fixe dans la recette).
-- Choix d'option épuisé → il est grisé.
-
-## 2. Fichiers
-
-| Fichier | Statut |
+| Élément | Rôle |
 |---|---|
-| `index.html` | modifié : même CSS et même mise en page, nouvelles sections générées depuis les catégories, panneau de personnalisation (même composant que le panier), admin étendu |
-| `api/_core.js` | **nouveau** : menu par défaut, règles du menu, calcul des prix, photo des lignes de commande. Une copie identique est dans `index.html` |
-| `api/_lib.js` | modifié : chargement du menu V2 et migration, numéros de version (menu / commandes) |
-| `api/state.js` | modifié : menu V2, validation et nettoyage côté serveur, contrôle des modifications simultanées |
-| `api/orders.js` | modifié : prix calculés par le serveur, statut Annulée, archivage, « vue » par l'admin, historique des statuts |
-| `api/track.js` | modifié : renvoie l'historique des statuts |
-| `api/image.js` | modifié : suppression d'une photo envoyée |
-| `api/pulse.js` | **nouveau** : signal de synchronisation (voir § 6) |
-| `api/_defaults.js` | supprimé (remplacé par `api/_core.js`) |
-| `img/i/` | **nouveau** : bibliothèque d'images d'ingrédients |
-| `img/p/` | **nouveau** : photos des produits (assiettes détourées en entier + photos de couverture des toasts) |
-| `img/*.webp`, `img/*.jpg` | anciennes images V1 retirées (seule `img/hero.jpg` reste) |
-| `tools/sync-core.mjs` | **nouveau** : recopie `api/_core.js` dans `index.html` |
-| `tests/*.test.mjs`, `tests/e2e_browser.py` | **nouveaux** : tests |
-| `package.json` | version 2.0.0, Node 22.x, scripts `test` et `sync-core` |
+| `index.html` | Toute l'interface (site client, panier, suivi, espace admin), JavaScript sans framework. |
+| `api/_core.js` | Règles du menu et calcul des prix, partagés : le serveur s'en sert pour chaque commande, la page en a une copie exacte (entre `CORE:START` et `CORE:END`). |
+| `api/_lib.js` | Base de données, migrations du menu, authentification admin, limites de débit. |
+| `api/state.js` | `GET` menu public · `PUT` enregistrement du menu (admin). |
+| `api/orders.js` | `POST` commande (public, prix recalculés) · `GET` / `PATCH` commandes (admin). |
+| `api/track.js` | Suivi d'une commande par le client (sans données personnelles). |
+| `api/login.js` | Connexion admin (jeton signé, 12 h). |
+| `api/image.js` | Photos envoyées depuis l'admin. |
+| `api/pulse.js` | Signal de synchronisation (versions du menu et des commandes), mis en cache 3 s par le CDN. |
+| `dev-server.mjs` | Serveur local : mêmes fonctions et mêmes en-têtes qu'en production. |
+| `tools/` | `sync-core.mjs`, `backup.mjs`, `restore.mjs`. |
+| `tests/` | Tests automatiques (règles, API, migrations, sauvegarde) et test complet dans le navigateur. |
 
-## 3. Migration des données
+**Base de données : Upstash Redis (pas de SQL).** Clés :
 
-Il n'y a rien à lancer. À la première lecture, l'ancien menu V1 enregistré dans Redis (`plateli:state`) est remplacé par le menu V2. L'ancien est gardé tel quel dans `plateli:state:v1-backup`, une seule fois. Les frais de livraison, les horaires et l'apparence sont conservés.
-Les commandes V1 (`plateli:order:*`) ne sont pas modifiées. Elles restent lisibles dans l'admin et le suivi avec leur nom, leurs quantités et leurs prix d'origine.
-Nouvelles clés Redis : `plateli:rev:menu` et `plateli:rev:orders`, deux compteurs utilisés par la synchronisation.
+| Clé | Contenu |
+|---|---|
+| `plateli:state` | Le menu (version 3) : catégories, ingrédients, groupes d'options, produits, packs, réglages, apparence. |
+| `plateli:state:v1-backup`, `plateli:state:v2-backup` | L'ancien menu, copié tel quel avant migration (une seule fois). |
+| `plateli:order:<id>` | Une commande, avec la copie figée de chaque ligne (nom, prix, options, suppléments, sauce). |
+| `plateli:orders` | Index des commandes par date. |
+| `plateli:img:<id>` | Photo envoyée depuis l'admin. |
+| `plateli:rev:menu`, `plateli:rev:orders` | Numéros de version pour la synchronisation. |
+| `plateli:order-seq`, `plateli:rl:*` | Numérotation des commandes, compteurs de limite de débit. |
+
+Il n'y a pas de clés étrangères : les liens (produit → catégorie, produit → ingrédients, produit → groupes d'options) sont vérifiés par le code à chaque lecture. Une commande ne dépend pas du menu : modifier ou supprimer un produit ne change jamais une commande passée.
+
+## 2. Règles du menu V3
+
+**Prix** en millimes entiers partout (15000 = 15,000 DT), jamais de nombres à virgule pour l'argent.
+
+**Prix d'un plat = prix de base + suppléments choisis + options payantes.** Total de la commande = somme des plats + livraison.
+
+**Suppléments.** Chaque ingrédient d'une recette est **fixe** : le client ne peut ni le retirer, ni en changer la quantité. Seuls les ingrédients marqués « Supplément » dans la recette d'un plat peuvent être ajoutés, par portions définies pour ce plat :
+
+| Plat | Prix | Suppléments (quantité · prix) |
+|---|---:|---|
+| Oriental Green Bowl | 15,000 | Riz jaune 75 g · 2,000 — Poulet grillé 60 g · 3,500 — Avocat ¼ · 2,500 |
+| Golden Chicken Bowl | 14,700 | Riz blanc 75 g · 2,000 — Pommes de terre 60 g · 1,000 — Poulet grillé 60 g · 3,500 |
+| Triple Egg Power Bowl | 13,500 | Pommes de terre 60 g · 1,000 — Œuf 1 · 0,800 (3 œufs de base) |
+| Beef Melt Bowl | 16,000 | Viande hachée 50 g · 5,000 |
+| Earthy Balance Bowl | 13,000 | Pommes de terre 60 g · 1,000 — Œuf 1 · 0,800 (2 œufs de base) |
+| Creamy Steak Signature | 22,000 | Purée 75 g · 3,000 — Steak à la crème 50 g · 5,000 |
+| The Classic Caesar | 12,000 | Laitue 40 g · 0,500 — Poulet grillé 60 g · 3,500 |
+| Mediterranean Pasta Bowl | 13,000 | Œuf 1 · 0,800 (1 œuf de base) — Thon 40 g · 1,500 |
+| Plateli Signature Salade | 14,200 | Laitue 40 g · 0,500 — Œuf poché 1 · 0,800 — Poulet grillé 60 g · 3,500 |
+| Smoky Chicken Toast | 15,000 | Poulet fumé 40 g · 3,500 — Œuf poché 1 · 0,800 — Avocat ¼ · 2,500 |
+| Beef Bacon Crush | 17,000 | Beef bacon 25 g · 4,500 — Œuf 1 · 0,800 (1 œuf de base) — Avocat ¼ · 2,500 |
+| Avocado Sunrise | 12,000 | Œuf poché 1 · 0,800 — Avocat ¼ · 2,500 (jambon inclus) |
+| Ocean Fresh Toast | 14,000 | Œuf poché 1 · 0,800 — Thon 40 g · 1,500 |
+| Italian Classic | 14,800 | Viande hachée 50 g · 5,000 |
+| Creamy Carbonara | 10,900 | Jambon fumé 30 g · 1,000 — Fromage râpé 30 g · 2,500 (60 g de base) |
+| Mushroom Velvet Pasta | 16,500 | Poulet grillé 60 g · 3,500 |
+
+Sweet Moments et Drinks : composition entièrement fixe, aucun supplément. Prix : Tiramisu Dream 10,000 · Fresh Glow Bowl 13,000 (fruits de saison) · Golden Granola Bowl 10,000 · Pancake Paradise 14,000 · Plateli Power Shake 14,000 · Whey Strawberry Vanilla 10,000 · Coca-Cola Zero 2,000 · Sugar-Free Delight 1,700 · Fresh Orange 4,000 · Orange Ginger Boost 5,000. **Ruby Fresh** (jus de grenade) est retiré : invisible et refusé par le serveur, les anciennes commandes restent lisibles.
+
+- Les œufs se comptent à l'unité et l'avocat en portions (½ de base, + ¼ par supplément). Le poids sert seulement au calcul des protéines (1 œuf = 50 g, 1 avocat = 136 g).
+- Au plus **3 suppléments par ingrédient** et par plat (réglable dans l'admin, 10 au maximum).
+- Le serveur refuse : un ingrédient retiré, un supplément non proposé pour ce plat, un dépassement du maximum, un produit retiré ou masqué. Le prix envoyé par le navigateur est ignoré.
+
+**Sauces d'accompagnement** (3 seulement) : **Sauce Chili** avec tous les bowls Bowlita, **Sauce Motard** avec toutes les salades Slayta, **Sauce fait maison** avec tous les toasts. Elles font partie de la recette (fixes), s'affichent dans la fiche du plat, le panier, le suivi et le détail de la commande côté admin, et sont enregistrées dans chaque commande. La Caesar garde sa sauce César et le Mediterranean sa vinaigrette ; seul le Mushroom Velvet propose le choix sauce blanche ou rosée.
+
+**Choix obligatoires** conservés : riz (Triple Egg, Beef Melt, Earthy), fromage (Beef Melt), maïs ou houmous (Oriental), pain (toasts), cuisson huile ou beurre.
+
+## 3. Migration des données (automatique, sans perte)
+
+Rien à lancer. À la première lecture du menu après la mise en ligne :
+- un menu **V1** est remplacé par le menu V3 (copie gardée dans `plateli:state:v1-backup`) ;
+- un menu **V2** est mis à jour (copie gardée dans `plateli:state:v2-backup`) : prix, recettes, suppléments, sauces, œufs pochés, jambon, fromage de la carbonara, Ruby Fresh retiré.
+
+Sont conservés : photos, noms, mots-clés, ordre, visibilité, options de chaque plat, packs, réglages, apparence, les produits et catégories que vous avez créés (leurs ingrédients deviennent fixes ; activez des suppléments dans l'admin), et les grammes que le nouveau cahier des charges ne change pas. Les commandes ne sont jamais modifiées.
+Les paniers gardés dans les navigateurs avec les anciennes règles ne sont pas repris (nouvelle clé `cart3`).
 
 ## 4. Lancer en local
 
 ```
 npm install
-npm start          → http://localhost:3000   (admin : /#admin, mot de passe local admin123)
+npm start          → http://localhost:3000   (admin : /#admin)
 ```
-Sans variables Upstash, les données sont gardées en mémoire et perdues à l'arrêt. Pour utiliser votre vraie base, mettez ses variables dans `.env.local`.
-Ouvert directement comme fichier (sans serveur), le site passe en **mode démo** : les commandes restent dans le navigateur et les onglets ouverts se synchronisent entre eux.
+Le mot de passe admin local est celui du fichier `.env.local` (`ADMIN_PASSWORD=mono5553@`). Ce fichier reste sur votre PC : il n'est ni envoyé sur GitHub (`.gitignore`) ni mis en ligne (`.vercelignore`). Sans ce fichier, le mot de passe local est `admin123`.
+Sans variables Upstash, les données sont gardées en mémoire et perdues à l'arrêt. **Ne mettez pas les variables de la vraie base dans `.env.local` pour un essai** : la page locale modifierait le vrai menu.
+Ouvert directement comme fichier (sans serveur), le site passe en **mode démo** (commandes gardées dans le navigateur).
 
-## 5. Variables d'environnement
-
-Aucune nouvelle variable. Les mêmes qu'en V1 :
-- `ADMIN_PASSWORD` : mot de passe de l'espace admin ;
-- `KV_REST_API_URL` et `KV_REST_API_TOKEN` (ou `UPSTASH_REDIS_REST_URL` / `_TOKEN`) : ajoutées par l'intégration Upstash.
-
-## 6. Synchronisation « temps réel »
-
-Vercel n'héberge pas de serveur WebSocket / Socket.IO permanent. La V2 utilise donc un **signal léger** :
-- `GET /api/pulse` renvoie deux numéros de version : `m` pour le menu, `o` pour les commandes.
-- La réponse est mise en cache 3 secondes par le CDN de Vercel : même avec beaucoup de visiteurs, la base est lue au plus une fois toutes les 3 s.
-
-Chaque page interroge ce signal régulièrement :
-
-| Page | Onglet visible | Onglet caché |
-|---|---|---|
-| Admin | toutes les 3 s | 15 s |
-| Client qui suit une commande | toutes les 4 s | 30 s |
-| Autres pages client | toutes les 15 s | 30 s |
-
-Seul ce qui a changé est rechargé : le menu (les sections se redessinent, le panier se revérifie) ou les commandes (tableau, compteurs, chiffre d'affaires, suivi). Il n'y a jamais de rechargement complet de la page.
-En cas de coupure, la page réessaie de plus en plus espacé (2 s, 4 s, 8 s… jusqu'à 30 s). L'admin affiche « Reconnexion… » puis tout se resynchronise au retour du réseau.
-Le délai est donc de quelques secondes, pas instantané. Pour de l'instantané, on peut brancher plus tard un service de diffusion (Ably, Pusher) sur ce même signal.
-
-**Coût estimé** : avec l'admin ouvert 12 h par jour, environ 260 000 lectures Redis et autant d'appels de fonction par mois (équivalent à la V1). C'est dans le gratuit Upstash (500 000 commandes/mois) et Vercel Hobby (1 000 000 d'appels). Si le trafic grandit, Upstash coûte 0,20 $ les 100 000 commandes. Rappel : l'offre Vercel Hobby est réservée à un usage non commercial.
-
-## 7. Gérer le menu (admin → Menu)
-
-- **Catégories** : l'ordre (↑ ↓) est l'ordre des sections et du menu du site. « Modifier » permet de changer le nom, le nom court, le type de plat (étape 1 de « Personnalise ton plat »), le sous-titre, le texte et la présentation (affiche Bowlita / Slayta / Toasty / Menu Pâtes / Sweet / Drinks / grille simple). Pour changer l'image, touchez la vignette.
-- **Produits** : le prix se modifie directement dans la liste. « Modifier » ouvre :
-  - la photo, la photo de couverture et les mots-clés affichés sous le nom ;
-  - les choix demandés (cocher Cuisson, Pain, Sauce…) ;
-  - « Le client peut retirer ou ajouter des grammes » ;
-  - la recette en grammes : ingrédient, grammes de base, pas, prix par pas, maximum, Retirable / Fixe. Grammes = 0 : l'ingrédient est proposé seulement en supplément.
-
-  Un produit sans prix ne peut pas être commandé.
-- **Ingrédients** : photo (pastille), pas par défaut, prix par pas, maximum, protéines et kcal pour 100 g, Dispo / Épuisé, nombre d'utilisations.
-- **Options** : groupes (Cuisson, Pain, Sauce…) Obligatoire / Facultatif, et leurs choix. Pour chaque choix : nom, ingrédient lié (photo et stock), grammes, supplément éventuel.
-- **Packs** : nom, prix, couleur et plats du pack. Les choix obligatoires de chaque plat sont demandés au client.
-
-## 8. Prix des ingrédients
+## 5. Tests
 
 ```
-prix d'une ligne = prix de base du produit
-                 + Σ (portions ajoutées × prix par portion)
-                 + Σ (supplément des options choisies)
-total = Σ (prix d'une ligne × quantité) + frais de livraison
+npm test                                          → 25 tests : prix de tout le menu, les 3 exemples du cahier des charges,
+                                                     suppléments plat par plat, ingrédients fixes, sauces, API complète,
+                                                     limites de débit, migrations V1 → V3 et V2 → V3, sauvegarde / restauration,
+                                                     mot de passe admin (changement, déconnexion des autres appareils, récupération)
+python tests/e2e_browser.py http://localhost:3000 → client + deux admins dans un vrai navigateur (Playwright),
+                                                     avec ADMIN_PASSWORD = le mot de passe du serveur
 ```
-- Pas, prix par pas et maximum viennent de l'ingrédient. La recette d'un produit peut les remplacer.
-- Retirer un ingrédient ne fait jamais baisser le prix. Un ingrédient épuisé et retirable est retiré d'office, sans remise.
-- Exemple, Golden Granola Bowl (10 DT) : granola 40 g, pas de 20 g à 2 DT, max 100 g. Avec +20 g de granola, le bol passe à 12 DT ; retirer le miel le laisse à 12 DT.
-- Le navigateur affiche le même calcul (même code), mais **seul le calcul du serveur compte** à la commande.
 
-## 9. Tests
+## 6. Mise en production (Vercel + Upstash)
+
+**Hébergement nécessaire** : un projet Vercel (fichiers statiques + fonctions Node.js 22), une base Upstash Redis reliée au projet, un nom de domaine (facultatif, HTTPS automatique). Il n'y a ni build, ni Docker, ni serveur à gérer. L'offre gratuite Vercel Hobby est réservée à un usage personnel non commercial : pour vendre, passez le projet en **Vercel Pro**.
+
+**Variables d'environnement** (Vercel → Settings → Environment Variables, environnement Production) :
+
+| Variable | Valeur |
+|---|---|
+| `ADMIN_PASSWORD` | Le mot de passe admin de départ (le vôtre : `mono5553@`). Il sert aussi à récupérer l'accès en cas d'oubli (voir § 8 bis). |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Ajoutées automatiquement quand la base Upstash est reliée au projet (Storage). |
+
+Réglages du projet : Framework Preset « Other », pas de commande de build, Node.js 22.x.
+
+**Déploiement** (PowerShell). D'abord les tests, dans le dossier décompressé (qui n'a pas de `.env.local`) :
+```
+cd "$HOME\Downloads\PLATELI-V3\plateli"
+npm install
+npm test
+```
+Puis la copie vers le dépôt Git relié à Vercel, et l'envoi :
+```
+robocopy "$HOME\Downloads\PLATELI-V3\plateli" "$HOME\Downloads\PLATELI-v6\plateli" /MIR /XD .git node_modules .vercel backups /XF .env .env.local
+cd "$HOME\Downloads\PLATELI-v6\plateli"
+git add -A
+git commit -m "PLATELI V3"
+git push
+```
+Vercel redéploie tout seul. La migration du menu se fait à la première visite. Vérifiez ensuite : le site, une commande test, l'admin (`/#admin`), puis annulez la commande test.
+
+**Domaine** : Vercel → Settings → Domains → ajouter le domaine, puis créer chez le registraire l'enregistrement DNS indiqué par Vercel. Le certificat HTTPS est automatique.
+
+**Sécurité en place** : prix recalculés par le serveur ; menu de l'admin validé et nettoyé côté serveur ; mot de passe changé depuis l'admin gardé chiffré (scrypt salé) ; routes admin protégées par jeton signé (HMAC, 12 h) envoyé dans un en-tête (pas de cookie, donc pas de faille CSRF) ; comparaisons de mot de passe et de jeton en temps constant ; limites de débit (8 essais de mot de passe et 30 commandes par adresse et par 10 minutes, 20 recherches de suivi) ; textes affichés échappés (XSS) ; images limitées à WebP/JPEG/PNG ; pas de SQL (pas d'injection SQL possible) ; aucune origine tierce autorisée (pas de CORS) ; en-têtes de sécurité (Content-Security-Policy, X-Frame-Options, HSTS, nosniff, Referrer-Policy, Permissions-Policy) ; les fichiers de développement (`tests/`, `tools/`, `dev-server.mjs`, `README.md`) ne sont pas mis en ligne (`.vercelignore`) ; aucun secret dans le code.
+
+**Journaux** : Vercel → Logs (les erreurs serveur y sont écrites sans être montrées au client).
+
+## 7. Sauvegardes
 
 ```
-npm test                                         → 17 tests (règles de prix, API complète, migration V1 → V2)
-npm start   puis   python tests/e2e_browser.py http://localhost:3000
-                                                 → parcours navigateur client + admin dans deux fenêtres
+npm run backup                         → backups/plateli-AAAA-MM-JJ-HHMM.json (menu, commandes, photos)
+npm run restore -- backups\fichier.json          → montre ce qui serait restauré, ne change rien
+npm run restore -- backups\fichier.json --yes    → remet le menu et les photos (le menu actuel est gardé à côté)
+npm run restore -- backups\fichier.json --yes --orders   → remet aussi les commandes manquantes, sans écraser les autres
 ```
-Le test navigateur demande Python et Playwright (`pip install playwright` puis `playwright install chromium`). Il vérifie :
-- choix obligatoires (pain, cuisson, sauce, riz avec ses deux photos) et prix au gramme ;
-- « Personnalise ton plat » par catégorie puis par plat ;
-- panier, commande et notification admin ;
-- détail de la commande et changement de statut reçu par le client sans recharger ;
-- annulation ;
-- catégorie masquée qui disparaît du site ouvert ;
-- ingrédient épuisé et création d'une catégorie et d'un produit.
+Ces commandes lisent `KV_REST_API_URL` et `KV_REST_API_TOKEN` dans `.env.local` (à créer seulement pour la sauvegarde, puis à supprimer). Les fichiers de sauvegarde contiennent les noms et téléphones des clients : gardez-les privés (le dossier `backups/` est exclu de Git). Conseil : une sauvegarde par semaine et avant chaque grosse modification du menu.
 
-Tous ces tests passent sur cette version.
+## 8. Gérer le menu (admin → Menu)
+
+- **Produits → Modifier** : nom, catégorie, description, prix, photos, choix obligatoires, case « Le client peut ajouter des suppléments », et la recette : pour chaque ingrédient, la quantité (grammes, ou pièces pour les œufs et l'avocat) et l'interrupteur **Fixe / Suppl.** avec la quantité d'un supplément, son prix et le nombre maximum. Un supplément réglé sur un plat ne s'applique qu'à ce plat.
+- **Ingrédients** : photo, nom, valeurs par défaut d'un supplément (reprises quand vous activez un supplément), protéines et calories, disponibilité. Un ingrédient épuisé rend indisponibles les plats qui le contiennent.
+- **Options** : groupes (Cuisson, Pain, Riz, Fromage, Sauce…) et leurs choix.
+- **Catégories**, **Packs**, **Apparence**, **Paramètres** (frais de livraison, horaires) : inchangés.
+- Supprimer cache l'élément (restaurable via « Voir les éléments supprimés ») ; les commandes ne sont jamais effacées.
+- Le bouton **« Voir le site client »** (menu de gauche, en tête de la barre sur téléphone) ouvre le site sans déconnecter ; `/#admin` ramène à l'admin.
+
+## 8 bis. Mot de passe admin et deux admins
+
+- **Un seul mot de passe** pour vous et votre associé. Sur l'écran de connexion, l'œil affiche ou masque ce que vous tapez.
+- **Le changer** : admin → Paramètres → « Mot de passe admin » (actuel, nouveau, confirmation, 8 caractères minimum, chaque champ avec son œil). Il est enregistré dans la base sous forme chiffrée (hash scrypt salé), jamais en clair. Tous les autres appareils sont déconnectés en quelques secondes et se reconnectent avec le nouveau mot de passe.
+- **Oublié** : Vercel → Settings → Environment Variables → modifiez `ADMIN_PASSWORD` → Deployments → Redeploy. Le nouveau `ADMIN_PASSWORD` remplace alors le mot de passe changé dans l'admin.
+- **Notifications** : chaque personne connectée à l'admin reçoit chaque nouvelle commande sur son propre appareil : carte « Nouvelle commande », compteur, titre de l'onglet qui clignote et son. Le son se répète toutes les 20 s tant que personne n'a ouvert la commande (10 minutes au plus). Chacun ferme sa propre carte (« Voir » ou « OK ») ; quand la commande avance (En préparation…), elle disparaît partout.
+- **Le son** demande un premier geste sur la page (règle des navigateurs) : après une ouverture ou un rechargement de l'admin, une carte « Son des commandes en pause » apparaît ; touchez « Activer le son ». Paramètres → « Cet appareil » : son activé ou coupé, « Tester le son », notifications du navigateur (sur ordinateur, une alerte du système même quand l'onglet est en arrière-plan), « Se déconnecter » (aussi sur téléphone).
+- **Limite** : l'admin doit être ouvert pour recevoir les commandes. Un téléphone écran éteint ou un onglet fermé ne reçoit rien (il faudrait des notifications « push », non incluses). À la caisse, gardez l'admin ouvert sur une tablette ou un ordinateur, écran allumé et son activé.
+
+## 9. Synchronisation « temps réel »
+
+Pas de WebSocket sur Vercel : chaque page interroge `/api/pulse` (admin toutes les 3 s, client qui suit une commande toutes les 4 s, autres pages toutes les 15 s ; plus espacé quand l'onglet est caché). Seul ce qui a changé est rechargé. Délai : quelques secondes.
 
 ## 10. Limites connues
 
-- **Prix et grammes provisoires** : seul le Golden Granola Bowl (10 DT) avait un prix. Les autres prix (dont les 6 bowls), les grammes de base, les pas et les prix des portions sont des valeurs de départ, à ajuster dans l'admin. Les protéines et calories affichées en dépendent (valeurs indicatives).
-- **Choix ajoutés à valider** : riz, fromage et maïs/houmous sont obligatoires ; la cuisson huile/beurre est demandée pour les 6 bowls. La description du Triple Egg Power Bowl dit « riz au choix (blanc parfumé ou jaune oriental) » au lieu de « riz blanc parfumé », pour coller au choix du riz. Tout se change dans l'admin.
-- **Photos** :
-  - pas de photo pour sauce rosée, cacahuètes, houmous et mozzarella (image commune en attendant) ;
-  - les photos de toasts montrent des œufs pochés alors que la recette dit « brouillés » ;
-  - le Pancake Paradise montre de la sauce chocolat et des pistaches, qui ne font pas partie de la recette ;
-  - certaines photos de bowls montrent des éléments absents de la description (pignons, pois chiches, champignons dans la sauce du steak…).
-- **Synchronisation** : quelques secondes de délai (voir § 6), pas de WebSocket.
-- **Son** : il ne se joue qu'après un premier geste dans l'espace admin (règle des navigateurs). Le test automatique vérifie la notification visuelle, pas le son.
+- **Comptes clients** : il n'y en a pas (commande sans inscription, suivi par lien ou par numéro + téléphone). Seul l'admin se connecte.
+- **Sauces Chili et Motard** : pas encore de photo (image commune) ; quantité de départ 20 g et valeurs nutritionnelles estimées, à corriger dans l'admin. Quantité de jambon de l'Avocado Sunrise : 50 g de départ.
+- **Photos** sans image dédiée : Sauce Chili, Sauce Motard, sauce rosée, cacahuètes, houmous, mozzarella. La photo du Fresh Glow Bowl montre des grains de grenade.
+- **Fiches nutritionnelles PDF** : faites avec les recettes V2, à refaire (œufs, fromage, jambon, sauces ont changé).
+- **Session admin** : par onglet (fermer l'onglet déconnecte) ; 12 h au maximum.
+- **Notifications** : seulement quand l'admin est ouvert (pas de notifications push sur téléphone verrouillé).
 - **Historique** : l'admin charge les 300 commandes les plus récentes.
-- **Prise en compte** : les modifications du menu et les commandes de deux admins en même temps sont protégées (un enregistrement fait sur une version périmée du menu est refusé, puis la page se recharge).
-
-## Mise en ligne (PowerShell, dossier du dépôt GitHub)
-
-```
-robocopy "$HOME\Downloads\PLATELI-V2\plateli" "$HOME\Downloads\PLATELI-v6\plateli" /MIR /XD .git node_modules .vercel /XF .env .env.local
-cd "$HOME\Downloads\PLATELI-v6\plateli"
-git add -A
-git commit -m "PLATELI V2"
-git push
-```
-Vercel redéploie tout seul après le push. Il n'y a ni variable à ajouter ni migration à lancer.
