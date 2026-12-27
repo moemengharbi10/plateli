@@ -4,4 +4,6 @@ tools/
 dev-server.mjs
 README.md
 DEPLOIEMENT.md
+docs/
+TESTER.bat
 .env*
