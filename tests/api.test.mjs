@@ -30,7 +30,7 @@ test.after(() => srv?.kill());
 test("menu: V3 state served, pulse cached by the CDN", async () => {
   const r = await call("/api/state");
   assert.equal(r.status, 200); assert.equal(r.body.v, 3);
-  assert.equal(r.body.state.products.find((p) => p.id === "oriental-green-bowl").price, 15000);
+  assert.equal(r.body.state.products.find((p) => p.id === "oriental-green-bowl").price, 16000);
   const p = await call("/api/pulse");
   assert.equal(p.status, 200); assert.equal(typeof p.body.m, "number");
   assert.match(p.headers.get("vercel-cdn-cache-control"), /max-age=3/);
@@ -60,14 +60,14 @@ test("order: prices computed by the server, options, supplements and sauce saved
     { pid: "creamy-carbonara", q: 2, opts: { cuisson: "huile" }, mods: { "jambon-fume": 1, "fromage-rape": 2 }, p: 1 },
   ], total: 1 } });
   assert.equal(r.status, 201, JSON.stringify(r.body));
-  // 23 + 16.1 + 2 × 16.9 + 2 delivery = 74.9 DT, whatever the browser claims
-  assert.equal(r.body.total, 74900);
+  // 24 + 17.1 + 2 × 16.9 + 2 delivery = 76.9 DT, whatever the browser claims (V4: +1 DT on the bowl)
+  assert.equal(r.body.total, 76900);
   orderId = r.body.id; orderTok = r.body.t;
   assert.ok((await call("/api/pulse")).body.o > before);
   const t = await call(`/api/track?id=${orderId}&t=${orderTok}`);
   assert.equal(t.status, 200); assert.equal(t.body.order.status, 0);
   const it = t.body.order.items;
-  assert.deepEqual(it.map((x) => x.p), [23000, 16100, 16900]);
+  assert.deepEqual(it.map((x) => x.p), [24000, 17100, 16900]);
   assert.deepEqual(it[0].opts.map((o) => `${o.g}:${o.c}`), ["Maïs ou houmous:Houmous", "Cuisson:Huile d'olive"]);
   assert.deepEqual(it[0].sauce, ["Sauce Chili"]);
   assert.deepEqual(it[0].mods.map((x) => x.txt), ["150 g + 75 g = 225 g", "130 g + 60 g = 190 g", "½ avocat + ¼ avocat = ¾ avocat"]);

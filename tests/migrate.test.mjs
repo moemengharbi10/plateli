@@ -36,7 +36,7 @@ test("V2 -> V3 keeps what the owner set up", () => {
   assert.equal(p("golden-chicken-bowl").name, "Golden Chicken");
   assert.equal(p("golden-chicken-bowl").image, "/api/image?id=abcdef12");
   assert.equal(p("golden-chicken-bowl").order, 9);
-  assert.equal(p("golden-chicken-bowl").price, 14700);
+  assert.equal(p("golden-chicken-bowl").price, 15700); // V2 -> V3 takes the current default prices (V4)
   assert.equal(p("golden-chicken-bowl").recipe.find((l) => l.ing === "poulet-grille").qty, 150);
   assert.equal(p("creamy-carbonara").recipe.find((l) => l.ing === "fromage-rape").qty, 60);
   assert.equal(p("smoky-chicken-toast").recipe.find((l) => l.ing === "oeufs-poches").qty, 3);
