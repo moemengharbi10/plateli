@@ -1,7 +1,14 @@
-# PLATELI V3
+# PLATELI V4
 
 Site de commande de plats protéinés : site client, panier, suivi de livraison, espace admin, API et synchronisation en direct.
-La V3 garde le design et toutes les fonctions de la V2 et applique le nouveau cahier des charges : nouveaux prix, suppléments définis plat par plat (tout le reste est fixe), sauces d'accompagnement, œufs pochés, retrait de Ruby Fresh, préparation à la mise en production.
+La V4 garde le design et toutes les fonctions de la V3 et ajoute :
+
+- **Nouvelles photos** du Fresh Glow Bowl et du Tiramisu Dream (les images fournies, sans retouche du plat ni de l'emballage).
+- **+1,000 DT** sur tous les plats Bowlita, Slayta et Toasty Toast, appliqué **une seule fois** à la base en ligne.
+- **Disponibilité par plat** : DISPONIBLE / ÉPUISÉ depuis l'admin, affichée au client en quelques secondes, refusée par le serveur.
+- **Alertes des nouvelles commandes** pour les deux admins : admin en direct + son + notification du navigateur (déjà en V3, renforcés), **notifications push** (même admin fermé), **Telegram**, **SMS** et **WhatsApp** (API officielle), avec historique, nouveaux essais et section « Notifications & Alertes ».
+
+Documents : `docs/AUDIT-V4.md` (audit), `docs/DEPLOIEMENT.md`, `docs/MIGRATION-ET-RETOUR-ARRIERE.md`, `docs/NOTIFICATIONS.md` (réglage de chaque canal, SMS SMPP ou HTTP, coûts), `docs/RAPPORT-DE-TESTS.md`, `.env.example`.
 
 ## 1. Architecture
 
@@ -10,8 +17,12 @@ La V3 garde le design et toutes les fonctions de la V2 et applique le nouveau ca
 | `index.html` | Toute l'interface (site client, panier, suivi, espace admin), JavaScript sans framework. |
 | `api/_core.js` | Règles du menu et calcul des prix, partagés : le serveur s'en sert pour chaque commande, la page en a une copie exacte (entre `CORE:START` et `CORE:END`). |
 | `api/_lib.js` | Base de données, migrations du menu, authentification admin, limites de débit. |
-| `api/state.js` | `GET` menu public · `PUT` enregistrement du menu (admin). |
-| `api/orders.js` | `POST` commande (public, prix recalculés) · `GET` / `PATCH` commandes (admin). |
+| `api/state.js` | `GET` menu public · `PUT` enregistrement du menu (admin) · `PATCH` DISPONIBLE / ÉPUISÉ d'un plat (admin, V4). |
+| `api/orders.js` | `POST` commande (public, prix recalculés, plat épuisé refusé) · `GET` / `PATCH` commandes (admin). Après l'enregistrement : événement `NEW_ORDER_CREATED`. |
+| `api/_notify.js` | Service de notifications (V4) : événement central, canaux push / Telegram / SMS / WhatsApp, idempotence, nouveaux essais, historique. |
+| `api/notify.js` | Section « Notifications & Alertes » (admin) : état des canaux, destinataires masqués, tests, historique, nouvel essai, appareils push. |
+| `api/notify-hook.js` | Accusés de réception signés : Twilio (SMS), WhatsApp (Meta), appareils push. |
+| `sw.js`, `manifest.webmanifest` | Service worker des notifications push (enregistré seulement quand un admin active le push) et manifeste (app sur l'écran d'accueil, nécessaire pour le push sur iPhone). |
 | `api/track.js` | Suivi d'une commande par le client (sans données personnelles). |
 | `api/login.js` | Connexion admin (jeton signé, 12 h). |
 | `api/image.js` | Photos envoyées depuis l'admin. |
@@ -26,6 +37,12 @@ La V3 garde le design et toutes les fonctions de la V2 et applique le nouveau ca
 |---|---|
 | `plateli:state` | Le menu (version 3) : catégories, ingrédients, groupes d'options, produits, packs, réglages, apparence. |
 | `plateli:state:v1-backup`, `plateli:state:v2-backup` | L'ancien menu, copié tel quel avant migration (une seule fois). |
+| `plateli:state:pre-2026-12-v4` | Le menu tel qu'il était juste avant la mise à jour V4 (prix +1 DT, photos), pour un retour arrière. |
+| `plateli:notif:<id>`, `plateli:notif:<id>:<canal>:<admin>` | Une alerte (commande ou test) et chacun de ses envois, avec statut, essais, erreur. |
+| `plateli:notifs` | Index des 300 dernières alertes. |
+| `plateli:notify-settings` | Canaux activés, noms des admins, numéros ou chats Telegram saisis dans l'admin (jamais de secret). |
+| `plateli:push-subs`, `plateli:vapid`, `plateli:notif-secret` | Appareils abonnés au push, clés VAPID générées (si non fournies), secret de signature des accusés. |
+| `plateli:lock:*`, `plateli:notif-lock:*`, `plateli:notif-ref:*` | Verrous courts (8–30 s) et correspondance identifiant du fournisseur → envoi. |
 | `plateli:order:<id>` | Une commande, avec la copie figée de chaque ligne (nom, prix, options, suppléments, sauce). |
 | `plateli:orders` | Index des commandes par date. |
 | `plateli:img:<id>` | Photo envoyée depuis l'admin. |
@@ -34,7 +51,7 @@ La V3 garde le design et toutes les fonctions de la V2 et applique le nouveau ca
 
 Il n'y a pas de clés étrangères : les liens (produit → catégorie, produit → ingrédients, produit → groupes d'options) sont vérifiés par le code à chaque lecture. Une commande ne dépend pas du menu : modifier ou supprimer un produit ne change jamais une commande passée.
 
-## 2. Règles du menu V3
+## 2. Règles du menu (V3, prix V4)
 
 **Prix** en millimes entiers partout (15000 = 15,000 DT), jamais de nombres à virgule pour l'argent.
 
@@ -42,21 +59,23 @@ Il n'y a pas de clés étrangères : les liens (produit → catégorie, produit 
 
 **Suppléments.** Chaque ingrédient d'une recette est **fixe** : le client ne peut ni le retirer, ni en changer la quantité. Seuls les ingrédients marqués « Supplément » dans la recette d'un plat peuvent être ajoutés, par portions définies pour ce plat :
 
+Prix V4 en gras : +1,000 DT sur Bowlita, Slayta et Toasty Toast. Pâtes, Sweet Moments et Drinks : prix inchangés.
+
 | Plat | Prix | Suppléments (quantité · prix) |
 |---|---:|---|
-| Oriental Green Bowl | 15,000 | Riz jaune 75 g · 2,000 — Poulet grillé 60 g · 3,500 — Avocat ¼ · 2,500 |
-| Golden Chicken Bowl | 14,700 | Riz blanc 75 g · 2,000 — Pommes de terre 60 g · 1,000 — Poulet grillé 60 g · 3,500 |
-| Triple Egg Power Bowl | 13,500 | Pommes de terre 60 g · 1,000 — Œuf 1 · 0,800 (3 œufs de base) |
-| Beef Melt Bowl | 16,000 | Viande hachée 50 g · 5,000 |
-| Earthy Balance Bowl | 13,000 | Pommes de terre 60 g · 1,000 — Œuf 1 · 0,800 (2 œufs de base) |
-| Creamy Steak Signature | 22,000 | Purée 75 g · 3,000 — Steak à la crème 50 g · 5,000 |
-| The Classic Caesar | 12,000 | Laitue 40 g · 0,500 — Poulet grillé 60 g · 3,500 |
-| Mediterranean Pasta Bowl | 13,000 | Œuf 1 · 0,800 (1 œuf de base) — Thon 40 g · 1,500 |
-| Plateli Signature Salade | 14,200 | Laitue 40 g · 0,500 — Œuf poché 1 · 0,800 — Poulet grillé 60 g · 3,500 |
-| Smoky Chicken Toast | 15,000 | Poulet fumé 40 g · 3,500 — Œuf poché 1 · 0,800 — Avocat ¼ · 2,500 |
-| Beef Bacon Crush | 17,000 | Beef bacon 25 g · 4,500 — Œuf 1 · 0,800 (1 œuf de base) — Avocat ¼ · 2,500 |
-| Avocado Sunrise | 12,000 | Œuf poché 1 · 0,800 — Avocat ¼ · 2,500 (jambon inclus) |
-| Ocean Fresh Toast | 14,000 | Œuf poché 1 · 0,800 — Thon 40 g · 1,500 |
+| Oriental Green Bowl | **16,000** | Riz jaune 75 g · 2,000 — Poulet grillé 60 g · 3,500 — Avocat ¼ · 2,500 |
+| Golden Chicken Bowl | **15,700** | Riz blanc 75 g · 2,000 — Pommes de terre 60 g · 1,000 — Poulet grillé 60 g · 3,500 |
+| Triple Egg Power Bowl | **14,500** | Pommes de terre 60 g · 1,000 — Œuf 1 · 0,800 (3 œufs de base) |
+| Beef Melt Bowl | **17,000** | Viande hachée 50 g · 5,000 |
+| Earthy Balance Bowl | **14,000** | Pommes de terre 60 g · 1,000 — Œuf 1 · 0,800 (2 œufs de base) |
+| Creamy Steak Signature | **23,000** | Purée 75 g · 3,000 — Steak à la crème 50 g · 5,000 |
+| The Classic Caesar | **13,000** | Laitue 40 g · 0,500 — Poulet grillé 60 g · 3,500 |
+| Mediterranean Pasta Bowl | **14,000** | Œuf 1 · 0,800 (1 œuf de base) — Thon 40 g · 1,500 |
+| Plateli Signature Salade | **15,200** | Laitue 40 g · 0,500 — Œuf poché 1 · 0,800 — Poulet grillé 60 g · 3,500 |
+| Smoky Chicken Toast | **16,000** | Poulet fumé 40 g · 3,500 — Œuf poché 1 · 0,800 — Avocat ¼ · 2,500 |
+| Beef Bacon Crush | **18,000** | Beef bacon 25 g · 4,500 — Œuf 1 · 0,800 (1 œuf de base) — Avocat ¼ · 2,500 |
+| Avocado Sunrise | **13,000** | Œuf poché 1 · 0,800 — Avocat ¼ · 2,500 (jambon inclus) |
+| Ocean Fresh Toast | **15,000** | Œuf poché 1 · 0,800 — Thon 40 g · 1,500 |
 | Italian Classic | 14,800 | Viande hachée 50 g · 5,000 |
 | Creamy Carbonara | 10,900 | Jambon fumé 30 g · 1,000 — Fromage râpé 30 g · 2,500 (60 g de base) |
 | Mushroom Velvet Pasta | 16,500 | Poulet grillé 60 g · 3,500 |
@@ -65,7 +84,11 @@ Sweet Moments et Drinks : composition entièrement fixe, aucun supplément. Prix
 
 - Les œufs se comptent à l'unité et l'avocat en portions (½ de base, + ¼ par supplément). Le poids sert seulement au calcul des protéines (1 œuf = 50 g, 1 avocat = 136 g).
 - Au plus **3 suppléments par ingrédient** et par plat (réglable dans l'admin, 10 au maximum).
-- Le serveur refuse : un ingrédient retiré, un supplément non proposé pour ce plat, un dépassement du maximum, un produit retiré ou masqué. Le prix envoyé par le navigateur est ignoré.
+- Le serveur refuse : un ingrédient retiré, un supplément non proposé pour ce plat, un dépassement du maximum, un produit retiré, masqué ou **épuisé** (V4). Le prix envoyé par le navigateur est ignoré.
+
+**Disponibilité (V4).** Chaque plat a un état **DISPONIBLE** (vert) ou **ÉPUISÉ** (rouge), réglé dans admin → « Disponibilité ». Un plat épuisé reste sur le menu, grisé, avec un ruban « ÉPUISÉ » et un bouton désactivé ; il disparaît du « Personnalise ton plat ». S'il est déjà dans un panier, la ligne est marquée « Épuisé pour le moment » et la commande attend qu'il soit retiré. Si un client commande juste au moment où le plat s'épuise, le serveur refuse avec le nom du plat et la raison, le panier se met à jour sans perdre ce que le client a tapé. « Visible / Masqué » (Menu → Produits) reste différent : un plat masqué n'apparaît pas du tout.
+
+**Photos V4.** `img/p/fresh-glow-bowl-v4.webp` et `img/p/tiramisu-dream-v4.webp` sont les photos fournies, simplement recadrées (marges blanches) ; pour le tiramisu, le fond gris clair a été rendu blanc sans toucher un seul pixel de la boîte ni du dessert. Sur le site, leur fond blanc se fond dans la couleur de la carte (`mix-blend-mode: multiply`, champ `blend` du produit) ; en thème sombre elles s'affichent comme une photo encadrée. Remplacer l'une d'elles depuis l'admin désactive ce fondu pour ce plat.
 
 **Sauces d'accompagnement** (3 seulement) : **Sauce Chili** avec tous les bowls Bowlita, **Sauce Motard** avec toutes les salades Slayta, **Sauce fait maison** avec tous les toasts. Elles font partie de la recette (fixes), s'affichent dans la fiche du plat, le panier, le suivi et le détail de la commande côté admin, et sont enregistrées dans chaque commande. La Caesar garde sa sauce César et le Mediterranean sa vinaigrette ; seul le Mushroom Velvet propose le choix sauce blanche ou rosée.
 
@@ -73,8 +96,12 @@ Sweet Moments et Drinks : composition entièrement fixe, aucun supplément. Prix
 
 ## 3. Migration des données (automatique, sans perte)
 
-Rien à lancer. À la première lecture du menu après la mise en ligne :
-- un menu **V1** est remplacé par le menu V3 (copie gardée dans `plateli:state:v1-backup`) ;
+Rien à lancer. Détails et retour arrière : `docs/MIGRATION-ET-RETOUR-ARRIERE.md`.
+
+**V4 (menu V3 déjà en ligne).** À la première lecture du menu après le déploiement, la mise à jour `2026-12-v4` s'applique **une fois** : +1,000 DT sur chaque plat non supprimé des catégories Bowlita, Slayta et Toasty Toast (y compris un prix que vous auriez changé : 21,500 devient 22,500), nouvelles photos du Fresh Glow Bowl et du Tiramisu Dream. Son identifiant est alors enregistré dans le menu (`patches`) : elle ne peut plus jamais repasser, même si deux visiteurs arrivent à la même seconde (verrou), et l'admin ne peut pas l'effacer. Le menu d'avant est copié dans `plateli:state:pre-2026-12-v4`. Les commandes passées gardent leurs prix.
+
+**Plus ancien.** À la première lecture du menu après la mise en ligne :
+- un menu **V1** est remplacé par le menu actuel (copie gardée dans `plateli:state:v1-backup`) ;
 - un menu **V2** est mis à jour (copie gardée dans `plateli:state:v2-backup`) : prix, recettes, suppléments, sauces, œufs pochés, jambon, fromage de la carbonara, Ruby Fresh retiré.
 
 Sont conservés : photos, noms, mots-clés, ordre, visibilité, options de chaque plat, packs, réglages, apparence, les produits et catégories que vous avez créés (leurs ingrédients deviennent fixes ; activez des suppléments dans l'admin), et les grammes que le nouveau cahier des charges ne change pas. Les commandes ne sont jamais modifiées.
@@ -82,23 +109,29 @@ Les paniers gardés dans les navigateurs avec les anciennes règles ne sont pas 
 
 ## 4. Lancer en local
 
+**Le plus simple (Windows)** : double-cliquez sur `TESTER.bat`. Il installe ce qu'il faut la première fois, démarre le site avec une base en mémoire et les SMS / WhatsApp en mode test, puis ouvre le site et l'admin (mot de passe `admin123`). Il n'utilise jamais `.env.local`, donc jamais la vraie base.
+
 ```
 npm install
 npm start          → http://localhost:3000   (admin : /#admin)
 ```
-Le mot de passe admin local est celui du fichier `.env.local` (`ADMIN_PASSWORD=mono5553@`). Ce fichier reste sur votre PC : il n'est ni envoyé sur GitHub (`.gitignore`) ni mis en ligne (`.vercelignore`). Sans ce fichier, le mot de passe local est `admin123`.
+Le mot de passe admin local est celui du fichier `.env.local` (`ADMIN_PASSWORD=…`, le vôtre). Ce fichier reste sur votre PC : il n'est ni envoyé sur GitHub (`.gitignore`) ni mis en ligne (`.vercelignore`). Sans ce fichier, le mot de passe local est `admin123`.
 Sans variables Upstash, les données sont gardées en mémoire et perdues à l'arrêt. **Ne mettez pas les variables de la vraie base dans `.env.local` pour un essai** : la page locale modifierait le vrai menu.
 Ouvert directement comme fichier (sans serveur), le site passe en **mode démo** (commandes gardées dans le navigateur).
 
 ## 5. Tests
 
 ```
-npm test                                          → 25 tests : prix de tout le menu, les 3 exemples du cahier des charges,
+npm test                                          → 42 tests : prix de tout le menu, les 3 exemples du cahier des charges,
                                                      suppléments plat par plat, ingrédients fixes, sauces, API complète,
-                                                     limites de débit, migrations V1 → V3 et V2 → V3, sauvegarde / restauration,
-                                                     mot de passe admin (changement, déconnexion des autres appareils, récupération)
+                                                     limites de débit, migrations V1 / V2 / V3 → V4, sauvegarde / restauration,
+                                                     mot de passe admin ; V4 : +1 DT appliqué une seule fois, photos,
+                                                     DISPONIBLE / ÉPUISÉ et refus serveur, notifications (faux fournisseurs :
+                                                     aucun vrai message), idempotence, nouveaux essais, accusés signés, mode test
 python tests/e2e_browser.py http://localhost:3000 → client + deux admins dans un vrai navigateur (Playwright),
                                                      avec ADMIN_PASSWORD = le mot de passe du serveur
+                                                     (pour la partie V4, lancer le serveur avec SMS_PROVIDER=mock
+                                                     WHATSAPP_PROVIDER=mock ADMIN_PHONE_1=… ADMIN_PHONE_2=…)
 ```
 
 ## 6. Mise en production (Vercel + Upstash)
@@ -109,30 +142,33 @@ python tests/e2e_browser.py http://localhost:3000 → client + deux admins dans 
 
 | Variable | Valeur |
 |---|---|
-| `ADMIN_PASSWORD` | Le mot de passe admin de départ (le vôtre : `mono5553@`). Il sert aussi à récupérer l'accès en cas d'oubli (voir § 8 bis). |
+| `ADMIN_PASSWORD` | Le mot de passe admin de départ (jamais écrit dans le code ni dans ce fichier). Il sert aussi à récupérer l'accès en cas d'oubli (voir § 8 bis). |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Ajoutées automatiquement quand la base Upstash est reliée au projet (Storage). |
+| `ADMIN_PHONE_1`, `ADMIN_PHONE_2` | Les numéros des deux admins (format +216…). Privés : jamais dans le code ni sur le site client. |
+| `PUBLIC_URL` | `https://plateli.vercel.app` (ou votre domaine) : liens des alertes, accusés de réception. |
+| Canaux d'alerte | Facultatifs : `TELEGRAM_BOT_TOKEN`, `SMS_PROVIDER`…, `WHATSAPP_PROVIDER`… Voir `.env.example` et `docs/NOTIFICATIONS.md`. |
 
 Réglages du projet : Framework Preset « Other », pas de commande de build, Node.js 22.x.
 
 **Déploiement** (PowerShell). D'abord les tests, dans le dossier décompressé (qui n'a pas de `.env.local`) :
 ```
-cd "$HOME\Downloads\PLATELI-V3\plateli"
+cd "$HOME\Downloads\PLATELI-V4\plateli"
 npm install
 npm test
 ```
 Puis la copie vers le dépôt Git relié à Vercel, et l'envoi :
 ```
-robocopy "$HOME\Downloads\PLATELI-V3\plateli" "$HOME\Downloads\PLATELI-v6\plateli" /MIR /XD .git node_modules .vercel backups /XF .env .env.local
+robocopy "$HOME\Downloads\PLATELI-V4\plateli" "$HOME\Downloads\PLATELI-v6\plateli" /MIR /XD .git node_modules .vercel backups /XF .env .env.local
 cd "$HOME\Downloads\PLATELI-v6\plateli"
 git add -A
-git commit -m "PLATELI V3"
+git commit -m "PLATELI V4"
 git push
 ```
-Vercel redéploie tout seul. La migration du menu se fait à la première visite. Vérifiez ensuite : le site, une commande test, l'admin (`/#admin`), puis annulez la commande test.
+Vercel redéploie tout seul. La mise à jour du menu se fait à la première visite. Vérifiez ensuite la liste de `docs/DEPLOIEMENT.md` (prix, photos, Disponibilité, Notifications & Alertes, une commande test puis son annulation).
 
 **Domaine** : Vercel → Settings → Domains → ajouter le domaine, puis créer chez le registraire l'enregistrement DNS indiqué par Vercel. Le certificat HTTPS est automatique.
 
-**Sécurité en place** : prix recalculés par le serveur ; menu de l'admin validé et nettoyé côté serveur ; mot de passe changé depuis l'admin gardé chiffré (scrypt salé) ; routes admin protégées par jeton signé (HMAC, 12 h) envoyé dans un en-tête (pas de cookie, donc pas de faille CSRF) ; comparaisons de mot de passe et de jeton en temps constant ; limites de débit (8 essais de mot de passe et 30 commandes par adresse et par 10 minutes, 20 recherches de suivi) ; textes affichés échappés (XSS) ; images limitées à WebP/JPEG/PNG ; pas de SQL (pas d'injection SQL possible) ; aucune origine tierce autorisée (pas de CORS) ; en-têtes de sécurité (Content-Security-Policy, X-Frame-Options, HSTS, nosniff, Referrer-Policy, Permissions-Policy) ; les fichiers de développement (`tests/`, `tools/`, `dev-server.mjs`, `README.md`) ne sont pas mis en ligne (`.vercelignore`) ; aucun secret dans le code.
+**Sécurité en place** : prix recalculés par le serveur ; menu de l'admin validé et nettoyé côté serveur ; mot de passe changé depuis l'admin gardé chiffré (scrypt salé) ; routes admin protégées par jeton signé (HMAC, 12 h) envoyé dans un en-tête (pas de cookie, donc pas de faille CSRF) ; comparaisons de mot de passe et de jeton en temps constant ; limites de débit (8 essais de mot de passe et 30 commandes par adresse et par 10 minutes, 20 recherches de suivi, 12 tests d'alerte par canal et par 10 minutes) ; textes affichés échappés (XSS) ; images limitées à WebP/JPEG/PNG ; pas de SQL (pas d'injection SQL possible) ; aucune origine tierce autorisée (pas de CORS) ; en-têtes de sécurité (Content-Security-Policy, X-Frame-Options, HSTS, nosniff, Referrer-Policy, Permissions-Policy) ; les fichiers de développement (`tests/`, `tools/`, `dev-server.mjs`, `README.md`) ne sont pas mis en ligne (`.vercelignore`) ; aucun secret dans le code ; V4 : identifiants des fournisseurs (Telegram, SMS, WhatsApp) uniquement dans les variables Vercel, jamais affichés ni renvoyés par l'API ; numéros des admins masqués dans l'admin et absents de la page publique ; accusés de réception vérifiés par signature (HMAC) ; verrou sur les enregistrements du menu.
 
 **Journaux** : Vercel → Logs (les erreurs serveur y sont écrites sans être montrées au client).
 
@@ -160,9 +196,27 @@ Ces commandes lisent `KV_REST_API_URL` et `KV_REST_API_TOKEN` dans `.env.local` 
 - **Un seul mot de passe** pour vous et votre associé. Sur l'écran de connexion, l'œil affiche ou masque ce que vous tapez.
 - **Le changer** : admin → Paramètres → « Mot de passe admin » (actuel, nouveau, confirmation, 8 caractères minimum, chaque champ avec son œil). Il est enregistré dans la base sous forme chiffrée (hash scrypt salé), jamais en clair. Tous les autres appareils sont déconnectés en quelques secondes et se reconnectent avec le nouveau mot de passe.
 - **Oublié** : Vercel → Settings → Environment Variables → modifiez `ADMIN_PASSWORD` → Deployments → Redeploy. Le nouveau `ADMIN_PASSWORD` remplace alors le mot de passe changé dans l'admin.
-- **Notifications** : chaque personne connectée à l'admin reçoit chaque nouvelle commande sur son propre appareil : carte « Nouvelle commande », compteur, titre de l'onglet qui clignote et son. Le son se répète toutes les 20 s tant que personne n'a ouvert la commande (10 minutes au plus). Chacun ferme sa propre carte (« Voir » ou « OK ») ; quand la commande avance (En préparation…), elle disparaît partout.
-- **Le son** demande un premier geste sur la page (règle des navigateurs) : après une ouverture ou un rechargement de l'admin, une carte « Son des commandes en pause » apparaît ; touchez « Activer le son ». Paramètres → « Cet appareil » : son activé ou coupé, « Tester le son », notifications du navigateur (sur ordinateur, une alerte du système même quand l'onglet est en arrière-plan), « Se déconnecter » (aussi sur téléphone).
-- **Limite** : l'admin doit être ouvert pour recevoir les commandes. Un téléphone écran éteint ou un onglet fermé ne reçoit rien (il faudrait des notifications « push », non incluses). À la caisse, gardez l'admin ouvert sur une tablette ou un ordinateur, écran allumé et son activé.
+- **Alertes des nouvelles commandes** : voir § 8 ter.
+
+## 8 ter. Notifications & Alertes (V4)
+
+Chaque commande, **une fois enregistrée**, déclenche un seul événement `NEW_ORDER_CREATED`. Chaque canal travaille ensuite de son côté : une panne n'en bloque aucun autre, et jamais la commande.
+
+| Canal | Quand l'admin est… | Coût | À faire |
+|---|---|---|---|
+| Admin en direct (carte, compteur, titre qui clignote) | ouvert, n'importe quelle section | gratuit | rien |
+| Son | ouvert ; un premier geste par ouverture (règle des navigateurs) | gratuit | « Activer les notifications sonores » |
+| Notification du navigateur | ouvert (même en arrière-plan) | gratuit | « Autoriser » |
+| **Push** | **fermé**, téléphone verrouillé compris | gratuit | « Activer les notifications push » sur chaque appareil ; sur iPhone, d'abord « Sur l'écran d'accueil » |
+| **Telegram** | fermé | gratuit | créer un bot, `TELEGRAM_BOT_TOKEN`, lier les deux chats |
+| SMS | fermé | payant (fournisseur) | compte chez un fournisseur, variables `SMS_*` |
+| WhatsApp | fermé | payant par message (Meta) | compte WhatsApp Business, modèle approuvé, variables `WHATSAPP_*` |
+
+- Section **admin → Notifications & Alertes** : état de chaque canal (Actif, Désactivé, Non configuré, Mode test), interrupteur par canal, boutons « Tester » par admin, destinataires (numéros masqués, Telegram lié ou non), appareils push, **historique** des 30 dernières alertes avec le statut de chaque envoi et « Réessayer ».
+- **Statuts honnêtes** : « Accepté par le fournisseur » = remis au fournisseur ; « Envoyé · confirmé » = confirmé par Telegram ; « Délivré » / « Lu » seulement avec l'accusé de réception du fournisseur ; « Simulé (test) » = mode test, rien n'est envoyé.
+- **Jamais deux fois** : une commande ne peut créer qu'une alerte, et un envoi réussi n'est jamais refait. Échec : 2 essais tout de suite, puis nouveaux essais après 15 s, 1 min, 5 min (4 au total) tant qu'un admin est ouvert ; une erreur définitive (numéro, modèle refusé) n'est pas réessayée en boucle.
+- **Pas de doublon sur un appareil** : la notification de la page et la notification push d'une même commande portent la même étiquette, le système n'en garde qu'une ; le son ne joue qu'une fois par commande (puis le rappel toutes les 20 s tant que personne ne l'a ouverte).
+- Réglages pas à pas, coûts et choix SMPP / HTTP : `docs/NOTIFICATIONS.md`.
 
 ## 9. Synchronisation « temps réel »
 
@@ -172,8 +226,9 @@ Pas de WebSocket sur Vercel : chaque page interroge `/api/pulse` (admin toutes l
 
 - **Comptes clients** : il n'y en a pas (commande sans inscription, suivi par lien ou par numéro + téléphone). Seul l'admin se connecte.
 - **Sauces Chili et Motard** : pas encore de photo (image commune) ; quantité de départ 20 g et valeurs nutritionnelles estimées, à corriger dans l'admin. Quantité de jambon de l'Avocado Sunrise : 50 g de départ.
-- **Photos** sans image dédiée : Sauce Chili, Sauce Motard, sauce rosée, cacahuètes, houmous, mozzarella. La photo du Fresh Glow Bowl montre des grains de grenade.
+- **Photos** sans image dédiée : Sauce Chili, Sauce Motard, sauce rosée, cacahuètes, houmous, mozzarella.
 - **Fiches nutritionnelles PDF** : faites avec les recettes V2, à refaire (œufs, fromage, jambon, sauces ont changé).
 - **Session admin** : par onglet (fermer l'onglet déconnecte) ; 12 h au maximum.
-- **Notifications** : seulement quand l'admin est ouvert (pas de notifications push sur téléphone verrouillé).
+- **Alertes admin fermé** : par push (iPhone : iOS 16.4 ou plus et app ajoutée à l'écran d'accueil), Telegram, SMS ou WhatsApp, selon les canaux configurés. Les nouveaux essais automatiques ont lieu quand une nouvelle commande arrive ou qu'un admin est ouvert (pas de tâche planifiée sur l'offre Vercel gratuite).
+- **Photo du Tiramisu** : la boîte porte le texte imprimé « Taste the Lagers » et une rondelle de citron vert ; l'image a été gardée telle quelle comme demandé.
 - **Historique** : l'admin charge les 300 commandes les plus récentes.

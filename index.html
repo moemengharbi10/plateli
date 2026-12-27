@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PLATELI</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1c4a6e">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="PLATELI">
 <meta name="claude:search" content="PLATELI V2 : commande de plats riches en protéines livrés. Sections Bowlita (salades signature), Toasty Toast, Pâtes &amp; Pasta, Sweet Moments et drinks. Chaque plat se personnalise : cuisson huile d'olive ou beurre, pain céréales ou tourte, sauce blanche ou rosée, ingrédients retirés ou ajoutés au gramme avec prix calculé. Suivi de commande en direct et espace admin complet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -747,12 +752,60 @@ dialog label{color:#12324a}
 @media(max-width:1100px){.theme{grid-template-columns:1fr}.phone{position:relative;margin:0 auto}}
 @media(max-width:820px){#adminView{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.aside{flex-direction:row;overflow-x:auto;padding:10px;border-right:0;border-bottom:1px solid var(--a-line)}.aside .logo{font-size:24px;padding:8px 8px 0}.aside .who{display:none}.aside button.nv{white-space:nowrap;flex:none}.aside #toSite{order:-1}.aside .logo{order:-2}.presets{grid-template-columns:repeat(2,minmax(0,1fr))}.opts{grid-template-columns:1fr}.heroes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
+<style>
+/* ===== V4 · photos on a white background melted into the colour of the card (Fresh Glow Bowl, Tiramisu Dream) */
+img.blend{mix-blend-mode:multiply;filter:none!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+html[data-mode=dark] img.blend:not(#adminView img){mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;border-radius:16px}
+/* ===== V4 · ÉPUISÉ on the customer site */
+.card.sold .vis img{filter:grayscale(.9) opacity(.7)!important;animation:none}
+.card.sold h3,.card.sold .desc,.card.sold .tagl{opacity:.7}
+.soldout{position:absolute;z-index:3;top:22px;right:-46px;transform:rotate(35deg);background:#c62f1c;color:#fff;font:800 13px/1 Poppins,system-ui,sans-serif;letter-spacing:.14em;padding:9px 54px;box-shadow:0 8px 16px -8px rgba(0,0,0,.5);pointer-events:none}
+.btn.soldbtn,.btn.soldbtn:hover{background:#ebe6e1!important;color:#7d726a!important;box-shadow:none!important;cursor:not-allowed;transform:none}
+.citem .err.sold{color:#c62f1c;font-weight:700}
+/* ===== V4 · admin: Disponibilité */
+.avsum{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}
+.avsec{margin-top:16px}.avsec h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:18px}
+.avlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
+.avrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;border-radius:18px;padding:10px 12px;box-shadow:inset 0 0 0 1.5px var(--a-line);background:#fff}
+.avrow.sold{box-shadow:inset 0 0 0 2px #f0b2a6;background:#fff5f2}
+.avrow img{width:52px;height:52px;object-fit:contain;border-radius:12px}
+.avrow b{display:block;font-size:14.5px;line-height:1.25}.avrow small{color:var(--a-muted);font-size:12.5px}
+.avbtn{min-width:136px;min-height:44px;border:0;border-radius:999px;font:700 13px/1 Poppins,system-ui,sans-serif;letter-spacing:.06em;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:background .15s,transform .1s}
+.avbtn i{width:9px;height:9px;border-radius:50%;background:#fff}
+.avbtn.on{background:#237a3b}.avbtn.off{background:#c62f1c}.avbtn:active{transform:scale(.97)}.avbtn[aria-busy=true]{opacity:.65;cursor:progress}
+.avbtn:focus-visible{outline:3px solid #12324a;outline-offset:2px}
+/* ===== V4 · admin: Notifications & Alertes */
+.nst{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.nst.ok{background:#dff1e3;color:#1f6a35}.nst.off{background:#eef1f3;color:#55636d}.nst.warn{background:#fdf0d2;color:#6f4b00}.nst.err{background:#fbe3dc;color:#a3301b}.nst.mock{background:#ece6fb;color:#47388a}.nst.info{background:#e3eff8;color:#1c4a6e}
+.nline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center;padding:14px 0;border-top:1px solid var(--a-line)}
+.nline small{display:block;color:var(--a-muted);font-size:13px;margin-top:2px;max-width:62ch}
+.nrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nrow .abtn{min-height:38px;font-size:13.5px;padding:0 16px}
+.abtn.xs{min-height:28px!important;padding:0 10px!important;font-size:12px!important}
+.nchan{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.ncard{border-radius:20px;padding:16px;box-shadow:inset 0 0 0 1.5px var(--a-line);display:grid;gap:8px;align-content:start;background:#fff}
+.ncard h4{margin:0;font-size:16px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.ncard .sm,.nadmin .sm,.nev .sm{font-size:13px;color:var(--a-muted);margin:0}
+.nmiss{font-size:12.5px;margin:0;color:#6f4b00;background:#fff7e3;border-radius:12px;padding:8px 10px}.nmiss code{font-size:12px;word-break:break-word}
+.ntres{font-size:13px;margin:0;border-radius:12px;padding:8px 10px}.ntres.ok{background:#e8f6eb;color:#1f6a35}.ntres.err{background:#fdeae5;color:#a3301b}.ntres.mock{background:#f1edfc;color:#47388a}.ntres.info,.ntres.warn{background:#eef5fa;color:#1c4a6e}
+.nadmins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.nadmin{border-radius:20px;padding:16px;box-shadow:inset 0 0 0 1.5px var(--a-line);display:grid;gap:10px}
+.nadmin .lb{display:grid;gap:4px;font-size:13px;font-weight:500}
+.ntg{border-radius:16px;background:#f4f8fa;padding:12px 14px;display:grid;gap:8px;font-size:13.5px}.ntg ol{margin:0;padding-left:20px}
+.nev{border-radius:16px;padding:12px 14px;box-shadow:inset 0 0 0 1.5px var(--a-line);background:#fff}
+.nev .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.nd{display:grid;grid-template-columns:minmax(120px,200px) auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:13px;padding:7px 0;border-top:1px dashed var(--a-line)}
+.nd:first-of-type{border-top:0}.nd .why{color:var(--a-muted);font-size:12.5px;word-break:break-word}.nd .why.e{color:#a3301b}
+@media(max-width:640px){.nline{grid-template-columns:1fr}.nd{grid-template-columns:1fr auto}.nd .why{grid-column:1/-1}}
+</style>
 <div id="adminView" hidden>
   <aside class="aside">
     <span class="logo">PLATELI</span>
     <button class="nv" data-at="overview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Vue d'ensemble</button>
     <button class="nv" data-at="orders"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Commandes<b class="nbadge" id="ordBadge" hidden></b></button>
+    <button class="nv" data-at="avail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16.5 9"/></svg>Disponibilité<b class="nbadge" id="soldBadge" hidden></b></button>
     <button class="nv" data-at="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13h16a8 8 0 0 1-16 0z"/><path d="M8 9c0-2 2-2 2-4M13 9c0-2 2-2 2-4"/></svg>Menu</button>
+    <button class="nv" data-at="notify"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Notifications &amp; Alertes</button>
     <button class="nv" data-at="theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>Apparence</button>
     <button class="nv" data-at="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Paramètres</button>
     <button class="nv" id="toSite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Voir le site client</button>
@@ -905,33 +958,33 @@ const DEFAULT_CATEGORIES = [
 // Quantity in grams, or in the ingredient's unit: eggs one by one, avocado in fractions (0.5 = ½ avocat).
 const R = (rows) => rows.map(([ing, qty, o = {}]) => ({ ing, qty, ...o }));
 const SUP = (step, priceDT, max) => ({ sup: true, step, extra: Math.round(priceDT * 1000), ...(max ? { max } : {}) });
-const PROD = (o) => ({ image: "img/p/" + o.id + ".webp", photo: "", tagline: "", groups: [], custom: false, recipe: [], nut: null, active: true, deleted: false, ...o });
+const PROD = (o) => ({ image: "img/p/" + o.id + ".webp", photo: "", tagline: "", groups: [], custom: false, recipe: [], nut: null, active: true, deleted: false, soldOut: false, blend: false, ...o });
 const DEFAULT_PRODUCTS = [
-  PROD({ id: "oriental-green-bowl", cat: "bowlita", order: 1, name: "Oriental Green Bowl", tagline: "Fresh • Oriental • Protein", price: 15000, desc: "Riz jaune oriental, laitue, carotte, poulet grillé, maïs ou houmous, tomate, concombre, ½ avocat et peperoncino. Servi avec la Sauce Chili.", groups: ["mais-houmous", "cuisson"], custom: true,
+  PROD({ id: "oriental-green-bowl", cat: "bowlita", order: 1, name: "Oriental Green Bowl", tagline: "Fresh • Oriental • Protein", price: 16000, desc: "Riz jaune oriental, laitue, carotte, poulet grillé, maïs ou houmous, tomate, concombre, ½ avocat et peperoncino. Servi avec la Sauce Chili.", groups: ["mais-houmous", "cuisson"], custom: true,
     recipe: R([["riz-jaune", 150, SUP(75, 2)], ["laitue", 40], ["carottes-rapees", 40], ["poulet-grille", 130, SUP(60, 3.5)], ["tomate", 60], ["concombre", 50], ["avocat", 0.5, SUP(0.25, 2.5)], ["peperoncino", 5], ["sauce-chili", 20]]) }),
-  PROD({ id: "golden-chicken-bowl", cat: "bowlita", order: 2, name: "Golden Chicken Bowl", tagline: "Golden • Savory • Protein", price: 14700, desc: "Riz blanc parfumé, pommes de terre croustillantes, légumes sautés (oignons, champignons, épinards, tomates cerises), poulet grillé et peperoncino. Servi avec la Sauce Chili.", groups: ["cuisson"], custom: true,
+  PROD({ id: "golden-chicken-bowl", cat: "bowlita", order: 2, name: "Golden Chicken Bowl", tagline: "Golden • Savory • Protein", price: 15700, desc: "Riz blanc parfumé, pommes de terre croustillantes, légumes sautés (oignons, champignons, épinards, tomates cerises), poulet grillé et peperoncino. Servi avec la Sauce Chili.", groups: ["cuisson"], custom: true,
     recipe: R([["riz-blanc", 150, SUP(75, 2)], ["pommes-de-terre", 120, SUP(60, 1)], ["oignon", 30], ["champignons", 40], ["epinards", 50], ["tomates-cerises", 50], ["poulet-grille", 140, SUP(60, 3.5)], ["peperoncino", 5], ["sauce-chili", 20]]) }),
-  PROD({ id: "triple-egg-power-bowl", cat: "bowlita", order: 3, name: "Triple Egg Power Bowl", tagline: "Power • Energy • Protein", price: 13500, desc: "Riz au choix (blanc parfumé ou jaune oriental), pommes de terre croustillantes, légumes sautés (oignons, champignons, épinards, tomates cerises), trois œufs et peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
+  PROD({ id: "triple-egg-power-bowl", cat: "bowlita", order: 3, name: "Triple Egg Power Bowl", tagline: "Power • Energy • Protein", price: 14500, desc: "Riz au choix (blanc parfumé ou jaune oriental), pommes de terre croustillantes, légumes sautés (oignons, champignons, épinards, tomates cerises), trois œufs et peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
     recipe: R([["pommes-de-terre", 120, SUP(60, 1)], ["oignon", 30], ["champignons", 40], ["epinards", 50], ["tomates-cerises", 50], ["oeufs", 3, SUP(1, 0.8)], ["peperoncino", 5], ["sauce-chili", 20]]) }),
-  PROD({ id: "beef-melt-bowl", cat: "bowlita", order: 4, name: "Beef Melt Bowl", tagline: "Rich • Cheesy • Satisfying", price: 16000, desc: "Riz au choix, patate douce, viande hachée, mozzarella ou gruyère, salade d'oignons et poivrons, peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "fromage", "cuisson"], custom: true,
+  PROD({ id: "beef-melt-bowl", cat: "bowlita", order: 4, name: "Beef Melt Bowl", tagline: "Rich • Cheesy • Satisfying", price: 17000, desc: "Riz au choix, patate douce, viande hachée, mozzarella ou gruyère, salade d'oignons et poivrons, peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "fromage", "cuisson"], custom: true,
     recipe: R([["patate-douce", 200], ["viande-hachee", 120, SUP(50, 5)], ["oignon", 30], ["poivron", 40], ["peperoncino", 5], ["sauce-chili", 20]]) }),
-  PROD({ id: "earthy-balance-bowl", cat: "bowlita", order: 5, name: "Earthy Balance Bowl", tagline: "Balanced • Natural • Nourishing", price: 13000, desc: "Riz au choix, pommes de terre, deux œufs, carottes vapeur et lentilles. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
+  PROD({ id: "earthy-balance-bowl", cat: "bowlita", order: 5, name: "Earthy Balance Bowl", tagline: "Balanced • Natural • Nourishing", price: 14000, desc: "Riz au choix, pommes de terre, deux œufs, carottes vapeur et lentilles. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
     recipe: R([["pommes-de-terre", 120, SUP(60, 1)], ["oeufs", 2, SUP(1, 0.8)], ["carottes-vapeur", 80], ["lentilles", 100], ["sauce-chili", 20]]) }),
-  PROD({ id: "creamy-steak-signature", cat: "bowlita", order: 6, name: "Creamy Steak Signature", tagline: "Creamy • Gourmet • Comfort", price: 22000, desc: "Purée de pommes de terre, chou-fleur pané, steak à la crème. Servi avec la Sauce Chili.", groups: ["cuisson"], custom: true,
+  PROD({ id: "creamy-steak-signature", cat: "bowlita", order: 6, name: "Creamy Steak Signature", tagline: "Creamy • Gourmet • Comfort", price: 23000, desc: "Purée de pommes de terre, chou-fleur pané, steak à la crème. Servi avec la Sauce Chili.", groups: ["cuisson"], custom: true,
     recipe: R([["puree", 200, SUP(75, 3)], ["chou-fleur-pane", 120], ["steak-creme", 150, SUP(50, 5)], ["sauce-chili", 20]]) }),
-  PROD({ id: "classic-caesar", cat: "slayta", order: 1, name: "The Classic Caesar", price: 12000, desc: "Laitue, croûtons, poulet grillé, sauce César, roquette, tomates cerises. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
+  PROD({ id: "classic-caesar", cat: "slayta", order: 1, name: "The Classic Caesar", price: 13000, desc: "Laitue, croûtons, poulet grillé, sauce César, roquette, tomates cerises. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
     recipe: R([["laitue", 80, SUP(40, 0.5)], ["croutons", 25], ["poulet-grille", 120, SUP(60, 3.5)], ["sauce-cesar", 30], ["roquette", 15], ["tomates-cerises", 50], ["sauce-motard", 20]]) }),
-  PROD({ id: "mediterranean-pasta-bowl", cat: "slayta", order: 2, name: "Mediterranean Pasta Bowl", price: 13000, desc: "Poivron, oignon, un œuf, persil, coriandre, olives, thon, pâtes, vinaigrette. Servi avec la Sauce Motard.", custom: true,
+  PROD({ id: "mediterranean-pasta-bowl", cat: "slayta", order: 2, name: "Mediterranean Pasta Bowl", price: 14000, desc: "Poivron, oignon, un œuf, persil, coriandre, olives, thon, pâtes, vinaigrette. Servi avec la Sauce Motard.", custom: true,
     recipe: R([["poivron", 40], ["oignon", 20], ["oeufs", 1, SUP(1, 0.8)], ["persil", 5], ["coriandre", 5], ["olives", 25], ["thon", 80, SUP(40, 1.5)], ["pates", 150], ["vinaigrette", 20], ["sauce-motard", 20]]) }),
-  PROD({ id: "plateli-signature-salade", cat: "slayta", order: 3, name: "Plateli Signature Salade", price: 14200, desc: "Laitue, boulgour, œufs pochés, poulet grillé, carottes râpées, chou rouge, tomates cerises, maïs. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
+  PROD({ id: "plateli-signature-salade", cat: "slayta", order: 3, name: "Plateli Signature Salade", price: 15200, desc: "Laitue, boulgour, œufs pochés, poulet grillé, carottes râpées, chou rouge, tomates cerises, maïs. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
     recipe: R([["laitue", 60, SUP(40, 0.5)], ["boulgour", 120], ["oeufs-poches", 2, SUP(1, 0.8)], ["poulet-grille", 120, SUP(60, 3.5)], ["carottes-rapees", 40], ["chou-rouge", 30], ["tomates-cerises", 50], ["mais", 40], ["sauce-motard", 20]]) }),
-  PROD({ id: "smoky-chicken-toast", cat: "toasts", order: 1, name: "Smoky Chicken Toast", price: 15000, photo: "img/p/smoky-chicken-toast-photo.webp", desc: "Sauce fait maison, roquette, poulet fumé, œufs pochés, ½ avocat.", groups: ["pain", "cuisson"], custom: true,
+  PROD({ id: "smoky-chicken-toast", cat: "toasts", order: 1, name: "Smoky Chicken Toast", price: 16000, photo: "img/p/smoky-chicken-toast-photo.webp", desc: "Sauce fait maison, roquette, poulet fumé, œufs pochés, ½ avocat.", groups: ["pain", "cuisson"], custom: true,
     recipe: R([["sauce-maison", 20], ["roquette", 15], ["poulet-fume", 80, SUP(40, 3.5)], ["oeufs-poches", 2, SUP(1, 0.8)], ["avocat", 0.5, SUP(0.25, 2.5)]]) }),
-  PROD({ id: "beef-bacon-crush", cat: "toasts", order: 2, name: "Beef Bacon Crush", price: 17000, photo: "img/p/beef-bacon-crush-photo.webp", desc: "Beef bacon, sauce fait maison, roquette, un œuf brouillé, ½ avocat.", groups: ["pain", "cuisson"], custom: true,
+  PROD({ id: "beef-bacon-crush", cat: "toasts", order: 2, name: "Beef Bacon Crush", price: 18000, photo: "img/p/beef-bacon-crush-photo.webp", desc: "Beef bacon, sauce fait maison, roquette, un œuf brouillé, ½ avocat.", groups: ["pain", "cuisson"], custom: true,
     recipe: R([["beef-bacon", 50, SUP(25, 4.5)], ["sauce-maison", 20], ["roquette", 15], ["oeufs-brouilles", 1, SUP(1, 0.8)], ["avocat", 0.5, SUP(0.25, 2.5)]]) }),
-  PROD({ id: "avocado-sunrise", cat: "toasts", order: 3, name: "Avocado Sunrise", price: 12000, photo: "img/p/avocado-sunrise-photo.webp", desc: "Sauce fait maison, œufs pochés, ½ avocat, jambon, tomates cerises.", groups: ["pain", "cuisson"], custom: true,
+  PROD({ id: "avocado-sunrise", cat: "toasts", order: 3, name: "Avocado Sunrise", price: 13000, photo: "img/p/avocado-sunrise-photo.webp", desc: "Sauce fait maison, œufs pochés, ½ avocat, jambon, tomates cerises.", groups: ["pain", "cuisson"], custom: true,
     recipe: R([["sauce-maison", 20], ["oeufs-poches", 2, SUP(1, 0.8)], ["avocat", 0.5, SUP(0.25, 2.5)], ["jambon-fume", 50], ["tomates-cerises", 50]]) }),
-  PROD({ id: "ocean-fresh-toast", cat: "toasts", order: 4, name: "Ocean Fresh Toast", price: 14000, photo: "img/p/ocean-fresh-toast-photo.webp", desc: "Sauce fait maison, œufs pochés, thon, tomates cerises, concombre, champignons.", groups: ["pain", "cuisson"], custom: true,
+  PROD({ id: "ocean-fresh-toast", cat: "toasts", order: 4, name: "Ocean Fresh Toast", price: 15000, photo: "img/p/ocean-fresh-toast-photo.webp", desc: "Sauce fait maison, œufs pochés, thon, tomates cerises, concombre, champignons.", groups: ["pain", "cuisson"], custom: true,
     recipe: R([["sauce-maison", 20], ["oeufs-poches", 2, SUP(1, 0.8)], ["thon", 60, SUP(40, 1.5)], ["tomates-cerises", 40], ["concombre", 40], ["champignons", 40]]) }),
   PROD({ id: "italian-classic", cat: "pates", order: 1, name: "Italian Classic", price: 14800, desc: "La bolognaise : pâtes, viande hachée, sauce tomate fraîche.", groups: ["cuisson"], custom: true,
     recipe: R([["pates", 200], ["viande-hachee", 100, SUP(50, 5)], ["sauce-tomate", 100]]) }),
@@ -939,8 +992,8 @@ const DEFAULT_PRODUCTS = [
     recipe: R([["pates", 200], ["sauce-blanche", 100], ["jambon-fume", 60, SUP(30, 1)], ["fromage-rape", 60, SUP(30, 2.5)]]) }),
   PROD({ id: "mushroom-velvet", cat: "pates", order: 3, name: "Mushroom Velvet Pasta", price: 16500, desc: "Pâtes, sauce blanche ou rosée au choix, poulet grillé, champignons, basilic frais.", groups: ["sauce-pates", "cuisson"], custom: true,
     recipe: R([["pates", 200], ["poulet-grille", 100, SUP(60, 3.5)], ["champignons", 60], ["basilic", 3]]) }),
-  PROD({ id: "tiramisu-dream", cat: "sweet", order: 1, name: "Tiramisu Dream", price: 10000, desc: "Tiramisu, saupoudré de cacao.", recipe: R([["tiramisu", 150]]) }),
-  PROD({ id: "fresh-glow-bowl", cat: "sweet", order: 2, name: "Fresh Glow Bowl", price: 13000, desc: "Bowl de fruits frais de saison.", recipe: R([["fruits-saison", 210]]) }),
+  PROD({ id: "tiramisu-dream", cat: "sweet", order: 1, name: "Tiramisu Dream", price: 10000, image: "img/p/tiramisu-dream-v4.webp", blend: true, desc: "Tiramisu, saupoudré de cacao.", recipe: R([["tiramisu", 150]]) }),
+  PROD({ id: "fresh-glow-bowl", cat: "sweet", order: 2, name: "Fresh Glow Bowl", price: 13000, image: "img/p/fresh-glow-bowl-v4.webp", blend: true, desc: "Bowl de fruits frais de saison.", recipe: R([["fruits-saison", 210]]) }),
   PROD({ id: "pancake-paradise", cat: "sweet", order: 3, name: "Pancake Paradise", price: 14000, desc: "Mini pancakes, kiwi, fraise, banane.",
     recipe: R([["mini-pancakes", 120], ["kiwi", 40], ["fraise", 50], ["banane", 50]]) }),
   PROD({ id: "golden-granola-bowl", cat: "sweet", order: 4, name: "Golden Granola Bowl", price: 10000, desc: "Granola, yaourt, miel, pomme, fraise, fruits secs.",
@@ -957,8 +1010,29 @@ const DEFAULT_PRODUCTS = [
   PROD({ id: "ruby-fresh", cat: "drinks", order: 7, name: "Ruby Fresh ❤️", price: 7000, desc: "Jus de grenade pressée.", recipe: R([["grenade", 250]]), nut: [0.4, 135], active: false, deleted: true }),
 ];
 const DEFAULT_SETTINGS = { fee: 2000, hours: "Tous les jours, 11:00 – 23:00" };
+// ---------------------------------------------------------------- one-time updates of a saved menu
+// Each update runs once on the menu kept in the database; its id is then remembered in menu.patches, so it is
+// never applied twice (a price rise included). A new menu (defaults above) already has them all.
+const PATCHES = [
+  { id: "2026-12-v4", note: "+1,000 DT sur Bowlita, Slayta et Toasty Toast · nouvelles photos Fresh Glow Bowl et Tiramisu Dream", run(m) {
+    for (const p of m.products || []) if (["bowlita", "slayta", "toasts"].includes(p.cat) && !p.deleted && p.price > 0) p.price += 1000;
+    v4Photos(m);
+  } },
+];
+function v4Photos(m) {
+  const img = { "fresh-glow-bowl": "img/p/fresh-glow-bowl-v4.webp", "tiramisu-dream": "img/p/tiramisu-dream-v4.webp" };
+  for (const p of m.products || []) if (img[p.id]) { p.image = img[p.id]; p.blend = true; }
+  return m;
+}
+const PATCH_IDS = PATCHES.map((x) => x.id);
+function applyPatches(m) {
+  const done = new Set(m.patches || []), ran = [];
+  for (const x of PATCHES) if (!done.has(x.id)) { x.run(m); done.add(x.id); ran.push(x.id); }
+  m.patches = [...done];
+  return ran;
+}
 function defaultMenu() {
-  return JSON.parse(JSON.stringify({ v: CORE_VERSION, categories: DEFAULT_CATEGORIES, ingredients: DEFAULT_INGREDIENTS, groups: DEFAULT_GROUPS, products: DEFAULT_PRODUCTS, packs: [], settings: DEFAULT_SETTINGS }));
+  return JSON.parse(JSON.stringify({ v: CORE_VERSION, categories: DEFAULT_CATEGORIES, ingredients: DEFAULT_INGREDIENTS, groups: DEFAULT_GROUPS, products: DEFAULT_PRODUCTS, packs: [], settings: DEFAULT_SETTINGS, patches: PATCH_IDS }));
 }
 
 // ---------------------------------------------------------------- errors + small helpers
@@ -1039,6 +1113,8 @@ function normalizeMenu(input, opts = {}) {
       return o; }); })(),
     nut: Array.isArray(p.nut) && p.nut.length >= 2 ? [num(p.nut[0], 0, 500, 0), num(p.nut[1], 0, 5000, 0)] : null,
     active: bool(p.active, true), deleted: bool(p.deleted, false),
+    soldOut: bool(p.soldOut, false), // ÉPUISÉ: shown greyed, cannot be ordered (set dish by dish from the admin)
+    blend: bool(p.blend, false),     // photo on a white background: blended into the card colour
   })));
   out.packs = uniqueIds(arr(m.packs).map((k) => k && ({
     id: str(k.id, 48), name: str(k.name, 70) || "Pack", desc: str(k.desc, 400), price: int(k.price, 0, 2000000, 0),
@@ -1047,6 +1123,7 @@ function normalizeMenu(input, opts = {}) {
   })));
   const s = m.settings && typeof m.settings === "object" ? m.settings : {};
   out.settings = { fee: int(s.fee, 0, 50000, DEFAULT_SETTINGS.fee), hours: str(s.hours, 120) || DEFAULT_SETTINGS.hours };
+  out.patches = [...new Set(arr(m.patches).map((x) => str(x, 40)).filter((x) => /^[\w-]{1,40}$/.test(x)))].slice(0, 50);
   return out;
 }
 
@@ -1054,8 +1131,12 @@ function normalizeMenu(input, opts = {}) {
 // V1/v8 saved state ({ings, dishes, drinks, packs, theme, settings}) -> the default menu (theme and delivery settings kept).
 // V2 menu -> V3 (see upgradeV2). Old orders are separate records with their own snapshot: they are never touched.
 function migrateMenu(st, opts = {}) {
-  if (st && st.v === CORE_VERSION && Array.isArray(st.products)) return { menu: normalizeMenu(st, opts), migrated: false };
-  if (st && st.v === 2 && Array.isArray(st.products)) return { menu: normalizeMenu(upgradeV2(st), opts), migrated: true, from: 2 };
+  if (st && st.v === CORE_VERSION && Array.isArray(st.products)) {
+    const menu = normalizeMenu(st, opts), ran = applyPatches(menu);
+    return ran.length ? { menu: normalizeMenu(menu, opts), migrated: true, from: 3, patches: ran } : { menu, migrated: false };
+  }
+  // the V2 upgrade takes the prices and photos of the defaults, which already include every update
+  if (st && st.v === 2 && Array.isArray(st.products)) return { menu: normalizeMenu({ ...v4Photos(upgradeV2(st)), patches: PATCH_IDS }, opts), migrated: true, from: 2 };
   const m = defaultMenu();
   if (st && st.settings) { if (Number.isInteger(st.settings.fee)) m.settings.fee = st.settings.fee; if (st.settings.hours) m.settings.hours = String(st.settings.hours).slice(0, 120); }
   return { menu: normalizeMenu(m, opts), migrated: true, from: 1 };
@@ -1137,6 +1218,7 @@ function groupsOf(m, p) {
 function productState(m, p) {
   if (!p || !live(p)) return { visible: false, available: false, reason: "Ce produit n'est plus proposé." };
   if (!catLive(m, p.cat)) return { visible: false, available: false, reason: "Ce produit n'est plus proposé." };
+  if (p.soldOut) return { visible: true, available: false, soldOut: true, reason: "Épuisé pour le moment." };
   if (!(p.price > 0)) return { visible: true, available: false, reason: "Prix à définir." };
   const lines = recipeOf(m, p);
   const blocked = lines.find((l) => l.out && l.qty > 0); // the recipe is fixed: a sold-out ingredient stops the dish
@@ -1417,28 +1499,33 @@ function renderNav() {
   $("#nav").innerHTML = [...before.map((c) => link(c.anchor, c.nav || c.name)), link("compose", "Personnalise"), hasPacks ? link("packs", "Packs") : "", ...after.map((c) => link(c.anchor, c.nav || c.name)), link("suivi", "Suivi")].join("");
   const h = location.hash.slice(1); $$("nav.links a").forEach((a) => a.classList.toggle("on", a.dataset.nav === h));
 }
+// V4: a dish set ÉPUISÉ by the admin stays on the menu, greyed, with a ribbon and a button that cannot add it
+const SOLD_RIBBON = `<span class="soldout" aria-hidden="true">ÉPUISÉ</span>`;
+const soldBtn = (p) => `<button class="btn sm soldbtn" disabled aria-disabled="true" aria-label="${esc(p.name)} : épuisé pour le moment">Épuisé</button>`;
 function dishCard(p, i = 0, style = "grid") {
   const { st, mac, groups, custom } = pInfo(p);
   const off = !st.available;
   const cover = style === "toast" && p.photo;
   const src = cover ? p.photo : productImg(p);
   const prot = mac ? mac.prot : 0;
+  const sold = !!st.soldOut;
   const vis = `<img class="${cover ? "" : "bowlpic"}" src="${esc(src)}" alt="${esc(p.name)}" loading="lazy">`;
-  return `<article class="card ${off ? "off" : ""}" data-pid="${esc(p.id)}">
-    <div class="vis ${cover ? "cover" : "pic"}" style="--bg-card:${CARD_BG[i % 3]}"><div class="badges">${prot >= 5 ? `<span class="tag p">${g1(prot)} g de protéines</span>` : ""}</div>${prot >= 30 ? `<span class="tag ath2">Athlète</span>` : ""}${vis}</div>
+  return `<article class="card ${sold ? "sold" : off ? "off" : ""}" data-pid="${esc(p.id)}">
+    <div class="vis ${cover ? "cover" : "pic"}" style="--bg-card:${CARD_BG[i % 3]}"><div class="badges">${prot >= 5 ? `<span class="tag p">${g1(prot)} g de protéines</span>` : ""}</div>${prot >= 30 && !sold ? `<span class="tag ath2">Athlète</span>` : ""}${sold ? SOLD_RIBBON : ""}${vis}</div>
     <div class="body"><h3>${esc(p.name)}</h3>${p.tagline ? `<p class="tagl">${esc(p.tagline)}</p>` : ""}<p class="desc">${esc(p.desc)}</p>
       ${mac ? `<div class="macros"><span><b>${g1(mac.prot)} g</b> prot.</span><span><b>${mac.kcal}</b> kcal</span>${mac.grams ? `<span><b>${g1(mac.grams)} g</b></span>` : ""}</div>` : ""}
       ${optLine(groups)}
-      <div class="row"><span class="price">${dt(p.price)}${custom ? ` <small>· suppléments au choix</small>` : ""}</span>${off ? `<span class="tag">${esc(st.reason || "Indisponible")}</span>` : `${custom ? `<button class="btn ghost sm" data-cz="${esc(p.id)}">Personnaliser</button>` : ""}<button class="btn sm" data-add="${esc(p.id)}" aria-label="Ajouter ${esc(p.name)}">Ajouter</button>`}</div>
+      <div class="row"><span class="price">${dt(p.price)}${custom && !sold ? ` <small>· suppléments au choix</small>` : ""}</span>${sold ? soldBtn(p) : off ? `<span class="tag">${esc(st.reason || "Indisponible")}</span>` : `${custom ? `<button class="btn ghost sm" data-cz="${esc(p.id)}">Personnaliser</button>` : ""}<button class="btn sm" data-add="${esc(p.id)}" aria-label="Ajouter ${esc(p.name)}">Ajouter</button>`}</div>
     </div></article>`;
 }
 function drinkCard(p) {
   const { st, mac, groups, custom } = pInfo(p);
   const off = !st.available;
-  return `<article class="card ${off ? "off" : ""}" data-pid="${esc(p.id)}"><div class="vis drinkvis"><div class="badges">${mac && mac.prot >= 15 ? `<span class="tag p">${g1(mac.prot)} g de protéines</span>` : ""}</div>${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : svgCup("#bfe3f2", "#6fb4d6")}</div>
+  const sold = !!st.soldOut;
+  return `<article class="card ${sold ? "sold" : off ? "off" : ""}" data-pid="${esc(p.id)}"><div class="vis drinkvis"><div class="badges">${mac && mac.prot >= 15 ? `<span class="tag p">${g1(mac.prot)} g de protéines</span>` : ""}</div>${sold ? SOLD_RIBBON : ""}${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">` : svgCup("#bfe3f2", "#6fb4d6")}</div>
     <div class="body"><h3>${esc(p.name)}</h3>${p.tagline ? `<p class="tagl">${esc(p.tagline)}</p>` : ""}<p class="desc">${esc(p.desc)}</p>${mac ? `<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="pp"><b>${g1(mac.prot)} g</b><span>protéines</span></div><div><b>${Math.round(mac.kcal)}</b><span>kcal</span></div></div>` : ""}
     ${optLine(groups)}
-    <div class="row"><span class="price">${dt(p.price)}${custom ? ` <small>· suppléments au choix</small>` : ""}</span>${off ? `<span class="tag">${esc(st.reason || "Indisponible")}</span>` : `${custom ? `<button class="btn ghost sm" data-cz="${esc(p.id)}">Personnaliser</button>` : ""}<button class="btn sm" data-add="${esc(p.id)}">Ajouter</button>`}</div></div></article>`;
+    <div class="row"><span class="price">${dt(p.price)}${custom && !sold ? ` <small>· suppléments au choix</small>` : ""}</span>${sold ? soldBtn(p) : off ? `<span class="tag">${esc(st.reason || "Indisponible")}</span>` : `${custom ? `<button class="btn ghost sm" data-cz="${esc(p.id)}">Personnaliser</button>` : ""}<button class="btn sm" data-add="${esc(p.id)}">Ajouter</button>`}</div></div></article>`;
 }
 const fltOf = (cid) => S.flts[cid] || (S.ath ? "ath" : "all");
 const listOf = (c) => sortAth(visibleProducts(M(), c.id));
@@ -1541,6 +1628,7 @@ function renderPacks() {
 function applyTheme() {
   const v = themeVars(S.theme); Object.entries(v).forEach(([k, x]) => document.documentElement.style.setProperty(k, x));
   document.documentElement.style.colorScheme = S.theme.mode;
+  document.documentElement.dataset.mode = S.theme.mode;
 }
 function renderSite() {
   renderHero(); renderSections(); renderMarquee(); renderCompose(true);
@@ -1677,7 +1765,7 @@ function renderCart() {
   if (!S.cart.length) { body.innerHTML = `<div style="text-align:center;padding:40px 10px"><p class="muted">Ton panier est vide.</p><a class="btn" href="#compose" data-close>Personnalise ton plat</a></div>`; sum.innerHTML = ""; return; }
   const rows = cartEval();
   const bad = rows.filter(({ e }) => !e.ok);
-  body.innerHTML = rows.map(({ c, e }) => `<div class="citem ${e.ok ? "" : "bad"}"><div class="th">${thumbOf(c, e)}</div><div><b>${esc(e.name)}</b>${e.det.map((d) => `<small>${esc(d)}</small>`).join("")}${e.ok ? `<small class="price">${dt(e.unit)}</small>` : `<small class="err">${esc(e.errors[0] || "Choix à compléter")}</small>`}</div>
+  body.innerHTML = rows.map(({ c, e }) => `<div class="citem ${e.ok ? "" : "bad"}"><div class="th">${thumbOf(c, e)}</div><div><b>${esc(e.name)}</b>${e.det.map((d) => `<small>${esc(d)}</small>`).join("")}${e.ok ? `<small class="price">${dt(e.unit)}</small>` : `<small class="err ${e.product?.soldOut ? "sold" : ""}">${esc(e.errors[0] || "Choix à compléter")}</small>`}</div>
     <div class="qbox"><button data-q="-1" data-uid="${c.uid}" aria-label="Moins">−</button><span>${c.q}</span><button data-q="1" data-uid="${c.uid}" aria-label="Plus" ${e.ok ? "" : "disabled"}>+</button></div></div>`).join("") +
     `<form class="co" id="coForm" novalidate>
       <h3 style="font-size:24px;color:var(--pri);margin-top:8px">Livraison</h3>
@@ -1713,7 +1801,18 @@ async function placeOrder() {
     S.mine.push({ id, t, s: 0, at: Date.now() }); S.cart = [];
     save("mine", S.mine); save("cart3", S.cart); save("me", { name, phone, addr });
     closeCart(); renderCartBadge(); location.hash = "suivi"; toast(`Commande ${id} envoyée · ${dt(total)}`);
-  } catch (e) { $("#coErr").textContent = e.message; btn.disabled = false; btn.textContent = label; }
+  } catch (e) {
+    if (e.status === 409 && LIVE) {
+      // a dish sold out (or changed) meanwhile: reload the menu, show the cart with the line marked, keep what was typed
+      const keep = { name, phone, addr, note, pay };
+      await refreshMenu(true); renderCart();
+      $("#coName").value = keep.name; $("#coPhone").value = keep.phone; $("#coAddr").value = keep.addr; $("#coNote").value = keep.note;
+      $$("[data-pay]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pay === keep.pay)));
+      $("#coErr").textContent = e.message;
+      return;
+    }
+    $("#coErr").textContent = e.message; btn.disabled = false; btn.textContent = label;
+  }
 }
 
 // ================================================================ tracking
@@ -1807,7 +1906,7 @@ async function refreshMenu(force = false) {
     const { theme, ...menu } = j.state; S.menu = menu; S.rev = j.rev;
     if (theme && S.view !== "admin") S.theme = { ...DEFAULT_THEME, ...theme }; else if (theme) S.theme = { ...DEFAULT_THEME, ...theme };
     applyTheme(); renderSite();
-    if (S.view === "admin" && ["menu", "settings"].includes(S.at)) { if (adminBusy()) S.dirtyAdmin = true; else renderAdmin(); }
+    if (S.view === "admin" && ["menu", "settings", "avail"].includes(S.at)) { if (adminBusy()) S.dirtyAdmin = true; else renderAdminKeep(); } else if (S.view === "admin") renderSoldBadge();
   } catch {}
 }
 // pulse: a tiny CDN-cached request every few seconds says whether the menu or the orders changed
@@ -1882,7 +1981,7 @@ function afterOrders(first) {
   const news = first ? [] : fresh.filter((o) => stOf(o) === 0 && !o.archived);
   if (news.length) {
     chime(); flashTitle(news.length);
-    try { if (typeof Notification !== "undefined" && Notification.permission === "granted") news.forEach((o) => { const n = new Notification(`Nouvelle commande ${o.id}`, { body: `${dt(o.total ?? orderSubtotal(o) + o.fee)} · ${o.name} · ${o.items.reduce((s, i) => s + i.q, 0)} article(s)`, tag: o.id, requireInteraction: true }); n.onclick = () => { window.focus(); n.close(); if (S.view === "admin") openOrder(o.id); }; }); } catch {}
+    news.forEach(showOrderNote);
   }
   if (S.view === "admin" && ["overview", "orders"].includes(S.at)) { if (adminBusy()) S.dirtyAdmin = true; else renderAdmin(); }
   renderNotes();
@@ -1892,7 +1991,7 @@ function renderNotes() {
   const box = $("#anotes"); if (!box) return;
   const inAdmin = S.view === "admin" && (!LIVE || adminTok());
   const list = inAdmin ? unseen().sort((a, b) => b.at - a.at).slice(0, 4) : [];
-  const muted = inAdmin && S.sound && !soundReady() ? `<div class="anote" style="border-left-color:#1c4a6e" role="status"><b>Son des commandes en pause</b><div style="margin-top:4px">Le navigateur attend un geste : touchez « Activer le son » pour entendre les nouvelles commandes sur cet appareil.</div><div class="acts"><button class="abtn" data-sndon="1">Activer le son</button></div></div>` : "";
+  const muted = inAdmin && S.sound && !soundReady() ? `<div class="anote" style="border-left-color:#1c4a6e" role="status"><b>Son des commandes en pause</b><div style="margin-top:4px">Le navigateur attend un geste : touchez « Activer le son » pour entendre les nouvelles commandes sur cet appareil.</div><div class="acts"><button class="abtn" data-sndon="1">Activer les notifications sonores</button></div></div>` : "";
   box.innerHTML = muted + list.map((o) => `<div class="anote ${shownNotes.has(o.id) ? "" : "fresh"}" role="status"><b>Nouvelle commande · ${esc(o.id)}</b><div style="margin-top:4px"><b style="font-size:15px">${dt(o.total ?? orderSubtotal(o) + o.fee)}</b> · ${esc(o.name)} · ${hhmm(o.at)}</div>
     <ul class="olines">${o.items.slice(0, 3).map((it) => `<li>${it.q} × ${esc(it.n)}${itemDetails(it).slice(0, 2).map((d) => `<span>${esc(d)}</span>`).join("")}</li>`).join("")}${o.items.length > 3 ? `<li>+ ${o.items.length - 3} autre(s)</li>` : ""}</ul>
     <div class="acts"><button class="abtn" data-odet="${esc(o.id)}">Voir</button><button class="abtn soft" data-oseen="${esc(o.id)}">OK</button></div></div>`).join("");
@@ -1934,7 +2033,8 @@ function renderAdmin() {
   $("#pushBtn").hidden = typeof Notification === "undefined" || Notification.permission !== "default";
   const m = $("#amain");
   if (locked) { renderNotes(); return adminLogin(m); }
-  ({ overview: adminOverview, orders: adminOrders, menu: adminMenu, theme: adminTheme, settings: adminSettings })[S.at](m);
+  ({ overview: adminOverview, orders: adminOrders, avail: adminAvail, menu: adminMenu, notify: adminNotify, theme: adminTheme, settings: adminSettings })[S.at](m);
+  renderSoldBadge();
   renderNotes();
 }
 const statusTag = (s) => `<span class="atag ${s === 4 ? "x" : s === 3 ? "ok" : ""}">${esc(STATUSES[s].n)}</span>`;
@@ -2035,7 +2135,7 @@ function adminMenu(m) {
       list.map((p) => { const st = productState(mn, p), e = evalProduct(mn, { pid: p.id, opts: previewOpts(p) }), c = findCat(mn, p.cat); const gs = groupsOf(mn, p).map((g) => g.name);
         return `<div class="mrow mprod ${p.deleted ? "del" : ""}">${imgPick("prod", p.id, p.image)}<div class="nm"><b>${esc(p.name)}</b><span class="sm">${esc(c ? c.name : "Sans catégorie")}${gs.length ? " · " + esc(gs.join(", ")) : ""}${hasSupplements(mn, p) ? " · suppléments" : ""}${adminReason(p, st) ? ` · <span class="warn">${esc(adminReason(p, st))}</span>` : ""}</span></div>
         <label class="lb">Prix (DT)<input type="number" step="0.5" min="0" value="${p.price / 1000}" data-e="prod|${esc(p.id)}|price"></label><span class="sm">${e.macros ? `<b>${g1(e.macros.prot)} g</b> prot.<br>${e.macros.kcal} kcal` : "—"}</span>
-        ${tgl(p.active, `data-tog="prod|${esc(p.id)}"`, "Dispo", "Masqué")}<span class="acts">${p.deleted ? `<button class="abtn soft" data-restore="prod|${esc(p.id)}">Restaurer</button>` : `<button class="abtn soft" data-mv="prod|${esc(p.id)}|-1" aria-label="Monter">↑</button><button class="abtn soft" data-edit="prod|${esc(p.id)}">Modifier</button><button class="del" data-del="prod|${esc(p.id)}" aria-label="Supprimer">×</button>`}</span></div>`; }).join("") +
+        ${tgl(p.active, `data-tog="prod|${esc(p.id)}"`, "Visible", "Masqué")}<span class="acts">${p.deleted ? `<button class="abtn soft" data-restore="prod|${esc(p.id)}">Restaurer</button>` : `<button class="abtn soft" data-mv="prod|${esc(p.id)}|-1" aria-label="Monter">↑</button><button class="abtn soft" data-edit="prod|${esc(p.id)}">Modifier</button><button class="del" data-del="prod|${esc(p.id)}" aria-label="Supprimer">×</button>`}</span></div>`; }).join("") +
       `<div class="savebar"><button class="abtn" data-new="prod">+ Ajouter un produit</button>${trashTgl()}</div>`;
   }
   if (tab === "ingredients") {
@@ -2263,9 +2363,9 @@ function adminSettings(m) {
     <div class="savebar" style="margin-top:4px"><button class="abtn" id="saveSet">Enregistrer</button>${LIVE ? "" : `<button class="abtn soft" id="wipe">Effacer toutes les commandes (démo)</button>`}</div>
   </div>
   <div class="apanel" style="max-width:640px;display:grid;gap:12px;margin-top:16px">
-    <h3 style="margin:0">Cet appareil</h3>
-    <p class="hint" style="margin:0">Chaque personne connectée à l'admin reçoit les nouvelles commandes avec le son, sur son propre appareil. Gardez l'admin ouvert pour les recevoir.</p>
-    <div class="savebar" style="margin-top:0">${tgl(S.sound, `data-sound="1"`, "Son des commandes : activé", "Son des commandes : coupé")}<button class="abtn soft" data-sndtest="1">Tester le son</button>${typeof Notification !== "undefined" && Notification.permission === "default" ? `<button class="abtn soft" data-pushask="1">Notifications du navigateur</button>` : ""}${LIVE && adminTok() ? `<button class="abtn soft" data-logout="1">Se déconnecter</button>` : ""}</div>
+    <h3 style="margin:0">Alertes des nouvelles commandes</h3>
+    <p class="hint" style="margin:0">Son, notifications du navigateur et push, Telegram, SMS et WhatsApp se règlent dans « Notifications &amp; Alertes ».</p>
+    <div class="savebar" style="margin-top:0"><button class="abtn soft" data-at="notify">Ouvrir Notifications &amp; Alertes</button><button class="abtn soft" data-logout="1">Se déconnecter</button></div>
   </div>
   <div class="apanel" style="max-width:640px;display:grid;gap:12px;margin-top:16px">
     <h3 style="margin:0">Mot de passe admin</h3>
@@ -2282,6 +2382,225 @@ function adminSettings(m) {
 function setDraft(p) { S.draft = { ...S.draft, ...p }; const scr = $("#phone .scr"); const keepTop = scr?.scrollTop || 0; adminTheme($("#amain")); const n = $("#phone .scr"); if (n) n.scrollTop = keepTop; }
 let softT; function setDraftSoft(p) { S.draft = { ...S.draft, ...p }; clearTimeout(softT); softT = setTimeout(() => { const ph = $("#phone"); const top = $(".scr", ph).scrollTop; ph.innerHTML = previewHTML(S.draft); renderHero(ph, S.draft); $(".scr", ph).scrollTop = top; $$("[data-preset]").forEach((b) => b.setAttribute("aria-pressed", "false")); }, 60); }
 
+// ================================================================ V4 · admin: availability (DISPONIBLE / ÉPUISÉ)
+function renderAdminKeep() { if (S.view !== "admin") return; const a = $("#amain"), top = a.scrollTop; renderAdmin(); a.scrollTop = top; }
+function renderSoldBadge() { const b = $("#soldBadge"); if (!b) return; const n = (M().products || []).filter((p) => p.soldOut && !p.deleted).length; b.hidden = !n; b.textContent = n; b.title = n + " plat(s) épuisé(s)"; }
+const AV_BUSY = new Set();
+function adminAvail(m) {
+  const mn = M();
+  const cats = mn.categories.filter((c) => !c.deleted).sort(byOrder);
+  const prods = mn.products.filter((p) => !p.deleted);
+  const sold = prods.filter((p) => p.soldOut);
+  m.innerHTML = `<h1>Disponibilité</h1><p class="sub">Touchez un plat pour le passer en <b style="color:#237a3b">DISPONIBLE</b> ou en <b style="color:#c62f1c">ÉPUISÉ</b>. C'est enregistré tout de suite ; le site client se met à jour en quelques secondes et un plat épuisé ne peut plus être commandé. ${liveLine()}</p>
+    <div class="avsum">${sold.length ? `<span class="nst err">${sold.length} plat${sold.length > 1 ? "s" : ""} épuisé${sold.length > 1 ? "s" : ""}</span><button class="abtn soft" data-avall="1" style="min-height:36px;font-size:13px">Tout remettre disponible</button>` : `<span class="nst ok">Tous les plats sont disponibles</span>`}</div>
+    ${cats.map((c) => { const list = prods.filter((p) => p.cat === c.id).sort(byOrder); if (!list.length) return ""; const n = list.filter((p) => p.soldOut).length;
+      return `<div class="apanel avsec"><h3>${esc(c.name)}${n ? ` <span class="nst err">${n} épuisé${n > 1 ? "s" : ""}</span>` : ""}${live(c) ? "" : ` <span class="atag">Catégorie masquée</span>`}</h3><div class="avlist">${list.map(avRow).join("")}</div></div>`; }).join("")}`;
+}
+function avRow(p) {
+  const busy = AV_BUSY.has(p.id);
+  return `<div class="avrow ${p.soldOut ? "sold" : ""}"><img src="${esc(productImg(p))}" alt=""><div><b>${esc(p.name)}</b><small>${p.active ? "" : `<span class="atag">Masqué du site</span> `}${dt(p.price)}</small></div>
+    <button class="avbtn ${p.soldOut ? "off" : "on"}" data-avail="${esc(p.id)}" aria-pressed="${!p.soldOut}" aria-busy="${busy}" ${busy ? "disabled" : ""} aria-label="${esc(p.name)} : ${p.soldOut ? "épuisé. Toucher pour le remettre disponible" : "disponible. Toucher pour le passer en épuisé"}"><i></i>${p.soldOut ? "ÉPUISÉ" : "DISPONIBLE"}</button></div>`;
+}
+// saved at once on the server (PATCH /api/state): one dish, one field, under the menu lock
+async function setAvail(pid, soldOut, quiet = false) {
+  const p = prodById(pid); if (!p || AV_BUSY.has(pid)) return;
+  const before = !!p.soldOut;
+  p.soldOut = soldOut; AV_BUSY.add(pid); renderAdminKeep();
+  try {
+    if (LIVE) {
+      const r = await api("/api/state", { method: "PATCH", auth: true, data: { pid, soldOut } });
+      if (r.rev === S.rev + 1 && !pushT && !pushing) S.rev = r.rev; else { AV_BUSY.delete(pid); await refreshMenu(true); }
+    } else save("menu2", S.menu);
+    renderSite();
+    if (!quiet) toast(`${p.name} : ${soldOut ? "ÉPUISÉ" : "DISPONIBLE"}`);
+  } catch (e) { const q = prodById(pid); if (q) q.soldOut = before; toast(e.message); if (e.status === 401) logout(); }
+  finally { AV_BUSY.delete(pid); renderAdminKeep(); }
+}
+
+// ================================================================ V4 · notifications & alerts
+const NT = { data: null, loading: false, err: "", filter: "all", tg: null, test: {}, push: undefined };
+const SERVER_CH = ["push", "telegram", "sms", "whatsapp"];
+const CHN = {
+  push: { n: "Notifications push", d: "Sur chaque téléphone ou ordinateur admin qui les active, même quand l'admin est fermé. Gratuit." },
+  telegram: { n: "Telegram", d: "Un message du bot PLATELI à chaque admin. Gratuit et instantané." },
+  sms: { n: "SMS", d: "Par un fournisseur SMS payant : Twilio, ou l'API HTTP d'un fournisseur (tunisien ou autre)." },
+  whatsapp: { n: "WhatsApp", d: "API officielle WhatsApp Business (Meta), avec un modèle de message approuvé. Payant par message." },
+};
+const PROV = { twilio: "Twilio", http: "API HTTP", mock: "mode test (simulé)", meta: "WhatsApp Cloud API (Meta)", webpush: "Web Push (gratuit)", telegram: "Bot Telegram (gratuit)", none: "aucun" };
+const DST = { pending: ["info", "En attente"], sending: ["info", "Envoi en cours"], retry: ["warn", "Nouvel essai prévu"], accepted: ["info", "Accepté par le fournisseur"], sent: ["ok", "Envoyé · confirmé"], delivered: ["ok", "Délivré"], read: ["ok", "Lu"], failed: ["err", "Échec"], mock: ["mock", "Simulé (test)"], skipped: ["off", "Ignoré"] };
+const DGRP = { accepted: "ok", sent: "ok", delivered: "ok", read: "ok", failed: "fail", pending: "wait", sending: "wait", retry: "wait", mock: "test", skipped: "fail" };
+const nst = ([cls, txt]) => `<span class="nst ${cls}">${esc(txt)}</span>`;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && typeof Notification !== "undefined";
+function deviceLabel() {
+  const u = navigator.userAgent;
+  const os = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) || isIOS() ? "iPad" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : "Appareil";
+  const br = /Edg\//.test(u) ? "Edge" : /SamsungBrowser/.test(u) ? "Samsung Internet" : /Firefox/.test(u) ? "Firefox" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "";
+  return (os + (br ? " · " + br : "") + (isStandalone() ? " (app)" : "")).slice(0, 40);
+}
+async function loadNotify() {
+  if (!LIVE || !adminTok()) return;
+  NT.loading = true;
+  try { NT.data = await api("/api/notify", { auth: true }); NT.err = ""; }
+  catch (e) { NT.err = e.message; if (e.status === 401) logout(); }
+  NT.loading = false;
+  if (S.view === "admin" && S.at === "notify" && !adminBusy()) renderAdminKeep();
+}
+async function ntSave(patch, okMsg) {
+  try { const r = await api("/api/notify", { method: "PUT", auth: true, data: patch }); NT.data = r; if (okMsg) toast(okMsg); }
+  catch (e) { toast(e.message); if (e.status === 401) logout(); }
+  renderAdminKeep();
+}
+async function tgFind() {
+  NT.tg = "loading"; renderAdminKeep();
+  try { NT.tg = (await api("/api/notify", { method: "POST", auth: true, data: { op: "tg-find" } })).chats; }
+  catch (e) { NT.tg = null; toast(e.message); }
+  renderAdminKeep();
+}
+async function runTest(ch, who) {
+  NT.test[ch] = { cls: "info", txt: "Envoi du test…" }; renderAdminKeep();
+  try {
+    const r = await api("/api/notify", { method: "POST", auth: true, data: { op: "test", ch, who: who === "all" ? "all" : Number(who) }, timeout: 30000 });
+    const ds = r.test?.deliveries || [];
+    const txt = ds.map((x) => `${x.to} : ${(DST[x.status] || ["", x.status])[1]}${x.error ? " · " + x.error : x.detail ? " · " + x.detail : ""}`).join("  |  ") || "Aucun destinataire.";
+    const cls = ds.some((x) => x.status === "failed") ? "err" : ds.length && ds.every((x) => x.status === "mock") ? "mock" : ds.length && ds.every((x) => ["sent", "delivered", "read"].includes(x.status)) ? "ok" : "info";
+    NT.test[ch] = { cls, txt };
+  } catch (e) { NT.test[ch] = { cls: "err", txt: e.message }; if (e.status === 401) logout(); }
+  loadNotify();
+}
+const UNBLOCK = `<small style="grid-column:1/-1;color:#a3301b">Bloquées : touchez le cadenas à gauche de l'adresse du site → Notifications → Autoriser, puis rechargez la page. Sur iPhone : Réglages → Notifications → PLATELI.</small>`;
+function chStatus(d, ch) {
+  const c = d.channels[ch];
+  if (!c.ok) return ["warn", "Non configuré"];
+  if (!d.enabled[ch]) return ["off", "Désactivé"];
+  if (c.mock) return ["mock", "Mode test"];
+  if (ch === "push" && !d.devices.length) return ["warn", "Aucun appareil"];
+  if (ch === "telegram" && !d.admins.some((a) => a.tg)) return ["warn", "Aucun chat lié"];
+  if ((ch === "sms" || ch === "whatsapp") && !d.admins.some((a) => a.phone)) return ["warn", "Aucun numéro"];
+  return ["ok", "Actif"];
+}
+function adminNotify(m) {
+  if (LIVE && !NT.data && !NT.loading && !NT.err) loadNotify();
+  if (NT.push === undefined) { NT.push = null; pushStatus().then((st) => { NT.push = st; if (S.at === "notify" && !adminBusy()) renderAdminKeep(); }); }
+  const perm = typeof Notification === "undefined" ? "none" : Notification.permission;
+  const snd = !S.sound ? ["off", "Coupé sur cet appareil"] : soundReady() ? ["ok", "Prêt"] : ["warn", "En pause"];
+  const permSt = { granted: ["ok", "Autorisées"], denied: ["err", "Bloquées dans le navigateur"], default: ["warn", "À autoriser"], none: ["off", "Non prises en charge"] }[perm];
+  const pushSt = { on: ["ok", "Actives sur cet appareil"], off: ["off", "Inactives sur cet appareil"], denied: ["err", "Bloquées dans le navigateur"], ios: ["warn", "iPhone : installez d'abord l'app"], unsupported: ["off", "Non prises en charge ici"] }[NT.push] || ["info", "Vérification…"];
+  const device = `<div class="apanel"><h3 style="margin:0 0 4px">Cet appareil</h3>
+    <p class="hint">Chaque admin règle son propre téléphone ou ordinateur. Le son et la notification du navigateur marchent quand l'admin est ouvert (n'importe quelle section) ; push et Telegram arrivent même quand il est fermé.</p>
+    <div class="nline"><div><b>Son des nouvelles commandes</b><small>Un carillon à chaque nouvelle commande, répété toutes les 20 s tant que personne ne l'a ouverte (10 min au plus). Jamais pour les commandes déjà là à l'ouverture.</small></div>
+      <div class="nrow">${nst(snd)}${tgl(S.sound, `data-sound="1"`, "Activé", "Coupé")}${S.sound && !soundReady() ? `<button class="abtn" data-sndon="1">Activer les notifications sonores</button>` : ""}<button class="abtn soft" data-sndtest="1">Tester le son</button></div></div>
+    <div class="nline"><div><b>Notification du navigateur</b><small>Numéro de commande, client, montant et heure, même si un autre onglet ou une autre application est devant.</small></div>
+      <div class="nrow">${nst(permSt)}${perm === "default" ? `<button class="abtn soft" data-pushask="1">Autoriser</button>` : ""}</div>${perm === "denied" ? UNBLOCK : ""}</div>
+    <div class="nline"><div><b>Notifications push</b><small>${isIOS() && !isStandalone() ? "Sur iPhone (iOS 16.4 ou plus) : dans Safari, Partager → « Sur l'écran d'accueil », puis ouvrez PLATELI depuis cette icône, connectez-vous à l'admin et revenez ici." : "Arrivent sur cet appareil même quand l'admin est fermé, écran verrouillé compris."}</small></div>
+      <div class="nrow">${nst(pushSt)}${!LIVE ? "" : NT.push === "on" ? `<button class="abtn soft" data-pushon="1">Actualiser</button><button class="abtn soft" data-pushoff="1">Désactiver</button>` : NT.push === "off" ? `<button class="abtn" data-pushon="1">Activer les notifications push</button>` : ""}</div>${NT.push === "denied" && perm !== "denied" ? UNBLOCK : ""}</div>
+  </div>`;
+  if (!LIVE) {
+    m.innerHTML = `<h1>Notifications &amp; Alertes</h1><p class="sub">Comment les deux admins sont prévenus d'une nouvelle commande.</p>${device}
+      <div class="apanel" style="margin-top:16px"><h3 style="margin:0 0 6px">Canaux du serveur</h3><p class="hint" style="margin:0">Push, Telegram, SMS et WhatsApp fonctionnent une fois le site en ligne sur Vercel. Voir NOTIFICATIONS.md.</p></div>`;
+    return;
+  }
+  const d = NT.data;
+  if (!d) { m.innerHTML = `<h1>Notifications &amp; Alertes</h1>${device}<div class="apanel" style="margin-top:16px">${NT.err ? `<p class="hint">${esc(NT.err)}</p><button class="abtn soft" data-nfilter="all">Réessayer</button>` : `<p class="hint" style="margin:0">Chargement…</p>`}</div>`; return; }
+  const cards = SERVER_CH.map((ch) => {
+    const c = d.channels[ch], st = chStatus(d, ch), res = NT.test[ch];
+    const prov = `${ch === "sms" || ch === "whatsapp" ? "Fournisseur : " : ""}<b>${esc(PROV[c.provider] || c.provider)}</b>${(ch === "sms" || ch === "whatsapp") && c.ok && !c.mock ? ` · accusés de réception : ${c.receipts ? "oui" : "non configurés"}` : ""}${ch === "whatsapp" && c.ok && !c.mock ? ` · modèle « ${esc(c.template)} » (${esc(c.lang)})` : ""}`;
+    const tests = !c.ok ? "" : ch === "push" ? `<button class="abtn soft" data-ntest="push|all">Tester</button>` : [0, 1].map((i) => `<button class="abtn soft" data-ntest="${ch}|${i}">Tester · ${esc(d.admins[i].name)}</button>`).join("");
+    return `<div class="ncard"><h4>${esc(CHN[ch].n)} ${nst(st)}</h4><p class="sm">${esc(CHN[ch].d)}</p><p class="sm">${prov}</p>
+      ${c.ok ? "" : `<p class="nmiss">À ajouter dans Vercel (Settings → Environment Variables) puis redéployer : <code>${esc(c.missing)}</code></p>`}
+      ${ch === "push" && d.devices.length ? `<div class="sm">${d.devices.map((v) => `<div class="nrow" style="justify-content:space-between"><span>${esc(v.label)} · depuis le ${dayTime(v.at)}</span><button class="abtn soft xs" data-ndevdel="${esc(v.id)}">Retirer</button></div>`).join("")}</div>` : ""}
+      <div class="nrow">${tgl(d.enabled[ch], `data-ntog="${ch}"`, "Activé", "Désactivé")}${tests}</div>${res ? `<p class="ntres ${res.cls}" role="status">${esc(res.txt)}</p>` : ""}</div>`;
+  }).join("");
+  const admins = d.admins.map((a, i) => `<div class="nadmin"><label class="lb">Nom affiché<input class="ainput" id="nName${i}" value="${esc(a.name)}" maxlength="30"></label>
+      <p class="sm"><b>Téléphone :</b> ${a.phone ? `${esc(a.phone)} <span class="atag">${a.phoneSrc === "env" ? "défini dans Vercel" : "saisi ici"}</span>` : `<span class="nst warn">aucun</span> ajoutez ADMIN_PHONE_${i + 1} dans Vercel`}</p>
+      <label class="lb">Remplacer le numéro (facultatif)<input class="ainput" id="nPhone${i}" type="tel" inputmode="tel" autocomplete="off" placeholder="+216 XX XXX XXX"></label>
+      <div class="nrow"><button class="abtn" data-nsave="${i}">Enregistrer</button>${a.phoneSrc === "admin" ? `<button class="abtn soft" data-nphclr="${i}">Revenir au numéro de Vercel</button>` : ""}</div>
+      <p class="sm"><b>Telegram :</b> ${a.tg ? `${nst(["ok", "lié"])} ${esc(a.tgName || "")} ${a.tgSrc === "admin" ? `<button class="abtn soft xs" data-tgunlink="${i}">Délier</button>` : ""}` : nst(["warn", "non lié"])}</p></div>`).join("");
+  const tg = d.channels.telegram.ok ? `<div class="ntg"><b>Lier Telegram</b><ol><li>Chaque admin ouvre le bot PLATELI dans Telegram et lui envoie <b>/start</b>.</li><li>Touchez « Rechercher les chats ».</li><li>Attribuez chaque chat à son admin.</li></ol>
+      <div class="nrow"><button class="abtn soft" data-tgfind="1">${NT.tg === "loading" ? "Recherche…" : "Rechercher les chats"}</button></div>
+      ${Array.isArray(NT.tg) ? (NT.tg.length ? NT.tg.map((c, n) => `<div class="nrow"><span><b>${esc(c.name)}</b> ${esc(c.username)}</span><button class="abtn soft xs" data-tgset="0|${n}">C'est ${esc(d.admins[0].name)}</button><button class="abtn soft xs" data-tgset="1|${n}">C'est ${esc(d.admins[1].name)}</button></div>`).join("") : `<p class="sm" style="margin:0">Aucun message reçu par le bot : envoyez /start au bot puis réessayez.</p>`) : ""}</div>` : "";
+  const F = NT.filter;
+  const evs = d.history.filter((ev) => F === "all" || ev.deliveries.some((x) => DGRP[x.status] === F));
+  const hist = evs.map((ev) => `<div class="nev"><div class="top"><b>${ev.kind === "test" ? "Test" : esc(ev.order.id)}</b>${ev.order ? `<span>${esc(ev.order.name)} · ${dt(ev.order.total)}</span>` : ""}<span class="sm">${dayTime(ev.at)}</span></div>
+      ${ev.deliveries.length ? ev.deliveries.map((x) => `<div class="nd"><span><b>${esc(CHN[x.ch]?.n || x.ch)}</b> · ${esc(x.to)}</span>${nst(DST[x.status] || ["off", x.status])}<span class="why ${x.error ? "e" : ""}">${esc(x.error || x.detail || "")}${x.tries > 1 ? ` (${x.tries} essais)` : ""}${x.status === "retry" && x.nextAt ? ` · prochain essai vers ${hhmm(x.nextAt)}` : ""}</span>${["failed", "retry"].includes(x.status) ? `<button class="abtn soft xs" data-nretry="${esc(ev.id)}|${esc(x.k)}">Réessayer</button>` : "<span></span>"}</div>`).join("") : `<p class="sm" style="margin:6px 0 0">Aucun canal serveur actif à ce moment-là (l'admin ouvert a sonné).</p>`}</div>`).join("");
+  m.innerHTML = `<h1>Notifications &amp; Alertes</h1><p class="sub">Chaque nouvelle commande, une fois enregistrée, prévient les deux admins par tous les canaux actifs. Un canal en panne ne bloque ni les autres ni la commande. ${liveLine()}</p>
+    ${device}
+    <div class="apanel" style="margin-top:16px"><h3 style="margin:0 0 4px">Canaux</h3><p class="hint">Les identifiants des fournisseurs restent dans Vercel : ils ne sont jamais affichés ici. « Accepté » veut dire remis au fournisseur ; « Délivré » n'apparaît qu'avec l'accusé de réception du fournisseur.</p>
+      <div class="nchan"><div class="ncard"><h4>Admin en direct ${nst(["ok", "Toujours actif"])}</h4><p class="sm">Le tableau de bord se met à jour en quelques secondes, avec le son et la notification ci-dessus, sur chaque appareil où l'admin est ouvert.</p></div>${cards}</div></div>
+    <div class="apanel" style="margin-top:16px"><h3 style="margin:0 0 4px">Destinataires</h3><p class="hint">Les numéros viennent des variables ADMIN_PHONE_1 et ADMIN_PHONE_2 de Vercel. Ils sont masqués ici et ne sont jamais envoyés au site client.</p>
+      <div class="nadmins">${admins}</div>${tg ? `<div style="margin-top:12px">${tg}</div>` : ""}</div>
+    <div class="apanel" style="margin-top:16px"><h3 style="margin:0 0 4px">Historique des alertes</h3><p class="hint">Les 30 dernières alertes. Les échecs sont réessayés automatiquement (4 essais) tant qu'un admin est ouvert ; « Réessayer » relance tout de suite.</p>
+      <div class="scroll" style="margin-bottom:10px">${[["all", "Toutes"], ["ok", "Réussies"], ["fail", "Échecs"], ["wait", "En attente"], ["test", "Simulées"]].map(([id, n]) => `<button class="chip" aria-pressed="${F === id}" data-nfilter="${id}">${n}</button>`).join("")}</div>
+      <div style="display:grid;gap:8px">${hist || `<p class="sm" style="margin:0">Aucune alerte pour l'instant.</p>`}</div></div>`;
+}
+
+// ---- Web Push on this device (service worker /sw.js, registered only when an admin turns push on)
+const b64u8 = (v) => { const pad = "=".repeat((4 - (v.length % 4)) % 4); const bin = atob((v + pad).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(bin, (c) => c.charCodeAt(0)); };
+const u8b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function getReg(create) {
+  if (!("serviceWorker" in navigator)) return null;
+  try { return (await navigator.serviceWorker.getRegistration("/")) || (create ? await navigator.serviceWorker.register("/sw.js", { scope: "/" }) : null); } catch { return null; }
+}
+async function pushStatus() {
+  if (!pushSupported()) return isIOS() && !isStandalone() ? "ios" : "unsupported";
+  if (Notification.permission === "denied") return "denied";
+  try { const reg = await getReg(false); return reg && (await reg.pushManager.getSubscription()) ? "on" : "off"; } catch { return "off"; }
+}
+async function pushOn() {
+  if (!pushSupported()) { toast(isIOS() ? "Sur iPhone : ajoutez d'abord PLATELI à l'écran d'accueil, puis ouvrez l'admin depuis l'icône." : "Ce navigateur ne gère pas les notifications push."); return; }
+  let perm = Notification.permission;
+  if (perm === "default") perm = await Notification.requestPermission();
+  if (perm !== "granted") { toast("Notifications refusées : autorisez-les dans les réglages du navigateur."); NT.push = await pushStatus(); renderAdminKeep(); return; }
+  try {
+    const reg = await getReg(true); await navigator.serviceWorker.ready;
+    const { key } = await api("/api/notify", { method: "POST", auth: true, data: { op: "push-key" } });
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && sub.options?.applicationServerKey && u8b64(sub.options.applicationServerKey) !== key) { await sub.unsubscribe(); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u8(key) });
+    const r = await api("/api/notify", { method: "POST", auth: true, data: { op: "push-sub", sub: sub.toJSON(), label: deviceLabel() } });
+    NT.push = "on"; if (NT.data) NT.data.devices = r.devices;
+    toast("Notifications push activées sur cet appareil");
+  } catch (e) { toast(e.message || "Activation impossible"); if (e.status === 401) logout(); }
+  renderAdminKeep();
+}
+async function pushOff() {
+  try {
+    const reg = await getReg(false), sub = reg && (await reg.pushManager.getSubscription());
+    if (sub) { const endpoint = sub.endpoint; await sub.unsubscribe(); const r = await api("/api/notify", { method: "POST", auth: true, data: { op: "push-unsub", endpoint } }); if (NT.data) NT.data.devices = r.devices; }
+    toast("Notifications push désactivées sur cet appareil");
+  } catch (e) { toast(e.message); }
+  NT.push = await pushStatus(); renderAdminKeep();
+}
+let pushRefreshed = false;
+async function pushRefresh() { // once per visit: a browser can renew its subscription
+  if (pushRefreshed || !LIVE || !adminTok() || !pushSupported() || Notification.permission !== "granted") return;
+  pushRefreshed = true;
+  try { const reg = await getReg(false), sub = reg && (await reg.pushManager.getSubscription()); if (sub) await api("/api/notify", { method: "POST", auth: true, data: { op: "push-sub", sub: sub.toJSON(), label: deviceLabel() } }); } catch {}
+}
+// the page notification uses the same tag as the push one: one notification per order on this device
+async function showOrderNote(o) {
+  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  const title = `Nouvelle commande ${o.id}`, opts = { body: `${o.name} · ${dt(o.total ?? orderSubtotal(o) + o.fee)} · ${hhmm(o.at)}`, tag: "order-" + o.id, requireInteraction: true, icon: "/img/icon-192.png", data: { url: "/#admin" } };
+  try { const reg = await getReg(false); if (reg) { await reg.showNotification(title, opts); return; } } catch {}
+  try { const n = new Notification(title, opts); n.onclick = () => { window.focus(); n.close(); if (S.view === "admin") openOrder(o.id); }; } catch {}
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", (e) => {
+  if (e.data?.type === "plateli-push" && S.view === "admin" && (!LIVE || adminTok())) loadOrders().then((ok) => { if (ok) afterOrders(false); });
+});
+// retries of failed alerts are due: any open admin page asks the server about once a minute (locks avoid doubles)
+setInterval(() => { if (LIVE && adminTok() && S.view === "admin" && document.visibilityState === "visible") api("/api/notify", { method: "POST", auth: true, data: { op: "tick" } }).catch(() => {}); }, 60000);
+setInterval(() => { if (LIVE && adminTok() && S.view === "admin" && S.at === "notify" && document.visibilityState === "visible" && !adminBusy()) loadNotify(); }, 15000);
+
+// ---- V4: photos with a white background (product.blend) melt into the colour of their card, wherever they are shown
+let blendSrc = new Set(), blendMenu = null;
+function markBlend(root) {
+  if (blendMenu !== S.menu) { blendMenu = S.menu; blendSrc = new Set((S.menu.products || []).filter((p) => p.image && (p.blend || /^img\/p\/[\w-]+-v4\.webp$/.test(p.image))).map((p) => p.image)); }
+  if (!blendSrc.size || !root || !root.querySelectorAll) return;
+  root.querySelectorAll("img").forEach((im) => { const on = blendSrc.has(im.getAttribute("src")); if (on !== im.classList.contains("blend")) im.classList.toggle("blend", on); });
+}
+new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) markBlend(n.tagName === "IMG" ? n.parentNode : n); }).observe(document.body, { childList: true, subtree: true });
+
 // ================================================================ routing
 function route() {
   const h = location.hash.slice(1);
@@ -2296,7 +2615,8 @@ function route() {
     renderAdmin();
     const first = !S.adminLoaded;
     if (!LIVE) { loadOrders(); afterOrders(first); S.adminLoaded = true; }
-    else if (adminTok()) loadOrders().then((ok) => { if (ok) { afterOrders(first); S.adminLoaded = true; } });
+    else if (adminTok()) loadOrders().then((ok) => { if (ok) { afterOrders(first); S.adminLoaded = true; pushRefresh(); } });
+    if (S.at === "notify") loadNotify();
   }
   if (!admin && !suivi) { const el = h && document.getElementById(h); if (el) requestAnimationFrame(() => el.scrollIntoView()); }
   renderCartBadge(); renderNotes();
@@ -2358,9 +2678,25 @@ document.addEventListener("click", (e) => {
   if (t.id === "toSite") { location.hash = "accueil"; return; }
   if (t.id === "soundBtn") { S.sound = !S.sound; save("sound", S.sound); unlockAudio().then(() => setTimeout(chime, 60)); renderAdmin(); return; }
   if (t.id === "pushBtn" || d.pushask) { try { Notification.requestPermission().then(renderAdmin); } catch {} return; }
-  if (d.sound) { S.sound = !S.sound; save("sound", S.sound); unlockAudio().then(() => setTimeout(chime, 60)); renderAdmin(); return; }
-  if (d.sndtest || d.sndon) { if (!S.sound) { S.sound = true; save("sound", true); } unlockAudio().then(() => { chime(); renderNotes(); if (S.view === "admin" && S.at === "settings") renderAdmin(); }); return; }
+  if (d.sound) { S.sound = !S.sound; save("sound", S.sound); unlockAudio().then(() => { setTimeout(chime, 60); renderAdminKeep(); }); renderAdminKeep(); return; }
+  if (d.sndtest || d.sndon) { if (!S.sound) { S.sound = true; save("sound", true); } unlockAudio().then(() => { chime(); renderNotes(); if (S.view === "admin" && ["settings", "notify"].includes(S.at)) renderAdminKeep(); }); return; }
   if (d.logout) { logout(); toast("Déconnecté"); return; }
+  // V4 · availability
+  if (d.avail) { const p = prodById(d.avail); if (p) setAvail(p.id, !p.soldOut); return; }
+  if (d.avall) { (async () => { for (const p of M().products.filter((x) => x.soldOut && !x.deleted)) await setAvail(p.id, false, true); toast("Tous les plats sont disponibles"); })(); return; }
+  // V4 · notifications & alerts
+  if (d.pushon) { pushOn(); return; }
+  if (d.pushoff) { pushOff(); return; }
+  if (d.ntest) { const [ch, who] = d.ntest.split("|"); runTest(ch, who); return; }
+  if (d.ntog && NT.data) { ntSave({ enabled: { [d.ntog]: !NT.data.enabled[d.ntog] } }, NT.data.enabled[d.ntog] ? "Canal désactivé" : "Canal activé"); return; }
+  if (d.nsave) { const i = +d.nsave, admins = [{}, {}]; admins[i].name = $("#nName" + i).value; const ph = $("#nPhone" + i).value.trim(); if (ph) admins[i].phone = ph; ntSave({ admins }, "Destinataire enregistré"); return; }
+  if (d.nphclr) { const admins = [{}, {}]; admins[+d.nphclr].phone = ""; ntSave({ admins }, "Numéro de Vercel rétabli"); return; }
+  if (d.tgfind) { tgFind(); return; }
+  if (d.tgset) { const [i, n] = d.tgset.split("|").map(Number), c = NT.tg?.[n]; if (!c) return; const admins = [{}, {}]; admins[i] = { tg: c.id, tgName: c.name }; NT.tg = null; ntSave({ admins }, "Telegram lié"); return; }
+  if (d.tgunlink) { const admins = [{}, {}]; admins[+d.tgunlink] = { tg: "" }; ntSave({ admins }, "Telegram délié"); return; }
+  if (d.nretry) { const [id, k] = d.nretry.split("|"); t.disabled = true; api("/api/notify", { method: "POST", auth: true, data: { op: "retry", id, k }, timeout: 30000 }).then((r) => toast(r.delivery.status === "failed" ? "Échec : " + (r.delivery.error || "") : "Nouvel essai : " + (DST[r.delivery.status] || ["", r.delivery.status])[1])).catch((e) => toast(e.message)).finally(loadNotify); return; }
+  if (d.nfilter) { NT.filter = d.nfilter; renderAdminKeep(); return; }
+  if (d.ndevdel) { api("/api/notify", { method: "POST", auth: true, data: { op: "push-unsub", id: d.ndevdel } }).then((r) => { if (NT.data) NT.data.devices = r.devices; toast("Appareil retiré"); renderAdminKeep(); }).catch((e) => toast(e.message)); return; }
   if (d.eye) { const i = $("#" + d.eye); if (!i) return; const show = i.type === "password"; i.type = show ? "text" : "password"; t.setAttribute("aria-pressed", String(show)); t.setAttribute("aria-label", show ? "Masquer le mot de passe" : "Afficher le mot de passe"); t.innerHTML = show ? EYE_OFF : EYE; i.focus(); return; }
   if (d.ot) { S.ordTab = d.ot; renderAdmin(); return; }
   if (d.odet) { openOrder(d.odet); return; }
@@ -2553,7 +2889,7 @@ async function boot() {
   if (err) { $("#demoBar").textContent = "Service momentanément indisponible : " + err; $("#demoBar").classList.add("err"); }
   $("#demoBar").hidden = LIVE && !err;
   $("#athBtn").setAttribute("aria-pressed", S.ath);
-  applyTheme(); renderSite(); route();
+  applyTheme(); renderSite(); route(); markBlend(document);
   if (LIVE) { document.addEventListener("visibilitychange", () => { if (!document.hidden) pulse(); }); window.addEventListener("online", pulse); }
   else setInterval(demoTick, 5000);
 }

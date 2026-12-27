@@ -25,14 +25,14 @@ if (!process.env.ADMIN_PASSWORD) process.env.ADMIN_PASSWORD = "admin123";
 let HEADERS = [];
 try { HEADERS = JSON.parse(readFileSync(path.join(root, "vercel.json"), "utf8")).headers.map((h) => ({ re: new RegExp("^" + h.source.replace(/\(\.\*\)/g, ".*") + "$"), headers: h.headers })); } catch {}
 const applyHeaders = (res, pathname) => { for (const h of HEADERS) if (h.re.test(pathname)) for (const { key, value } of h.headers) res.setHeader(key, value); };
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".css": "text/css", ".webp": "image/webp", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".css": "text/css", ".webp": "image/webp", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json" };
 const port = Number(process.env.PORT || 3000);
 
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
     applyHeaders(res, url.pathname);
-    const m = /^\/api\/([a-z]+)\/?$/.exec(url.pathname);
+    const m = /^\/api\/([a-z][a-z-]*)\/?$/.exec(url.pathname);
     if (m) {
       const file = path.join(root, "api", m[1] + ".js");
       if (!existsSync(file)) { res.statusCode = 404; return res.end('{"ok":false,"error":"Service introuvable."}'); }
