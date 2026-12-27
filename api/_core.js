@@ -1,4 +1,4 @@
-// PLATELI V3 · shared core: default menu, menu rules, price calculation and order snapshots.
+// PLATELI V4 · shared core: default menu, menu rules, price calculation and order snapshots.
 // The API uses this file to price every order (the browser's prices are never trusted).
 // index.html carries an exact copy between the CORE markers so the page shows the same
 // prices before ordering: after editing this file run `npm run sync-core` (npm test checks it).
@@ -140,33 +140,33 @@ const DEFAULT_CATEGORIES = [
 // Quantity in grams, or in the ingredient's unit: eggs one by one, avocado in fractions (0.5 = ½ avocat).
 const R = (rows) => rows.map(([ing, qty, o = {}]) => ({ ing, qty, ...o }));
 const SUP = (step, priceDT, max) => ({ sup: true, step, extra: Math.round(priceDT * 1000), ...(max ? { max } : {}) });
-const PROD = (o) => ({ image: "img/p/" + o.id + ".webp", photo: "", tagline: "", groups: [], custom: false, recipe: [], nut: null, active: true, deleted: false, ...o });
+const PROD = (o) => ({ image: "img/p/" + o.id + ".webp", photo: "", tagline: "", groups: [], custom: false, recipe: [], nut: null, active: true, deleted: false, soldOut: false, blend: false, ...o });
 const DEFAULT_PRODUCTS = [
-  PROD({ id: "oriental-green-bowl", cat: "bowlita", order: 1, name: "Oriental Green Bowl", tagline: "Fresh • Oriental • Protein", price: 15000, desc: "Riz jaune oriental, laitue, carotte, poulet grillé, maïs ou houmous, tomate, concombre, ½ avocat et peperoncino. Servi avec la Sauce Chili.", groups: ["mais-houmous", "cuisson"], custom: true,
+  PROD({ id: "oriental-green-bowl", cat: "bowlita", order: 1, name: "Oriental Green Bowl", tagline: "Fresh • Oriental • Protein", price: 16000, desc: "Riz jaune oriental, laitue, carotte, poulet grillé, maïs ou houmous, tomate, concombre, ½ avocat et peperoncino. Servi avec la Sauce Chili.", groups: ["mais-houmous", "cuisson"], custom: true,
     recipe: R([["riz-jaune", 150, SUP(75, 2)], ["laitue", 40], ["carottes-rapees", 40], ["poulet-grille", 130, SUP(60, 3.5)], ["tomate", 60], ["concombre", 50], ["avocat", 0.5, SUP(0.25, 2.5)], ["peperoncino", 5], ["sauce-chili", 20]]) }),
-  PROD({ id: "golden-chicken-bowl", cat: "bowlita", order: 2, name: "Golden Chicken Bowl", tagline: "Golden • Savory • Protein", price: 14700, desc: "Riz blanc parfumé, pommes de terre croustillantes, légumes sautés (oignons, champignons, épinards, tomates cerises), poulet grillé et peperoncino. Servi avec la Sauce Chili.", groups: ["cuisson"], custom: true,
+  PROD({ id: "golden-chicken-bowl", cat: "bowlita", order: 2, name: "Golden Chicken Bowl", tagline: "Golden • Savory • Protein", price: 15700, desc: "Riz blanc parfumé, pommes de terre croustillantes, légumes sautés (oignons, champignons, épinards, tomates cerises), poulet grillé et peperoncino. Servi avec la Sauce Chili.", groups: ["cuisson"], custom: true,
     recipe: R([["riz-blanc", 150, SUP(75, 2)], ["pommes-de-terre", 120, SUP(60, 1)], ["oignon", 30], ["champignons", 40], ["epinards", 50], ["tomates-cerises", 50], ["poulet-grille", 140, SUP(60, 3.5)], ["peperoncino", 5], ["sauce-chili", 20]]) }),
-  PROD({ id: "triple-egg-power-bowl", cat: "bowlita", order: 3, name: "Triple Egg Power Bowl", tagline: "Power • Energy • Protein", price: 13500, desc: "Riz au choix (blanc parfumé ou jaune oriental), pommes de terre croustillantes, légumes sautés (oignons, champignons, épinards, tomates cerises), trois œufs et peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
+  PROD({ id: "triple-egg-power-bowl", cat: "bowlita", order: 3, name: "Triple Egg Power Bowl", tagline: "Power • Energy • Protein", price: 14500, desc: "Riz au choix (blanc parfumé ou jaune oriental), pommes de terre croustillantes, légumes sautés (oignons, champignons, épinards, tomates cerises), trois œufs et peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
     recipe: R([["pommes-de-terre", 120, SUP(60, 1)], ["oignon", 30], ["champignons", 40], ["epinards", 50], ["tomates-cerises", 50], ["oeufs", 3, SUP(1, 0.8)], ["peperoncino", 5], ["sauce-chili", 20]]) }),
-  PROD({ id: "beef-melt-bowl", cat: "bowlita", order: 4, name: "Beef Melt Bowl", tagline: "Rich • Cheesy • Satisfying", price: 16000, desc: "Riz au choix, patate douce, viande hachée, mozzarella ou gruyère, salade d'oignons et poivrons, peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "fromage", "cuisson"], custom: true,
+  PROD({ id: "beef-melt-bowl", cat: "bowlita", order: 4, name: "Beef Melt Bowl", tagline: "Rich • Cheesy • Satisfying", price: 17000, desc: "Riz au choix, patate douce, viande hachée, mozzarella ou gruyère, salade d'oignons et poivrons, peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "fromage", "cuisson"], custom: true,
     recipe: R([["patate-douce", 200], ["viande-hachee", 120, SUP(50, 5)], ["oignon", 30], ["poivron", 40], ["peperoncino", 5], ["sauce-chili", 20]]) }),
-  PROD({ id: "earthy-balance-bowl", cat: "bowlita", order: 5, name: "Earthy Balance Bowl", tagline: "Balanced • Natural • Nourishing", price: 13000, desc: "Riz au choix, pommes de terre, deux œufs, carottes vapeur et lentilles. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
+  PROD({ id: "earthy-balance-bowl", cat: "bowlita", order: 5, name: "Earthy Balance Bowl", tagline: "Balanced • Natural • Nourishing", price: 14000, desc: "Riz au choix, pommes de terre, deux œufs, carottes vapeur et lentilles. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
     recipe: R([["pommes-de-terre", 120, SUP(60, 1)], ["oeufs", 2, SUP(1, 0.8)], ["carottes-vapeur", 80], ["lentilles", 100], ["sauce-chili", 20]]) }),
-  PROD({ id: "creamy-steak-signature", cat: "bowlita", order: 6, name: "Creamy Steak Signature", tagline: "Creamy • Gourmet • Comfort", price: 22000, desc: "Purée de pommes de terre, chou-fleur pané, steak à la crème. Servi avec la Sauce Chili.", groups: ["cuisson"], custom: true,
+  PROD({ id: "creamy-steak-signature", cat: "bowlita", order: 6, name: "Creamy Steak Signature", tagline: "Creamy • Gourmet • Comfort", price: 23000, desc: "Purée de pommes de terre, chou-fleur pané, steak à la crème. Servi avec la Sauce Chili.", groups: ["cuisson"], custom: true,
     recipe: R([["puree", 200, SUP(75, 3)], ["chou-fleur-pane", 120], ["steak-creme", 150, SUP(50, 5)], ["sauce-chili", 20]]) }),
-  PROD({ id: "classic-caesar", cat: "slayta", order: 1, name: "The Classic Caesar", price: 12000, desc: "Laitue, croûtons, poulet grillé, sauce César, roquette, tomates cerises. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
+  PROD({ id: "classic-caesar", cat: "slayta", order: 1, name: "The Classic Caesar", price: 13000, desc: "Laitue, croûtons, poulet grillé, sauce César, roquette, tomates cerises. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
     recipe: R([["laitue", 80, SUP(40, 0.5)], ["croutons", 25], ["poulet-grille", 120, SUP(60, 3.5)], ["sauce-cesar", 30], ["roquette", 15], ["tomates-cerises", 50], ["sauce-motard", 20]]) }),
-  PROD({ id: "mediterranean-pasta-bowl", cat: "slayta", order: 2, name: "Mediterranean Pasta Bowl", price: 13000, desc: "Poivron, oignon, un œuf, persil, coriandre, olives, thon, pâtes, vinaigrette. Servi avec la Sauce Motard.", custom: true,
+  PROD({ id: "mediterranean-pasta-bowl", cat: "slayta", order: 2, name: "Mediterranean Pasta Bowl", price: 14000, desc: "Poivron, oignon, un œuf, persil, coriandre, olives, thon, pâtes, vinaigrette. Servi avec la Sauce Motard.", custom: true,
     recipe: R([["poivron", 40], ["oignon", 20], ["oeufs", 1, SUP(1, 0.8)], ["persil", 5], ["coriandre", 5], ["olives", 25], ["thon", 80, SUP(40, 1.5)], ["pates", 150], ["vinaigrette", 20], ["sauce-motard", 20]]) }),
-  PROD({ id: "plateli-signature-salade", cat: "slayta", order: 3, name: "Plateli Signature Salade", price: 14200, desc: "Laitue, boulgour, œufs pochés, poulet grillé, carottes râpées, chou rouge, tomates cerises, maïs. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
+  PROD({ id: "plateli-signature-salade", cat: "slayta", order: 3, name: "Plateli Signature Salade", price: 15200, desc: "Laitue, boulgour, œufs pochés, poulet grillé, carottes râpées, chou rouge, tomates cerises, maïs. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
     recipe: R([["laitue", 60, SUP(40, 0.5)], ["boulgour", 120], ["oeufs-poches", 2, SUP(1, 0.8)], ["poulet-grille", 120, SUP(60, 3.5)], ["carottes-rapees", 40], ["chou-rouge", 30], ["tomates-cerises", 50], ["mais", 40], ["sauce-motard", 20]]) }),
-  PROD({ id: "smoky-chicken-toast", cat: "toasts", order: 1, name: "Smoky Chicken Toast", price: 15000, photo: "img/p/smoky-chicken-toast-photo.webp", desc: "Sauce fait maison, roquette, poulet fumé, œufs pochés, ½ avocat.", groups: ["pain", "cuisson"], custom: true,
+  PROD({ id: "smoky-chicken-toast", cat: "toasts", order: 1, name: "Smoky Chicken Toast", price: 16000, photo: "img/p/smoky-chicken-toast-photo.webp", desc: "Sauce fait maison, roquette, poulet fumé, œufs pochés, ½ avocat.", groups: ["pain", "cuisson"], custom: true,
     recipe: R([["sauce-maison", 20], ["roquette", 15], ["poulet-fume", 80, SUP(40, 3.5)], ["oeufs-poches", 2, SUP(1, 0.8)], ["avocat", 0.5, SUP(0.25, 2.5)]]) }),
-  PROD({ id: "beef-bacon-crush", cat: "toasts", order: 2, name: "Beef Bacon Crush", price: 17000, photo: "img/p/beef-bacon-crush-photo.webp", desc: "Beef bacon, sauce fait maison, roquette, un œuf brouillé, ½ avocat.", groups: ["pain", "cuisson"], custom: true,
+  PROD({ id: "beef-bacon-crush", cat: "toasts", order: 2, name: "Beef Bacon Crush", price: 18000, photo: "img/p/beef-bacon-crush-photo.webp", desc: "Beef bacon, sauce fait maison, roquette, un œuf brouillé, ½ avocat.", groups: ["pain", "cuisson"], custom: true,
     recipe: R([["beef-bacon", 50, SUP(25, 4.5)], ["sauce-maison", 20], ["roquette", 15], ["oeufs-brouilles", 1, SUP(1, 0.8)], ["avocat", 0.5, SUP(0.25, 2.5)]]) }),
-  PROD({ id: "avocado-sunrise", cat: "toasts", order: 3, name: "Avocado Sunrise", price: 12000, photo: "img/p/avocado-sunrise-photo.webp", desc: "Sauce fait maison, œufs pochés, ½ avocat, jambon, tomates cerises.", groups: ["pain", "cuisson"], custom: true,
+  PROD({ id: "avocado-sunrise", cat: "toasts", order: 3, name: "Avocado Sunrise", price: 13000, photo: "img/p/avocado-sunrise-photo.webp", desc: "Sauce fait maison, œufs pochés, ½ avocat, jambon, tomates cerises.", groups: ["pain", "cuisson"], custom: true,
     recipe: R([["sauce-maison", 20], ["oeufs-poches", 2, SUP(1, 0.8)], ["avocat", 0.5, SUP(0.25, 2.5)], ["jambon-fume", 50], ["tomates-cerises", 50]]) }),
-  PROD({ id: "ocean-fresh-toast", cat: "toasts", order: 4, name: "Ocean Fresh Toast", price: 14000, photo: "img/p/ocean-fresh-toast-photo.webp", desc: "Sauce fait maison, œufs pochés, thon, tomates cerises, concombre, champignons.", groups: ["pain", "cuisson"], custom: true,
+  PROD({ id: "ocean-fresh-toast", cat: "toasts", order: 4, name: "Ocean Fresh Toast", price: 15000, photo: "img/p/ocean-fresh-toast-photo.webp", desc: "Sauce fait maison, œufs pochés, thon, tomates cerises, concombre, champignons.", groups: ["pain", "cuisson"], custom: true,
     recipe: R([["sauce-maison", 20], ["oeufs-poches", 2, SUP(1, 0.8)], ["thon", 60, SUP(40, 1.5)], ["tomates-cerises", 40], ["concombre", 40], ["champignons", 40]]) }),
   PROD({ id: "italian-classic", cat: "pates", order: 1, name: "Italian Classic", price: 14800, desc: "La bolognaise : pâtes, viande hachée, sauce tomate fraîche.", groups: ["cuisson"], custom: true,
     recipe: R([["pates", 200], ["viande-hachee", 100, SUP(50, 5)], ["sauce-tomate", 100]]) }),
@@ -174,8 +174,8 @@ const DEFAULT_PRODUCTS = [
     recipe: R([["pates", 200], ["sauce-blanche", 100], ["jambon-fume", 60, SUP(30, 1)], ["fromage-rape", 60, SUP(30, 2.5)]]) }),
   PROD({ id: "mushroom-velvet", cat: "pates", order: 3, name: "Mushroom Velvet Pasta", price: 16500, desc: "Pâtes, sauce blanche ou rosée au choix, poulet grillé, champignons, basilic frais.", groups: ["sauce-pates", "cuisson"], custom: true,
     recipe: R([["pates", 200], ["poulet-grille", 100, SUP(60, 3.5)], ["champignons", 60], ["basilic", 3]]) }),
-  PROD({ id: "tiramisu-dream", cat: "sweet", order: 1, name: "Tiramisu Dream", price: 10000, desc: "Tiramisu, saupoudré de cacao.", recipe: R([["tiramisu", 150]]) }),
-  PROD({ id: "fresh-glow-bowl", cat: "sweet", order: 2, name: "Fresh Glow Bowl", price: 13000, desc: "Bowl de fruits frais de saison.", recipe: R([["fruits-saison", 210]]) }),
+  PROD({ id: "tiramisu-dream", cat: "sweet", order: 1, name: "Tiramisu Dream", price: 10000, image: "img/p/tiramisu-dream-v4.webp", blend: true, desc: "Tiramisu, saupoudré de cacao.", recipe: R([["tiramisu", 150]]) }),
+  PROD({ id: "fresh-glow-bowl", cat: "sweet", order: 2, name: "Fresh Glow Bowl", price: 13000, image: "img/p/fresh-glow-bowl-v4.webp", blend: true, desc: "Bowl de fruits frais de saison.", recipe: R([["fruits-saison", 210]]) }),
   PROD({ id: "pancake-paradise", cat: "sweet", order: 3, name: "Pancake Paradise", price: 14000, desc: "Mini pancakes, kiwi, fraise, banane.",
     recipe: R([["mini-pancakes", 120], ["kiwi", 40], ["fraise", 50], ["banane", 50]]) }),
   PROD({ id: "golden-granola-bowl", cat: "sweet", order: 4, name: "Golden Granola Bowl", price: 10000, desc: "Granola, yaourt, miel, pomme, fraise, fruits secs.",
@@ -192,8 +192,29 @@ const DEFAULT_PRODUCTS = [
   PROD({ id: "ruby-fresh", cat: "drinks", order: 7, name: "Ruby Fresh ❤️", price: 7000, desc: "Jus de grenade pressée.", recipe: R([["grenade", 250]]), nut: [0.4, 135], active: false, deleted: true }),
 ];
 const DEFAULT_SETTINGS = { fee: 2000, hours: "Tous les jours, 11:00 – 23:00" };
+// ---------------------------------------------------------------- one-time updates of a saved menu
+// Each update runs once on the menu kept in the database; its id is then remembered in menu.patches, so it is
+// never applied twice (a price rise included). A new menu (defaults above) already has them all.
+const PATCHES = [
+  { id: "2026-12-v4", note: "+1,000 DT sur Bowlita, Slayta et Toasty Toast · nouvelles photos Fresh Glow Bowl et Tiramisu Dream", run(m) {
+    for (const p of m.products || []) if (["bowlita", "slayta", "toasts"].includes(p.cat) && !p.deleted && p.price > 0) p.price += 1000;
+    v4Photos(m);
+  } },
+];
+function v4Photos(m) {
+  const img = { "fresh-glow-bowl": "img/p/fresh-glow-bowl-v4.webp", "tiramisu-dream": "img/p/tiramisu-dream-v4.webp" };
+  for (const p of m.products || []) if (img[p.id]) { p.image = img[p.id]; p.blend = true; }
+  return m;
+}
+const PATCH_IDS = PATCHES.map((x) => x.id);
+function applyPatches(m) {
+  const done = new Set(m.patches || []), ran = [];
+  for (const x of PATCHES) if (!done.has(x.id)) { x.run(m); done.add(x.id); ran.push(x.id); }
+  m.patches = [...done];
+  return ran;
+}
 function defaultMenu() {
-  return JSON.parse(JSON.stringify({ v: CORE_VERSION, categories: DEFAULT_CATEGORIES, ingredients: DEFAULT_INGREDIENTS, groups: DEFAULT_GROUPS, products: DEFAULT_PRODUCTS, packs: [], settings: DEFAULT_SETTINGS }));
+  return JSON.parse(JSON.stringify({ v: CORE_VERSION, categories: DEFAULT_CATEGORIES, ingredients: DEFAULT_INGREDIENTS, groups: DEFAULT_GROUPS, products: DEFAULT_PRODUCTS, packs: [], settings: DEFAULT_SETTINGS, patches: PATCH_IDS }));
 }
 
 // ---------------------------------------------------------------- errors + small helpers
@@ -274,6 +295,8 @@ function normalizeMenu(input, opts = {}) {
       return o; }); })(),
     nut: Array.isArray(p.nut) && p.nut.length >= 2 ? [num(p.nut[0], 0, 500, 0), num(p.nut[1], 0, 5000, 0)] : null,
     active: bool(p.active, true), deleted: bool(p.deleted, false),
+    soldOut: bool(p.soldOut, false), // ÉPUISÉ: shown greyed, cannot be ordered (set dish by dish from the admin)
+    blend: bool(p.blend, false),     // photo on a white background: blended into the card colour
   })));
   out.packs = uniqueIds(arr(m.packs).map((k) => k && ({
     id: str(k.id, 48), name: str(k.name, 70) || "Pack", desc: str(k.desc, 400), price: int(k.price, 0, 2000000, 0),
@@ -282,6 +305,7 @@ function normalizeMenu(input, opts = {}) {
   })));
   const s = m.settings && typeof m.settings === "object" ? m.settings : {};
   out.settings = { fee: int(s.fee, 0, 50000, DEFAULT_SETTINGS.fee), hours: str(s.hours, 120) || DEFAULT_SETTINGS.hours };
+  out.patches = [...new Set(arr(m.patches).map((x) => str(x, 40)).filter((x) => /^[\w-]{1,40}$/.test(x)))].slice(0, 50);
   return out;
 }
 
@@ -289,8 +313,12 @@ function normalizeMenu(input, opts = {}) {
 // V1/v8 saved state ({ings, dishes, drinks, packs, theme, settings}) -> the default menu (theme and delivery settings kept).
 // V2 menu -> V3 (see upgradeV2). Old orders are separate records with their own snapshot: they are never touched.
 function migrateMenu(st, opts = {}) {
-  if (st && st.v === CORE_VERSION && Array.isArray(st.products)) return { menu: normalizeMenu(st, opts), migrated: false };
-  if (st && st.v === 2 && Array.isArray(st.products)) return { menu: normalizeMenu(upgradeV2(st), opts), migrated: true, from: 2 };
+  if (st && st.v === CORE_VERSION && Array.isArray(st.products)) {
+    const menu = normalizeMenu(st, opts), ran = applyPatches(menu);
+    return ran.length ? { menu: normalizeMenu(menu, opts), migrated: true, from: 3, patches: ran } : { menu, migrated: false };
+  }
+  // the V2 upgrade takes the prices and photos of the defaults, which already include every update
+  if (st && st.v === 2 && Array.isArray(st.products)) return { menu: normalizeMenu({ ...v4Photos(upgradeV2(st)), patches: PATCH_IDS }, opts), migrated: true, from: 2 };
   const m = defaultMenu();
   if (st && st.settings) { if (Number.isInteger(st.settings.fee)) m.settings.fee = st.settings.fee; if (st.settings.hours) m.settings.hours = String(st.settings.hours).slice(0, 120); }
   return { menu: normalizeMenu(m, opts), migrated: true, from: 1 };
@@ -372,6 +400,7 @@ function groupsOf(m, p) {
 function productState(m, p) {
   if (!p || !live(p)) return { visible: false, available: false, reason: "Ce produit n'est plus proposé." };
   if (!catLive(m, p.cat)) return { visible: false, available: false, reason: "Ce produit n'est plus proposé." };
+  if (p.soldOut) return { visible: true, available: false, soldOut: true, reason: "Épuisé pour le moment." };
   if (!(p.price > 0)) return { visible: true, available: false, reason: "Prix à définir." };
   const lines = recipeOf(m, p);
   const blocked = lines.find((l) => l.out && l.qty > 0); // the recipe is fixed: a sold-out ingredient stops the dish
@@ -509,7 +538,7 @@ const orderSubtotal = (o) => (o.items || []).reduce((s, it) => s + (it.p || 0) *
 /* CORE:END */
 
 export {
-  CORE_VERSION, STATUSES, FALLBACK_IMG, MAX_SUP, DEFAULT_SUP, SECTION_STYLES, defaultMenu, normalizeMenu, migrateMenu, upgradeV2, coreError, live, byOrder, fmtDT,
+  CORE_VERSION, STATUSES, FALLBACK_IMG, MAX_SUP, DEFAULT_SUP, SECTION_STYLES, PATCHES, PATCH_IDS, applyPatches, defaultMenu, normalizeMenu, migrateMenu, upgradeV2, coreError, live, byOrder, fmtDT,
   findIng, findGroup, findCat, findProduct, imgOf, gramsOf, qtyTxt, lineInfo, recipeOf, hasSupplements, groupsOf, productState, packState, visibleCategories, visibleProducts,
   macrosOf, evalProduct, evalPack, evalItem, priceItem, itemDetails, orderSubtotal,
 };

@@ -1,6 +1,7 @@
-// GET /api/state -> the V2 menu (categories, products, ingredients, options, packs), theme, settings and its revision
-// PUT /api/state -> admin saves the menu / theme / settings. Everything is validated and cleaned on the server.
-import { handler, send, body, db, K, loadMenu, requireAdmin, fail, core } from "./_lib.js";
+// GET   /api/state -> the menu (categories, products, ingredients, options, packs), theme, settings and its revision
+// PUT   /api/state -> admin saves the menu / theme / settings. Everything is validated and cleaned on the server.
+// PATCH /api/state -> admin sets one dish DISPONIBLE / ÉPUISÉ ({ pid, soldOut }), saved at once (V4)
+import { handler, send, body, db, K, loadMenu, requireAdmin, fail, core, withLock, limit } from "./_lib.js";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 function cleanTheme(t) {
@@ -15,6 +16,15 @@ function cleanTheme(t) {
 }
 const MENU_FIELDS = ["categories", "ingredients", "groups", "products", "packs", "settings"];
 
+async function write(cur, menu, theme) {
+  const next = { ...menu, theme, updatedAt: Date.now() };
+  if (Buffer.byteLength(JSON.stringify(next)) > 900_000) fail(413, "Menu trop lourd : les photos doivent passer par l'envoi d'images.");
+  const r = await db();
+  next.rev = await r.incr(K.menuRev);
+  await r.set(K.state, next);
+  return next.rev;
+}
+
 export default handler({
   async GET(req, res) {
     const { menu, theme, rev } = await loadMenu();
@@ -24,19 +34,36 @@ export default handler({
     await requireAdmin(req);
     const b = await body(req);
     if (!b || typeof b !== "object") fail(400, "Données invalides.");
-    const cur = await loadMenu();
-    if (b.base !== undefined && Number(b.base) !== cur.rev) {
-      return send(res, 409, { ok: false, conflict: true, rev: cur.rev, error: "Le menu a été modifié depuis un autre appareil : il vient d'être rechargé, refaites la dernière modification." });
-    }
-    const merged = { ...cur.menu };
-    for (const f of MENU_FIELDS) if (b[f] !== undefined) merged[f] = b[f];
-    const menu = core.normalizeMenu(merged);
-    const theme = b.theme !== undefined ? cleanTheme(b.theme) : cur.theme;
-    const next = { ...menu, theme, updatedAt: Date.now() };
-    if (Buffer.byteLength(JSON.stringify(next)) > 900_000) fail(413, "Menu trop lourd : les photos doivent passer par l'envoi d'images.");
-    const r = await db();
-    next.rev = await r.incr(K.menuRev);
-    await r.set(K.state, next);
-    send(res, 200, { ok: true, rev: next.rev, state: { ...menu, theme } });
+    await withLock("state", async () => {
+      const cur = await loadMenu();
+      if (b.base !== undefined && Number(b.base) !== cur.rev) {
+        return send(res, 409, { ok: false, conflict: true, rev: cur.rev, error: "Le menu a été modifié depuis un autre appareil : il vient d'être rechargé, refaites la dernière modification." });
+      }
+      const merged = { ...cur.menu };
+      for (const f of MENU_FIELDS) if (b[f] !== undefined) merged[f] = b[f];
+      merged.patches = cur.menu.patches; // the record of one-time updates is the server's, never the browser's
+      const menu = core.normalizeMenu(merged);
+      // a photo replaced from the admin is shown as it is (the white-background blending was for the V4 photos)
+      const was = new Map(cur.menu.products.map((p) => [p.id, p.image]));
+      for (const p of menu.products) if (p.blend && was.get(p.id) !== p.image) p.blend = false;
+      const theme = b.theme !== undefined ? cleanTheme(b.theme) : cur.theme;
+      const rev = await write(cur, menu, theme);
+      send(res, 200, { ok: true, rev, state: { ...menu, theme } });
+    });
+  },
+  async PATCH(req, res) {
+    await requireAdmin(req);
+    await limit("avail", 240, 60);
+    const b = await body(req);
+    const pid = typeof b?.pid === "string" ? b.pid.slice(0, 60) : "";
+    if (!pid || typeof b.soldOut !== "boolean") fail(400, "Indiquez le plat et sa disponibilité.");
+    await withLock("state", async () => {
+      const cur = await loadMenu();
+      const p = cur.menu.products.find((x) => x.id === pid && !x.deleted);
+      if (!p) fail(404, "Ce plat n'existe plus : rechargez la page.");
+      p.soldOut = b.soldOut;
+      const rev = await write(cur, cur.menu, cur.theme);
+      send(res, 200, { ok: true, rev, pid, soldOut: p.soldOut });
+    });
   },
 });

@@ -1,9 +1,14 @@
 // POST  /api/orders  (public) -> place an order. Every line is priced again on the server from the
 //                                current menu (base price + extra grams + options): browser prices are ignored.
+//                                A dish set ÉPUISÉ (or otherwise unavailable) is refused with 409 and the reason;
+//                                `unavailable` lists the refused dishes so the cart can mark them.
+//                                Once the order is saved: NEW_ORDER_CREATED -> notifications (never blocks the order).
 // GET   /api/orders  (admin)  -> latest orders (?limit=, max 500), active and archived
 // PATCH /api/orders  (admin)  -> {id, status?, archived?, seen?}: next step, cancel (4), archive, acknowledge
 import crypto from "node:crypto";
+import { waitUntil } from "@vercel/functions";
 import { handler, send, body, db, K, ip, limit, loadMenu, bump, clean, requireAdmin, fail, core, query } from "./_lib.js";
+import { emit, tick } from "./_notify.js";
 
 const PAYS = ["Espèces", "Carte à la livraison"];
 
@@ -20,7 +25,15 @@ export default handler({
     if (addr.length < 5) fail(400, "Indiquez votre adresse de livraison.");
     const pay = PAYS.includes(b.pay) ? b.pay : PAYS[0];
     const { menu } = await loadMenu();
-    const items = b.items.map((it) => core.priceItem(menu, it && typeof it === "object" ? { pid: it.pid, pack: it.pack, q: it.q, opts: it.opts, mods: it.mods, items: it.items } : null));
+    const items = [], refused = [];
+    for (const it of b.items) {
+      try { items.push(core.priceItem(menu, it && typeof it === "object" ? { pid: it.pid, pack: it.pack, q: it.q, opts: it.opts, mods: it.mods, items: it.items } : null)); }
+      catch (e) { if (e.status !== 409) throw e; refused.push({ id: String((it && (it.pid || it.pack)) || "").slice(0, 60), error: e.message }); }
+    }
+    if (refused.length) {
+      const error = refused.length === 1 ? `${refused[0].error} Retire-le du panier pour commander.` : `${refused.length} articles ne sont plus disponibles : ${refused.map((x) => x.error).join(" ")} Retire-les du panier pour commander.`;
+      return send(res, 409, { ok: false, error, unavailable: refused.map((x) => x.id) });
+    }
     const sub = items.reduce((s, it) => s + it.p * it.q, 0);
     const fee = menu.settings.fee;
     const r = await db();
@@ -32,6 +45,9 @@ export default handler({
     await r.zadd(K.orders, { score: at, member: id });
     await bump("orders");
     send(res, 201, { ok: true, id, t: order.t, total: order.total });
+    // the order is saved: notify the admins in the background (Vercel keeps the function alive for it)
+    const job = emit("NEW_ORDER_CREATED", order).then(() => tick(5)).catch((e) => console.error("notifications:", e && e.message));
+    try { waitUntil(job); } catch {}
   },
   async GET(req, res) {
     await requireAdmin(req);

@@ -30,13 +30,15 @@ function memoryDb() {
   const clone = (v) => (v === undefined || v === null ? null : JSON.parse(JSON.stringify(v)));
   return {
     async get(k) { return alive(k) ? clone(g.kv.get(k)) : null; },
-    async set(k, v, o) { if (o?.nx && alive(k)) return null; g.kv.set(k, clone(v)); if (o?.ex) g.exp.set(k, Date.now() + o.ex * 1000); return "OK"; },
+    async set(k, v, o) { if (o?.nx && alive(k)) return null; g.kv.set(k, clone(v)); if (o?.ex) g.exp.set(k, Date.now() + o.ex * 1000); else g.exp.delete(k); return "OK"; },
     async del(k) { g.kv.delete(k); g.z.delete(k); return 1; },
     async incr(k) { const v = (alive(k) ? Number(g.kv.get(k)) : 0) + 1; g.kv.set(k, v); return v; },
     async expire(k, s) { g.exp.set(k, Date.now() + s * 1000); return 1; },
     async mget(...ks) { return ks.map((k) => (alive(k) ? clone(g.kv.get(k)) : null)); },
     async zadd(k, { score, member }) { const z = g.z.get(k) || new Map(); z.set(member, score); g.z.set(k, z); return 1; },
-    async zrange(k, a, b, o) { const z = [...(g.z.get(k) || new Map()).entries()].sort((x, y) => x[1] - y[1]).map((e) => e[0]); if (o?.rev) z.reverse(); return z.slice(a, b + 1); },
+    async zrange(k, a, b, o) { const z = [...(g.z.get(k) || new Map()).entries()].sort((x, y) => x[1] - y[1]).map((e) => e[0]); if (o?.rev) z.reverse(); return b < 0 ? z.slice(a) : z.slice(a, b + 1); },
+    async zrem(k, ...ms) { const z = g.z.get(k); let n = 0; if (z) for (const m of ms) n += z.delete(m) ? 1 : 0; return n; },
+    async zcard(k) { return (g.z.get(k) || new Map()).size; },
   };
 }
 export const K = {
@@ -52,6 +54,18 @@ export const K = {
   stateV2: P + "state:v2-backup",
   adminPass: P + "admin-pass",
   authRev: P + "rev:auth", // changes when the admin password changes: open admin pages check their session
+  statePre: (id) => P + "state:pre-" + id, // the menu as it was before a one-time update (prices, photos)
+  patchesDone: P + "patches-done", // the one-time updates already applied, also kept outside the menu record
+  patchesUndone: P + "patches-undone", // one-time updates cancelled with tools/rollback-v4.mjs
+  notif: (id) => P + "notif:" + id, // one NEW_ORDER_CREATED event (or a test) and its deliveries
+  notifD: (id, d) => P + "notif:" + id + ":" + d,
+  notifLock: (id, d) => P + "notif-lock:" + id + ":" + d,
+  notifs: P + "notifs", // sorted set: latest events, for the history in the admin
+  notifCfg: P + "notify-settings",
+  pushSubs: P + "push-subs",
+  vapid: P + "vapid",
+  providerRef: (ref) => P + "notif-ref:" + ref, // provider message id -> delivery, for delivery receipts
+  notifSecret: P + "notif-secret", // signs the receipts sent back by the admin devices (push)
 };
 
 // ---------------------------------------------------------------- http helpers
@@ -151,21 +165,55 @@ export async function requireAdmin(req) {
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) fail(401, "Session admin invalide, reconnectez-vous.");
 }
 
-// ---------------------------------------------------------------- menu (V3)
+// ---------------------------------------------------------------- menu (V3 format, V4 updates)
 // The menu lives in one record (plateli:state). An older saved menu is migrated the first time it
 // is read; the old record is kept untouched under plateli:state:v1-backup or plateli:state:v2-backup.
+// A one-time update (V4: +1 DT on three sections, two new photos) runs once on the saved menu; the menu as it
+// was before is kept under plateli:state:pre-<update id> (rollback: npm run restore, see README).
+// A copy of the applied update ids is kept apart (plateli:patches-done): if an older version of the site
+// (which does not know menu.patches) saves the menu in between, the +1 DT is still never applied twice.
+async function withDone(r, st) {
+  if (!st || st.v !== core.CORE_VERSION) return st;
+  const done = (await r.get(K.patchesDone)) || [];
+  const have = Array.isArray(st.patches) ? st.patches : [];
+  const add = done.filter((x) => !have.includes(x));
+  return add.length ? { ...st, patches: [...have, ...add] } : st;
+}
 export async function loadMenu() {
   const r = await db();
-  const st = await r.get(K.state);
-  const { menu, migrated, from } = core.migrateMenu(st);
-  const theme = st && typeof st.theme === "object" ? st.theme : null;
-  let rev = Number(st && st.rev) || 0;
+  let st = await withDone(r, await r.get(K.state));
+  let { menu, migrated } = core.migrateMenu(st);
   if (migrated && st) {
-    await r.set(from === 2 ? K.stateV2 : K.stateV1, st, { nx: true });
-    rev = await r.incr(K.menuRev);
-    await r.set(K.state, { ...menu, theme, rev, updatedAt: Date.now() });
+    // written once, under the menu lock: two first visits at the same moment cannot apply an update twice,
+    // and a slow one cannot overwrite an admin change made in between
+    return withLock("state", async () => {
+      st = await withDone(r, await r.get(K.state));
+      const m = core.migrateMenu(st);
+      const theme = st && typeof st.theme === "object" ? st.theme : null;
+      let rev = Number(st && st.rev) || 0;
+      if (m.migrated && st) {
+        await r.set(m.from === 3 ? K.statePre(m.patches.join("+")) : m.from === 2 ? K.stateV2 : K.stateV1, st, { nx: true });
+        rev = await r.incr(K.menuRev);
+        await r.set(K.state, { ...m.menu, theme, rev, updatedAt: Date.now() });
+        await r.set(K.patchesDone, m.menu.patches);
+      }
+      return { menu: m.menu, theme, rev };
+    });
   }
-  return { menu, theme, rev };
+  const theme = st && typeof st.theme === "object" ? st.theme : null;
+  return { menu, theme, rev: Number(st && st.rev) || 0 };
+}
+// A short lock around read-change-write of one record (the menu): concurrent saves wait their turn (max ~4 s).
+// It expires by itself after 8 s, so a crashed function never blocks the site.
+export async function withLock(name, fn) {
+  const r = await db(), key = P + "lock:" + name, me = "L" + crypto.randomBytes(6).toString("hex");
+  for (let i = 0; i < 80; i++) {
+    if (await r.set(key, me, { nx: true, ex: 8 })) {
+      try { return await fn(); } finally { if ((await r.get(key)) === me) await r.del(key); }
+    }
+    await new Promise((ok) => setTimeout(ok, 50));
+  }
+  fail(503, "Le serveur est occupé, réessayez dans un instant.");
 }
 export async function bump(kind) { return (await db()).incr(kind === "menu" ? K.menuRev : K.ordersRev); }
 export const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
