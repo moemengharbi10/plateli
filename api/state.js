@@ -41,6 +41,8 @@ export default handler({
       }
       const merged = { ...cur.menu };
       for (const f of MENU_FIELDS) if (b[f] !== undefined) merged[f] = b[f];
+      // settings the page does not send are kept (a page opened before V5 knows neither the zones nor the opening times)
+      if (b.settings && typeof b.settings === "object") merged.settings = { ...cur.menu.settings, ...b.settings };
       merged.patches = cur.menu.patches; // the record of one-time updates is the server's, never the browser's
       const menu = core.normalizeMenu(merged);
       // a photo replaced from the admin is shown as it is (the white-background blending was for the V4 photos)

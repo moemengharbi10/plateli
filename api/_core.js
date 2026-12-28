@@ -1,4 +1,4 @@
-// PLATELI V4 · shared core: default menu, menu rules, price calculation and order snapshots.
+// PLATELI V5 · shared core: default menu, menu rules, price calculation and order snapshots.
 // The API uses this file to price every order (the browser's prices are never trusted).
 // index.html carries an exact copy between the CORE markers so the page shows the same
 // prices before ordering: after editing this file run `npm run sync-core` (npm test checks it).
@@ -6,11 +6,17 @@
 const CORE_VERSION = 3;
 const STATUSES = [
   { id: 0, n: "Reçue", long: "Commande reçue", d: "La cuisine a bien reçu ta commande." },
-  { id: 1, n: "En préparation", long: "En préparation", d: "Ton plat est en train d'être préparé." },
-  { id: 2, n: "En route", long: "En route", d: "Ton livreur est parti, il arrive." },
-  { id: 3, n: "Livrée", long: "Livrée", d: "Bon appétit !" },
+  { id: 1, n: "En préparation", long: "En préparation", d: "Ta commande est en cours de préparation." },
+  { id: 2, n: "En route", long: "En route", d: "Ta commande est en route." },
+  { id: 3, n: "Livrée", long: "Livrée", d: "Ta commande a été livrée. Bon appétit !" },
   { id: 4, n: "Annulée", long: "Commande annulée", d: "Cette commande a été annulée. Contacte-nous si tu as une question." },
 ];
+// V5: « Prête » is a step inside « En préparation » (status 1 + readyAt): the numbering of the statuses, and so every
+// order saved before, does not change. The admin then confirms the rider's departure, which moves the order to « En route ».
+const READY = { n: "Prête", long: "Commande prête", d: "Ta commande est prête : le livreur part dans un instant." };
+const statusOf = (o) => (o && o.status === 1 && o.readyAt ? READY : STATUSES[(o && o.status) || 0] || STATUSES[0]);
+// the only payment method from V5 on (older orders keep what they had, « Carte à la livraison » included)
+const PAY_CASH = "Espèces à la livraison";
 const FALLBACK_IMG = "img/i/_fallback.webp";
 const MAX_SUP = 10;    // ceiling of supplements on one ingredient of one dish
 const DEFAULT_SUP = 3; // supplements allowed when neither the recipe nor the ingredient sets a maximum
@@ -191,7 +197,15 @@ const DEFAULT_PRODUCTS = [
   // removed from the menu in V3: kept (deleted) so that it cannot be ordered and old orders still read well
   PROD({ id: "ruby-fresh", cat: "drinks", order: 7, name: "Ruby Fresh ❤️", price: 7000, desc: "Jus de grenade pressée.", recipe: R([["grenade", 250]]), nut: [0.4, 135], active: false, deleted: true }),
 ];
-const DEFAULT_SETTINGS = { fee: 2000, hours: "Tous les jours, 11:00 – 23:00" };
+// delivery areas (V5). eta: [min, max] minutes, an optional estimate set by the owner for the zone, used only when the
+// route service (Google Maps) is not configured or does not answer. New areas are added from the admin (Paramètres).
+const ZONE = (id, name) => ({ id, name, active: true, eta: null });
+const DEFAULT_ZONES = [
+  ZONE("aouina", "Aouina"), ZONE("le-kram", "Le Kram"), ZONE("hay-el-wahat", "Hay El Wahat"), ZONE("ain-zaghouan", "Ain Zaghouan"),
+  ZONE("jardins-de-carthage", "Jardins de Carthage / Grand Jardin Carthage"), ZONE("la-marsa", "La Marsa"), ZONE("bhar-lazrag", "Bhar Lazrag"), ZONE("gammarth", "Gammarth"),
+];
+const DEFAULT_SETTINGS = { fee: 2000, hours: "Tous les jours, 09:00 – 00:00", open: "09:00", close: "00:00", days: "Ouvert tous les jours", zones: DEFAULT_ZONES };
+const hoursText = (s) => `${s.days === "Ouvert tous les jours" ? "Tous les jours" : s.days}, ${s.open} – ${s.close}`;
 // ---------------------------------------------------------------- one-time updates of a saved menu
 // Each update runs once on the menu kept in the database; its id is then remembered in menu.patches, so it is
 // never applied twice (a price rise included). A new menu (defaults above) already has them all.
@@ -199,6 +213,15 @@ const PATCHES = [
   { id: "2026-12-v4", note: "+1,000 DT sur Bowlita, Slayta et Toasty Toast · nouvelles photos Fresh Glow Bowl et Tiramisu Dream", run(m) {
     for (const p of m.products || []) if (["bowlita", "slayta", "toasts"].includes(p.cat) && !p.deleted && p.price > 0) p.price += 1000;
     v4Photos(m);
+  } },
+  // V5: a price SET (not added), so running it on a menu where the price is already right changes nothing
+  { id: "2026-12-v5", note: "Beef Melt Bowl à 17,000 DT · horaires 09:00 – 00:00 tous les jours · 8 zones de livraison", run(m) {
+    const p = (m.products || []).find((x) => x.id === "beef-melt-bowl" && !x.deleted);
+    if (p) p.price = 17000;
+    const s = (m.settings = { ...(m.settings || {}) });
+    Object.assign(s, { open: "09:00", close: "00:00", days: "Ouvert tous les jours" });
+    s.hours = hoursText(s);
+    if (!Array.isArray(s.zones) || !s.zones.length) s.zones = JSON.parse(JSON.stringify(DEFAULT_ZONES));
   } },
 ];
 function v4Photos(m) {
@@ -304,10 +327,28 @@ function normalizeMenu(input, opts = {}) {
     order: int(k.order, -999, 9999, 0), active: bool(k.active, true), deleted: bool(k.deleted, false),
   })));
   const s = m.settings && typeof m.settings === "object" ? m.settings : {};
-  out.settings = { fee: int(s.fee, 0, 50000, DEFAULT_SETTINGS.fee), hours: str(s.hours, 120) || DEFAULT_SETTINGS.hours };
+  const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+  out.settings = { fee: int(s.fee, 0, 50000, DEFAULT_SETTINGS.fee), hours: str(s.hours, 120) || DEFAULT_SETTINGS.hours,
+    open: HM.test(s.open) ? s.open : DEFAULT_SETTINGS.open, close: HM.test(s.close) ? s.close : DEFAULT_SETTINGS.close, days: str(s.days, 40) || DEFAULT_SETTINGS.days,
+    zones: Array.isArray(s.zones) ? cleanZones(s.zones) : JSON.parse(JSON.stringify(DEFAULT_ZONES)) };
+  // the opening hours were set as two times (V5): the text shown in the footer follows them
+  if (HM.test(s.open) && HM.test(s.close)) out.settings.hours = hoursText(out.settings);
   out.patches = [...new Set(arr(m.patches).map((x) => str(x, 40)).filter((x) => /^[\w-]{1,40}$/.test(x)))].slice(0, 50);
   return out;
 }
+
+function zoneSlug(v) { return String(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48); }
+function cleanZones(list) {
+  return uniqueIds(list.slice(0, 40).map((z) => {
+    if (!z || typeof z !== "object") return null;
+    const name = str(z.name, 60); if (!name) return null;
+    const id = ID.test(str(z.id, 48)) ? str(z.id, 48) : zoneSlug(name);
+    const e = Array.isArray(z.eta) ? [int(z.eta[0], 1, 180, 0), int(z.eta[1], 1, 180, 0)] : null;
+    return { id, name, active: bool(z.active, true), eta: e && e[0] && e[1] >= e[0] ? e : null };
+  }));
+}
+const activeZones = (m) => ((m.settings && m.settings.zones) || []).filter((z) => z.active !== false);
+const findZone = (m, id) => activeZones(m).find((z) => z.id === id) || null;
 
 // ---------------------------------------------------------------- migrations of the saved menu
 // V1/v8 saved state ({ings, dishes, drinks, packs, theme, settings}) -> the default menu (theme and delivery settings kept).
@@ -318,9 +359,10 @@ function migrateMenu(st, opts = {}) {
     return ran.length ? { menu: normalizeMenu(menu, opts), migrated: true, from: 3, patches: ran } : { menu, migrated: false };
   }
   // the V2 upgrade takes the prices and photos of the defaults, which already include every update
-  if (st && st.v === 2 && Array.isArray(st.products)) return { menu: normalizeMenu({ ...v4Photos(upgradeV2(st)), patches: PATCH_IDS }, opts), migrated: true, from: 2 };
+  // (the V5 update only sets values, so it is run as well: hours, zones and the 17,000 DT of the Beef Melt Bowl)
+  if (st && st.v === 2 && Array.isArray(st.products)) { const m2 = v4Photos(upgradeV2(st)); PATCHES.find((x) => x.id === "2026-12-v5").run(m2); return { menu: normalizeMenu({ ...m2, patches: PATCH_IDS }, opts), migrated: true, from: 2 }; }
   const m = defaultMenu();
-  if (st && st.settings) { if (Number.isInteger(st.settings.fee)) m.settings.fee = st.settings.fee; if (st.settings.hours) m.settings.hours = String(st.settings.hours).slice(0, 120); }
+  if (st && st.settings) { if (Number.isInteger(st.settings.fee)) m.settings.fee = st.settings.fee; }
   return { menu: normalizeMenu(m, opts), migrated: true, from: 1 };
 }
 // V2 -> V3 (December 2026): new prices, supplements set dish by dish (every other ingredient fixed), eggs counted one by
@@ -538,7 +580,7 @@ const orderSubtotal = (o) => (o.items || []).reduce((s, it) => s + (it.p || 0) *
 /* CORE:END */
 
 export {
-  CORE_VERSION, STATUSES, FALLBACK_IMG, MAX_SUP, DEFAULT_SUP, SECTION_STYLES, PATCHES, PATCH_IDS, applyPatches, defaultMenu, normalizeMenu, migrateMenu, upgradeV2, coreError, live, byOrder, fmtDT,
+  CORE_VERSION, STATUSES, READY, statusOf, PAY_CASH, DEFAULT_ZONES, activeZones, findZone, hoursText, FALLBACK_IMG, MAX_SUP, DEFAULT_SUP, SECTION_STYLES, PATCHES, PATCH_IDS, applyPatches, defaultMenu, normalizeMenu, migrateMenu, upgradeV2, coreError, live, byOrder, fmtDT,
   findIng, findGroup, findCat, findProduct, imgOf, gramsOf, qtyTxt, lineInfo, recipeOf, hasSupplements, groupsOf, productState, packState, visibleCategories, visibleProducts,
   macrosOf, evalProduct, evalPack, evalItem, priceItem, itemDetails, orderSubtotal,
 };

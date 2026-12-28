@@ -1,6 +1,6 @@
 // Admin only. "Notifications & Alertes" in the admin.
 // GET  /api/notify                -> channels (configured or not, never a secret), recipients (masked), devices, history
-// PUT  /api/notify                -> { enabled: { push, telegram, sms, whatsapp }, admins: [{ name, phone, tg, tgName }] }
+// PUT  /api/notify                -> { enabled: { push, telegram, sms, whatsapp }, admins: [{ name, phone, tg, tgName }], group: { id, name } }
 // POST /api/notify { op }         -> test (ch, who) · retry (id, k) · tick · tg-find · push-key · push-sub (sub, label) · push-unsub (id | endpoint)
 import { handler, send, body, requireAdmin, fail, limit, ip } from "./_lib.js";
 import * as N from "./_notify.js";
@@ -14,9 +14,9 @@ async function overview() {
     const phone = a.phone || envPhone, tg = a.tg || envTg;
     return { name: a.name, phone: N.maskPhone(phone), phoneSrc: a.phone ? "admin" : envPhone ? "env" : "", tg: !!tg, tgName: a.tg ? a.tgName : envTg ? "chat défini dans Vercel" : "", tgSrc: a.tg ? "admin" : envTg ? "env" : "" };
   });
-  const base = N.publicUrl();
+  const base = N.publicUrl(), g = N.groupOf(cfg);
   return {
-    enabled: cfg.enabled, channels: info, admins, devices: await N.pushDevices(), history: await N.history(30),
+    enabled: cfg.enabled, channels: info, admins, group: g ? { name: g.name, src: g.src } : null, devices: await N.pushDevices(), history: await N.history(30),
     hooks: { twilio: `${base}/api/notify-hook?p=twilio`, whatsapp: `${base}/api/notify-hook?p=whatsapp` },
   };
 }
@@ -41,7 +41,7 @@ export default handler({
       case "test": {
         if (!N.SERVER_CHANNELS.includes(b.ch)) fail(400, "Canal inconnu.");
         await limit("notify-test:" + b.ch, 12, 600); // tests cost money on SMS / WhatsApp
-        const who = b.who === 0 || b.who === 1 ? b.who : "all";
+        const who = b.who === "group" ? "group" : Number.isInteger(b.who) && b.who >= 0 && b.who < N.ADMIN_COUNT ? b.who : "all";
         const ev = N.testEvent(b.ch, who);
         await N.dispatch(ev); // waits for the answer of the provider (a few seconds at most)
         const h = (await N.history(10)).find((x) => x.id === ev.id);
@@ -64,8 +64,17 @@ export default handler({
         if (!j || !j.ok) fail(502, "Telegram : " + String(j?.description || "erreur").slice(0, 120));
         const chats = new Map();
         for (const u of j.result || []) {
-          const c = (u.message || u.edited_message || u.my_chat_member)?.chat;
-          if (c && c.type === "private") chats.set(String(c.id), { id: String(c.id), name: [c.first_name, c.last_name].filter(Boolean).join(" ").slice(0, 40) || "Sans nom", username: c.username ? "@" + c.username : "" });
+          const c = (u.message || u.edited_message || u.my_chat_member || u.chat_member)?.chat;
+          if (c && c.type === "private") chats.set(String(c.id), { id: String(c.id), type: "private", name: [c.first_name, c.last_name].filter(Boolean).join(" ").slice(0, 40) || "Sans nom", username: c.username ? "@" + c.username : "" });
+          // V5: the groups the bot was added to (removed from a group: dropped from the list)
+          if (c && (c.type === "group" || c.type === "supergroup")) {
+            const st = u.my_chat_member?.new_chat_member?.status;
+            if (st === "left" || st === "kicked") chats.delete(String(c.id));
+            else chats.set(String(c.id), { id: String(c.id), type: "group", name: String(c.title || "Groupe").slice(0, 60), username: "" });
+          }
+          // a group that became a supergroup: only the new id is kept
+          const to = u.message?.migrate_to_chat_id;
+          if (c && to) chats.delete(String(c.id));
         }
         return send(res, 200, { ok: true, chats: [...chats.values()] });
       }
