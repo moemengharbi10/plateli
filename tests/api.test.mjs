@@ -18,7 +18,7 @@ async function call(p, { method = "GET", data, auth } = {}) {
   const r = await fetch(BASE + p, { method, headers, body: data === undefined ? undefined : JSON.stringify(data) });
   return { status: r.status, headers: r.headers, body: await r.json().catch(() => null) };
 }
-const customer = { name: "Test Client", phone: "55 123 456", addr: "Rue du Test 12, Tunis", pay: "Espèces" };
+const customer = { name: "Test Client", phone: "55 123 456", addr: "Rue du Test 12, Tunis", zone: "la-marsa", pay: "Espèces" };
 
 test.before(async () => {
   srv = spawn(process.execPath, ["dev-server.mjs"], { cwd: root, env: { ...process.env, PLATELI_NO_ENV_FILE: "1", PORT: String(PORT), ADMIN_PASSWORD: "test-pass", KV_REST_API_URL: "", KV_REST_API_TOKEN: "", UPSTASH_REDIS_REST_URL: "", UPSTASH_REDIS_REST_TOKEN: "" }, stdio: "pipe" });

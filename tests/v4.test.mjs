@@ -75,7 +75,7 @@ test.before(async () => {
 test.after(() => { srv?.close(); fake?.close(); });
 const setEnv = (o) => { for (const [k, v] of Object.entries(o)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } };
 const opts = (m, pid) => { const o = {}; for (const g of C.groupsOf(m, C.findProduct(m, pid))) if (g.required) o[g.id] = g.choices.find((c) => c.ok).id; return o; };
-const customer = { name: "Sami Ben Ali", phone: "55 123 456", addr: "Rue du Test 12, Tunis", pay: "Espèces" };
+const customer = { name: "Sami Ben Ali", phone: "55 123 456", addr: "Rue du Test 12, Tunis", zone: "la-marsa", pay: "Espèces" };
 
 // =============================================================== prices and photos
 test("prices: +1 DT on Bowlita, Slayta and Toasty only, applied once to a saved V3 menu, backup kept", async () => {
@@ -95,7 +95,7 @@ test("prices: +1 DT on Bowlita, Slayta and Toasty only, applied once to a saved 
   const m = (await L.loadMenu()).menu;
   for (const p of m.products) {
     const before = C.findProduct(old, p.id).price;
-    if (p.id === "beef-melt-bowl") assert.equal(p.price, 22500);
+    if (p.id === "beef-melt-bowl") assert.equal(p.price, 17000, "V5 sets the Beef Melt Bowl at 17,000 DT, whatever it was");
     else if (p.id === "ocean-fresh-toast") assert.equal(p.price, before, "deleted dish untouched");
     else if (["bowlita", "slayta", "toasts"].includes(p.cat)) { assert.equal(p.price, before + 1000, p.id); assert.equal(p.price, V4[p.id], p.id); }
     else assert.equal(p.price, before, `${p.id} (${p.cat}) unchanged`);
@@ -228,8 +228,8 @@ test("availability: quick toggles from two admins at once are all kept (menu loc
 
 // =============================================================== notifications
 const PROVIDERS = {
-  TELEGRAM_BOT_TOKEN: "123456:SECRET-telegram-token", TELEGRAM_API_BASE: undefined, TELEGRAM_CHAT_ID_ADMIN_1: "111", TELEGRAM_CHAT_ID_ADMIN_2: "222",
-  ADMIN_PHONE_1: "+216 20 111 609", ADMIN_PHONE_2: "20222129", // test numbers, not the real ones
+  TELEGRAM_BOT_TOKEN: "123456:SECRET-telegram-token", TELEGRAM_API_BASE: undefined, TELEGRAM_CHAT_ID_ADMIN_1: "111", TELEGRAM_CHAT_ID_ADMIN_2: "222", TELEGRAM_CHAT_ID_ADMIN_3: "444",
+  ADMIN_PHONE_1: "+216 20 111 609", ADMIN_PHONE_2: "20222129", ADMIN_PHONE_3: "+216 20 333 474", // test numbers, not the real ones
   SMS_PROVIDER: "twilio", SMS_API_KEY: "AC_test_sid", SMS_API_SECRET: "SECRET-twilio-token", SMS_FROM: "+15550001111", TWILIO_API_BASE: undefined,
   WHATSAPP_PROVIDER: "meta", WHATSAPP_ACCESS_TOKEN: "SECRET-wa-token", WHATSAPP_PHONE_NUMBER_ID: "998877", WHATSAPP_API_BASE: undefined,
   WHATSAPP_APP_SECRET: "SECRET-wa-app", WHATSAPP_VERIFY_TOKEN: "verify-me", PUBLIC_URL: "https://plateli.example",
@@ -244,31 +244,31 @@ async function order(name = customer.name) {
 const event = async (id) => (await N.history(50)).find((e) => e.id === id);
 const byK = (ev) => Object.fromEntries(ev.deliveries.map((d) => [d.k, d]));
 
-test("notifications: NEW_ORDER_CREATED after saving -> Telegram, SMS and WhatsApp to both admins, honest statuses", async () => {
+test("notifications: NEW_ORDER_CREATED after saving -> Telegram, SMS and WhatsApp to the three admins, honest statuses", async () => {
   setEnv({ ...PROVIDERS, TELEGRAM_API_BASE: FAKE, TWILIO_API_BASE: FAKE, WHATSAPP_API_BASE: FAKE });
   seen.length = 0;
   const o = await order();
   const ev = await event(o.id);
   assert.ok(ev, "event recorded");
   const d = byK(ev);
-  assert.deepEqual(Object.keys(d).sort(), ["sms:0", "sms:1", "telegram:0", "telegram:1", "whatsapp:0", "whatsapp:1"]); // no push device: no push record
-  assert.equal(d["telegram:0"].status, "sent"); assert.equal(d["telegram:1"].status, "sent");
+  assert.deepEqual(Object.keys(d).sort(), ["sms:0", "sms:1", "sms:2", "telegram:0", "telegram:1", "telegram:2", "whatsapp:0", "whatsapp:1", "whatsapp:2"]); // no push device: no push record
+  for (const k of ["telegram:0", "telegram:1", "telegram:2"]) assert.equal(d[k].status, "sent", k);
   // SMS and WhatsApp: handed to the provider, NOT delivered until a receipt comes
-  for (const k of ["sms:0", "sms:1", "whatsapp:0", "whatsapp:1"]) assert.equal(d[k].status, "accepted", k);
+  for (const k of ["sms:0", "sms:1", "sms:2", "whatsapp:0", "whatsapp:1", "whatsapp:2"]) assert.equal(d[k].status, "accepted", k);
   // what each provider received
   const tg = sent((x) => x.path.endsWith("/sendMessage"));
-  assert.equal(tg.length, 2);
+  assert.equal(tg.length, 3);
   assert.ok(tg.every((x) => x.orderSaved), "the alert left after the order was saved");
-  assert.deepEqual(tg.map((x) => JSON.parse(x.body).chat_id).sort(), ["111", "222"]);
-  assert.match(JSON.parse(tg[0].body).text, new RegExp(`${o.id}[\\s\\S]*Sami Ben Ali[\\s\\S]*Total : \\d+,\\d{3} DT[\\s\\S]*\\d\\d:\\d\\d`));
+  assert.deepEqual(tg.map((x) => JSON.parse(x.body).chat_id).sort(), ["111", "222", "444"]);
+  assert.match(JSON.parse(tg[0].body).text, new RegExp(`${o.id}[\\s\\S]*Sami Ben Ali[\\s\\S]*Total : \\d+,\\d{3} DT[\\s\\S]*espèces[\\s\\S]*La Marsa · \\d\\d:\\d\\d`));
   const sms = sent((x) => x.path.includes("/Messages.json")).map((x) => new URLSearchParams(x.body));
-  assert.deepEqual(sms.map((x) => x.get("To")).sort(), ["+21620111609", "+21620222129"]);
-  assert.match(sms[0].get("Body"), new RegExp(`^PLATELI: nouvelle commande ${o.id}\\. Client: Sami Ben Ali\\. Total: \\d+,\\d{3} DT\\. Livraison\\. \\d\\d:\\d\\d\\.`));
+  assert.deepEqual(sms.map((x) => x.get("To")).sort(), ["+21620111609", "+21620222129", "+21620333474"]);
+  assert.match(sms[0].get("Body"), new RegExp(`^PLATELI: nouvelle commande ${o.id}\\. Client: Sami Ben Ali\\. Total: \\d+,\\d{3} DT\\. Livraison La Marsa\\. \\d\\d:\\d\\d\\.`));
   assert.ok(sms[0].get("Body").length <= 160, "one SMS");
   assert.ok(!/[—·’]/.test(sms[0].get("Body")), "plain characters (GSM)");
   assert.equal(sms[0].get("StatusCallback"), "https://plateli.example/api/notify-hook?p=twilio");
   const wa = sent((x) => x.path.endsWith("/messages")).map((x) => JSON.parse(x.body));
-  assert.equal(wa.length, 2);
+  assert.equal(wa.length, 3);
   assert.equal(wa[0].type, "template"); assert.equal(wa[0].template.name, "nouvelle_commande");
   assert.equal(wa[0].template.components[0].parameters[0].text, o.id);
   assert.ok(sent((x) => x.path.endsWith("/messages")).every((x) => x.headers.authorization === "Bearer SECRET-wa-token"));
@@ -439,7 +439,7 @@ test("notifications admin: admin only, settings, Telegram linking, no secret and
   const g = await call("/api/notify", { auth: tok });
   assert.equal(g.status, 200);
   const txt = JSON.stringify(g.body);
-  for (const secret of ["SECRET-telegram-token", "SECRET-twilio-token", "SECRET-wa-token", "SECRET-wa-app", "verify-me", "20111609", "20222129", "AC_test_sid"]) assert.ok(!txt.includes(secret), "leaks " + secret);
+  for (const secret of ["SECRET-telegram-token", "SECRET-twilio-token", "SECRET-wa-token", "SECRET-wa-app", "verify-me", "20111609", "20222129", "20333474", "AC_test_sid"]) assert.ok(!txt.includes(secret), "leaks " + secret);
   assert.equal(g.body.admins[0].phone, "+216 •• ••• 609"); assert.equal(g.body.admins[0].phoneSrc, "env");
   assert.equal(g.body.channels.telegram.ok, true); assert.equal(g.body.channels.sms.provider, "twilio"); assert.equal(g.body.channels.whatsapp.receipts, true);
   assert.ok(g.body.history.length > 3);
@@ -450,8 +450,8 @@ test("notifications admin: admin only, settings, Telegram linking, no secret and
   const o = await order("Off");
   const d = byK(await event(o.id));
   assert.ok(!d["whatsapp:0"] && d["sms:1"]);
-  const smsTo = sent((x) => x.path.includes("/Messages.json")).slice(-2).map((x) => new URLSearchParams(x.body).get("To")).sort();
-  assert.deepEqual(smsTo, ["+21620111609", "+21650111222"]);
+  const smsTo = sent((x) => x.path.includes("/Messages.json")).slice(-3).map((x) => new URLSearchParams(x.body).get("To")).sort();
+  assert.deepEqual(smsTo, ["+21620111609", "+21620333474", "+21650111222"]);
   await call("/api/notify", { method: "PUT", auth: tok, data: { admins: [{}, { name: "Admin 2", phone: "" }], enabled: { whatsapp: true } } });
   // Telegram: chats that wrote to the bot, then linked from the dashboard
   const f = await call("/api/notify", { method: "POST", auth: tok, data: { op: "tg-find" } });
@@ -482,5 +482,5 @@ test("index.html: no admin phone number and no provider secret in the public pag
   assert.deepEqual(page.match(/\+216\s*\d/g) || [], []);
   const phones = (page.match(/(?<![\d.#])[2459]\d(?:[ .]?\d{3}){2}(?!\d)/g) || []).filter((x) => !/^55 000 \d{3}$/.test(x));
   assert.deepEqual(phones, []);
-  for (const k of ["ADMIN_PHONE_1", "ADMIN_PHONE_2"]) { const v = (process.env[k] || "").replace(/\D/g, "").slice(-8); if (v) assert.ok(!page.replace(/\D/g, "").includes(v), k); }
+  for (const k of ["ADMIN_PHONE_1", "ADMIN_PHONE_2", "ADMIN_PHONE_3"]) { const v = (process.env[k] || "").replace(/\D/g, "").slice(-8); if (v) assert.ok(!page.replace(/\D/g, "").includes(v), k); }
 });
