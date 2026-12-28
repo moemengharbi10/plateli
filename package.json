@@ -1,8 +1,8 @@
 {
   "name": "plateli",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
-  "description": "PLATELI V4 — commande de plats protéinés : site client, disponibilité par plat, alertes des nouvelles commandes (son, push, Telegram, SMS, WhatsApp), espace admin, API (Vercel + Upstash Redis)",
+  "description": "PLATELI V5 — commande de plats protéinés : paiement en espèces à la livraison, zones de livraison, suivi en direct avec estimation d'arrivée, alertes des nouvelles commandes à 3 admins (son, push, Telegram, SMS, WhatsApp), espace admin, API (Vercel + Upstash Redis)",
   "type": "module",
   "scripts": {
     "dev": "node dev-server.mjs",

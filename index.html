@@ -100,10 +100,18 @@ nav.links.open{display:flex;position:absolute;top:70px;left:0;right:0;flex-direc
 .hero.simple .pic{display:none}
 .hero.simple .lead{margin-inline:auto}
 @media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero .pic{max-width:340px}.hero .floatstage{height:420px}}
+/* V5 · opening hours, a small badge in the blue tiles above the PLATELI wordmark */
+.hours{display:inline-flex;align-items:center;gap:10px;margin:0 0 clamp(14px,2vw,22px);padding:6px 16px 6px 6px;border-radius:999px;background:var(--tileink);color:#10283a;font-size:14.5px;font-weight:500;line-height:1.2;box-shadow:0 8px 18px -12px rgba(16,40,58,.7),inset 0 0 0 1.5px color-mix(in srgb,var(--pri) 18%,transparent);max-width:100%}
+.hours .ic{flex:none;width:30px;height:30px;border-radius:50%;background:var(--pri);color:var(--onpri);display:grid;place-items:center}
+.hours b{font-weight:700;letter-spacing:.4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hours .sep{flex:none;width:1.5px;height:16px;border-radius:2px;background:currentColor;opacity:.28}
+.hours .days{white-space:nowrap}
+@media(max-width:400px){.hours{font-size:13px;gap:8px;padding-right:12px}.hours .ic{width:26px;height:26px}}
 </style>
 <section class="hero tiles" id="accueil">
   <div class="wrap">
     <div>
+      <p class="hours" id="heroHours"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b id="hHours">09:00 – 00:00</b><span class="sep" aria-hidden="true"></span><span class="days" id="hDays">Ouvert tous les jours</span></p>
       <h1>P<i>la</i>TE<i>l</i>I</h1>
       <p class="lead">Des plats riches en protéines, personnalisés comme tu veux et livrés chez toi.</p>
       <div class="cta">
@@ -444,7 +452,7 @@ footer .box a{color:#fff}
 <footer class="tiles">
   <div class="wrap">
     <div><span class="logo">P<i>la</i>TE<i>l</i>I</span><p style="margin-top:10px;font-weight:600;color:var(--tiletext)">Salades, toasts, pâtes, desserts et drinks protéinés, personnalisés et livrés.</p></div>
-    <div class="box"><h4>Livraison</h4><p>Frais fixes : <b id="feeFoot">2,000 DT</b> par commande.</p><p id="hoursFoot" style="margin-top:6px"></p></div>
+    <div class="box"><h4>Livraison</h4><p>Frais fixes : <b id="feeFoot">2,000 DT</b> par commande · paiement en espèces à la livraison.</p><p id="hoursFoot" style="margin-top:6px"></p><p style="margin-top:6px"><b>Zones desservies :</b> <span id="zonesFoot"></span></p></div>
     <div class="box"><h4>Ta commande</h4><p><a href="#suivi">Suivre ma livraison</a></p><p style="margin-top:6px"><a href="#admin">Espace admin</a></p></div>
   </div>
 </footer>
@@ -481,6 +489,12 @@ footer .box a{color:#fff}
 
 <style>
 .tcard.cancel h2,.tcard.cancel .eta{color:var(--hot)}
+/* V5 · tracking: arrival window, departure / destination, source of the estimate, time of each step */
+.twin{margin:6px 0 0;font-weight:600;color:var(--ink)}
+.tway{display:grid;gap:6px;margin:4px 0 6px;padding:12px 14px;border-radius:16px;background:var(--surface2)}
+.tway p{margin:0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.tway span{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:92px}.tway b{font-weight:600}
+.tsrc{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+.steps li small.tt{font-weight:500;color:var(--muted);font-size:12.5px;margin-left:4px}
 .steps li.x .dot{background:var(--hot);color:#fff}
 .steps li.x{background:color-mix(in srgb,var(--hot) 10%,transparent)}
 .lines li small{display:block}
@@ -520,6 +534,13 @@ form.co label{display:grid;gap:4px;font-size:14px;font-weight:500}
 form.co input,form.co textarea,form.co select{min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);padding:10px 14px;font-size:16px}
 form.co .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pay{display:flex;gap:8px;flex-wrap:wrap}
+/* V5 · cash on delivery, delivery zone, optional position */
+.cash{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--surface2)}
+.cash svg{flex:none;color:var(--pri)}.cash b{display:block;font-size:14.5px}.cash span{display:block;font-size:13px;color:var(--muted)}
+.co select{width:100%;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);padding:0 12px;font-size:15px}
+.co .zhint{margin:-4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.geo{display:grid;gap:4px}.geo .chip{justify-self:start;white-space:normal;text-align:left;min-height:40px}.geo small{font-size:12.5px;color:var(--muted)}
+.geo .chip[aria-pressed=true] svg{color:inherit}
 .err{color:var(--hot);font-size:14px;margin:0}
 </style>
 <div class="drawer" id="drawer" aria-hidden="true">
@@ -690,6 +711,19 @@ dialog textarea,dialog select{width:100%;border-radius:12px;border:1.5px solid r
 .olines li span{display:block;font-size:12.5px;line-height:1.35}
 .atag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef5f8;color:#12324a;white-space:nowrap}
 .atag.new{background:#d4442a;color:#fff}.atag.x{background:#fbe3dc;color:#b33a20}.atag.ok{background:#dff1e3;color:#2f6b3d}
+.atag.rdy{background:#fff1c9;color:#7a5200}.ozone{color:#12324a}
+.hrs{display:flex;flex-wrap:wrap;gap:12px}.hrs label{display:grid;gap:4px;font-weight:500;flex:0 1 150px}
+.zedits{display:grid;gap:8px}.zedit{display:grid;grid-template-columns:minmax(240px,2fr) auto auto auto;gap:10px;align-items:center;padding:8px;border-radius:12px;background:#f6f9fb}
+.zedit .zeta{display:flex;gap:6px;align-items:center;font-size:13px;color:#4b5a66;white-space:nowrap}.zedit .zeta input{width:62px}
+.zedit .zon{display:flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap}
+@media(max-width:700px){.zedit{grid-template-columns:1fr auto}.zedit .zeta{grid-column:1/-1;order:3}}
+/* V5 · « Envoyer le livreur » */
+.disp{display:grid;gap:12px}.disp .dline{display:grid;gap:2px;font-size:14px}.disp .dline span{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#6f7f8a}
+.disp .est{padding:12px 14px;border-radius:14px;background:#eef5f8;font-size:14px;line-height:1.45}.disp .est.nokey{background:#fff6e0;color:#4a3a10}
+.disp .wins{display:flex;flex-wrap:wrap;gap:8px}.disp .wins button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #c7d3db;background:#fff;font-weight:600;font-size:14px}
+.disp .wins button[aria-pressed=true]{background:#1c4a6e;border-color:#1c4a6e;color:#fff}
+.disp .wins button.g{border-color:#1c4a6e}
+.disp .own{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.disp .own input{width:76px}
 .oc .ohead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px}
 .oc .mini{display:flex;gap:6px}.oc .mini .abtn{flex:1;min-height:34px;font-size:12.5px;padding:0 10px;margin-top:6px}
 .oc a{color:inherit}
@@ -824,11 +858,17 @@ html[data-mode=dark] img.blend:not(#adminView img){mix-blend-mode:normal;-webkit
 const CORE_VERSION = 3;
 const STATUSES = [
   { id: 0, n: "Reçue", long: "Commande reçue", d: "La cuisine a bien reçu ta commande." },
-  { id: 1, n: "En préparation", long: "En préparation", d: "Ton plat est en train d'être préparé." },
-  { id: 2, n: "En route", long: "En route", d: "Ton livreur est parti, il arrive." },
-  { id: 3, n: "Livrée", long: "Livrée", d: "Bon appétit !" },
+  { id: 1, n: "En préparation", long: "En préparation", d: "Ta commande est en cours de préparation." },
+  { id: 2, n: "En route", long: "En route", d: "Ta commande est en route." },
+  { id: 3, n: "Livrée", long: "Livrée", d: "Ta commande a été livrée. Bon appétit !" },
   { id: 4, n: "Annulée", long: "Commande annulée", d: "Cette commande a été annulée. Contacte-nous si tu as une question." },
 ];
+// V5: « Prête » is a step inside « En préparation » (status 1 + readyAt): the numbering of the statuses, and so every
+// order saved before, does not change. The admin then confirms the rider's departure, which moves the order to « En route ».
+const READY = { n: "Prête", long: "Commande prête", d: "Ta commande est prête : le livreur part dans un instant." };
+const statusOf = (o) => (o && o.status === 1 && o.readyAt ? READY : STATUSES[(o && o.status) || 0] || STATUSES[0]);
+// the only payment method from V5 on (older orders keep what they had, « Carte à la livraison » included)
+const PAY_CASH = "Espèces à la livraison";
 const FALLBACK_IMG = "img/i/_fallback.webp";
 const MAX_SUP = 10;    // ceiling of supplements on one ingredient of one dish
 const DEFAULT_SUP = 3; // supplements allowed when neither the recipe nor the ingredient sets a maximum
@@ -1009,7 +1049,15 @@ const DEFAULT_PRODUCTS = [
   // removed from the menu in V3: kept (deleted) so that it cannot be ordered and old orders still read well
   PROD({ id: "ruby-fresh", cat: "drinks", order: 7, name: "Ruby Fresh ❤️", price: 7000, desc: "Jus de grenade pressée.", recipe: R([["grenade", 250]]), nut: [0.4, 135], active: false, deleted: true }),
 ];
-const DEFAULT_SETTINGS = { fee: 2000, hours: "Tous les jours, 11:00 – 23:00" };
+// delivery areas (V5). eta: [min, max] minutes, an optional estimate set by the owner for the zone, used only when the
+// route service (Google Maps) is not configured or does not answer. New areas are added from the admin (Paramètres).
+const ZONE = (id, name) => ({ id, name, active: true, eta: null });
+const DEFAULT_ZONES = [
+  ZONE("aouina", "Aouina"), ZONE("le-kram", "Le Kram"), ZONE("hay-el-wahat", "Hay El Wahat"), ZONE("ain-zaghouan", "Ain Zaghouan"),
+  ZONE("jardins-de-carthage", "Jardins de Carthage / Grand Jardin Carthage"), ZONE("la-marsa", "La Marsa"), ZONE("bhar-lazrag", "Bhar Lazrag"), ZONE("gammarth", "Gammarth"),
+];
+const DEFAULT_SETTINGS = { fee: 2000, hours: "Tous les jours, 09:00 – 00:00", open: "09:00", close: "00:00", days: "Ouvert tous les jours", zones: DEFAULT_ZONES };
+const hoursText = (s) => `${s.days === "Ouvert tous les jours" ? "Tous les jours" : s.days}, ${s.open} – ${s.close}`;
 // ---------------------------------------------------------------- one-time updates of a saved menu
 // Each update runs once on the menu kept in the database; its id is then remembered in menu.patches, so it is
 // never applied twice (a price rise included). A new menu (defaults above) already has them all.
@@ -1017,6 +1065,15 @@ const PATCHES = [
   { id: "2026-12-v4", note: "+1,000 DT sur Bowlita, Slayta et Toasty Toast · nouvelles photos Fresh Glow Bowl et Tiramisu Dream", run(m) {
     for (const p of m.products || []) if (["bowlita", "slayta", "toasts"].includes(p.cat) && !p.deleted && p.price > 0) p.price += 1000;
     v4Photos(m);
+  } },
+  // V5: a price SET (not added), so running it on a menu where the price is already right changes nothing
+  { id: "2026-12-v5", note: "Beef Melt Bowl à 17,000 DT · horaires 09:00 – 00:00 tous les jours · 8 zones de livraison", run(m) {
+    const p = (m.products || []).find((x) => x.id === "beef-melt-bowl" && !x.deleted);
+    if (p) p.price = 17000;
+    const s = (m.settings = { ...(m.settings || {}) });
+    Object.assign(s, { open: "09:00", close: "00:00", days: "Ouvert tous les jours" });
+    s.hours = hoursText(s);
+    if (!Array.isArray(s.zones) || !s.zones.length) s.zones = JSON.parse(JSON.stringify(DEFAULT_ZONES));
   } },
 ];
 function v4Photos(m) {
@@ -1122,10 +1179,28 @@ function normalizeMenu(input, opts = {}) {
     order: int(k.order, -999, 9999, 0), active: bool(k.active, true), deleted: bool(k.deleted, false),
   })));
   const s = m.settings && typeof m.settings === "object" ? m.settings : {};
-  out.settings = { fee: int(s.fee, 0, 50000, DEFAULT_SETTINGS.fee), hours: str(s.hours, 120) || DEFAULT_SETTINGS.hours };
+  const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+  out.settings = { fee: int(s.fee, 0, 50000, DEFAULT_SETTINGS.fee), hours: str(s.hours, 120) || DEFAULT_SETTINGS.hours,
+    open: HM.test(s.open) ? s.open : DEFAULT_SETTINGS.open, close: HM.test(s.close) ? s.close : DEFAULT_SETTINGS.close, days: str(s.days, 40) || DEFAULT_SETTINGS.days,
+    zones: Array.isArray(s.zones) ? cleanZones(s.zones) : JSON.parse(JSON.stringify(DEFAULT_ZONES)) };
+  // the opening hours were set as two times (V5): the text shown in the footer follows them
+  if (HM.test(s.open) && HM.test(s.close)) out.settings.hours = hoursText(out.settings);
   out.patches = [...new Set(arr(m.patches).map((x) => str(x, 40)).filter((x) => /^[\w-]{1,40}$/.test(x)))].slice(0, 50);
   return out;
 }
+
+function zoneSlug(v) { return String(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48); }
+function cleanZones(list) {
+  return uniqueIds(list.slice(0, 40).map((z) => {
+    if (!z || typeof z !== "object") return null;
+    const name = str(z.name, 60); if (!name) return null;
+    const id = ID.test(str(z.id, 48)) ? str(z.id, 48) : zoneSlug(name);
+    const e = Array.isArray(z.eta) ? [int(z.eta[0], 1, 180, 0), int(z.eta[1], 1, 180, 0)] : null;
+    return { id, name, active: bool(z.active, true), eta: e && e[0] && e[1] >= e[0] ? e : null };
+  }));
+}
+const activeZones = (m) => ((m.settings && m.settings.zones) || []).filter((z) => z.active !== false);
+const findZone = (m, id) => activeZones(m).find((z) => z.id === id) || null;
 
 // ---------------------------------------------------------------- migrations of the saved menu
 // V1/v8 saved state ({ings, dishes, drinks, packs, theme, settings}) -> the default menu (theme and delivery settings kept).
@@ -1136,9 +1211,10 @@ function migrateMenu(st, opts = {}) {
     return ran.length ? { menu: normalizeMenu(menu, opts), migrated: true, from: 3, patches: ran } : { menu, migrated: false };
   }
   // the V2 upgrade takes the prices and photos of the defaults, which already include every update
-  if (st && st.v === 2 && Array.isArray(st.products)) return { menu: normalizeMenu({ ...v4Photos(upgradeV2(st)), patches: PATCH_IDS }, opts), migrated: true, from: 2 };
+  // (the V5 update only sets values, so it is run as well: hours, zones and the 17,000 DT of the Beef Melt Bowl)
+  if (st && st.v === 2 && Array.isArray(st.products)) { const m2 = v4Photos(upgradeV2(st)); PATCHES.find((x) => x.id === "2026-12-v5").run(m2); return { menu: normalizeMenu({ ...m2, patches: PATCH_IDS }, opts), migrated: true, from: 2 }; }
   const m = defaultMenu();
-  if (st && st.settings) { if (Number.isInteger(st.settings.fee)) m.settings.fee = st.settings.fee; if (st.settings.hours) m.settings.hours = String(st.settings.hours).slice(0, 120); }
+  if (st && st.settings) { if (Number.isInteger(st.settings.fee)) m.settings.fee = st.settings.fee; }
   return { menu: normalizeMenu(m, opts), migrated: true, from: 1 };
 }
 // V2 -> V3 (December 2026): new prices, supplements set dish by dish (every other ingredient fixed), eggs counted one by
@@ -1634,6 +1710,10 @@ function renderSite() {
   renderHero(); renderSections(); renderMarquee(); renderCompose(true);
   $("#stickFee").textContent = (fee() / 1000).toLocaleString("fr-FR") + " DT";
   $("#feeHero").textContent = dt(fee()); $("#feeFoot").textContent = dt(fee()); $("#hoursFoot").textContent = M().settings.hours;
+  const st = M().settings;
+  $("#hHours").textContent = `${st.open} – ${st.close}`; $("#hDays").textContent = st.days;
+  $("#heroHours").setAttribute("aria-label", `Horaires : ${st.days.toLowerCase()}, de ${st.open} à ${st.close}`);
+  $("#zonesFoot").textContent = activeZones(M()).map((z) => z.name).join(" · ");
   if (S.sheet) renderSheet();
   renderCartBadge(); if ($("#drawer").classList.contains("open")) renderCart();
 }
@@ -1760,8 +1840,20 @@ function thumbOf(c, e) {
   if (c.pack) { const k = e.pack; return `<span style="width:54px;height:34px;border-radius:6px;background:${esc(k?.sleeve || "#ccc")};display:grid;place-items:center;font:10px 'Archivo Black',sans-serif">PLATELI</span>`; }
   return `<img src="${esc(productImg(e.product))}" alt="">`;
 }
+function coTyped() { return $("#coForm") ? { name: $("#coName").value, phone: $("#coPhone").value, addr: $("#coAddr").value, note: $("#coNote").value, zone: $("#coZone").value } : null; }
+const geoText = (g) => (g.acc <= 250 ? `Position ajoutée (précision d'environ ${Math.max(5, Math.round(g.acc / 5) * 5)} m).` : `Position approximative (± ${(g.acc / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} km) : ton adresse sera utilisée pour l'estimation.`);
+function askGeo() {
+  const msg = $("#coGeoMsg");
+  if (S.coGeo) { S.coGeo = null; renderCart(); return; }
+  if (!navigator.geolocation) { msg.textContent = "Ton navigateur ne permet pas de partager la position : l'adresse suffit."; return; }
+  msg.textContent = "Recherche de ta position…";
+  navigator.geolocation.getCurrentPosition((p) => { S.coGeo = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(Number.isFinite(p.coords.accuracy) ? p.coords.accuracy : 9999) }; renderCart(); },
+    (e) => { msg.textContent = e.code === 1 ? "Position refusée : pas de souci, ton adresse suffit." : "Position introuvable pour le moment : ton adresse suffit."; },
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+}
 function renderCart() {
   const body = $("#cartBody"), sum = $("#cartSum");
+  const typed = coTyped();
   if (!S.cart.length) { body.innerHTML = `<div style="text-align:center;padding:40px 10px"><p class="muted">Ton panier est vide.</p><a class="btn" href="#compose" data-close>Personnalise ton plat</a></div>`; sum.innerHTML = ""; return; }
   const rows = cartEval();
   const bad = rows.filter(({ e }) => !e.ok);
@@ -1771,43 +1863,48 @@ function renderCart() {
       <h3 style="font-size:24px;color:var(--pri);margin-top:8px">Livraison</h3>
       <label>Nom<input id="coName" autocomplete="name" required></label>
       <label>Téléphone<input id="coPhone" type="tel" autocomplete="tel" inputmode="tel" required></label>
-      <label>Adresse<input id="coAddr" autocomplete="street-address" placeholder="Rue, immeuble, étage" required></label>
+      <label>Zone de livraison<select id="coZone" required><option value="">Choisis ta zone</option>${activeZones(M()).map((z) => `<option value="${esc(z.id)}">${esc(z.name)}</option>`).join("")}</select></label>
+      <p class="zhint">Nous livrons à ${esc(activeZones(M()).map((z) => z.name).join(", "))}. Ta zone n'est pas dans la liste ? Nous ne livrons pas encore chez toi.</p>
+      <label>Adresse<input id="coAddr" autocomplete="street-address" placeholder="Rue, immeuble, étage, repère" required></label>
+      <div class="geo"><button type="button" class="chip" id="coGeo" aria-pressed="${S.coGeo ? "true" : "false"}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>${S.coGeo ? "Position ajoutée · retirer" : "Je suis à l'adresse de livraison : partager ma position"}</span></button><small id="coGeoMsg">${S.coGeo ? geoText(S.coGeo) : "Facultatif : aide le livreur à te trouver et précise le temps de livraison."}</small></div>
       <label>Note pour la cuisine ou le livreur<textarea id="coNote" rows="2"></textarea></label>
-      <div><span style="font-size:14px;font-weight:500">Paiement à la livraison</span><div class="pay" style="margin-top:6px"><button type="button" class="chip" aria-pressed="true" data-pay="Espèces">Espèces</button><button type="button" class="chip" aria-pressed="false" data-pay="Carte à la livraison">Carte</button></div></div>
+      <div class="cash"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg><div><b>Paiement en espèces à la livraison</b><span>Tu paies le livreur en espèces quand il te remet ta commande.</span></div></div>
       <p class="err" id="coErr"></p>
     </form>`;
-  const prev = load("me", {}); $("#coName").value = prev.name || ""; $("#coPhone").value = prev.phone || ""; $("#coAddr").value = prev.addr || "";
+  const prev = { ...load("me", {}), ...(typed || {}) };
+  $("#coName").value = prev.name || ""; $("#coPhone").value = prev.phone || ""; $("#coAddr").value = prev.addr || ""; $("#coNote").value = prev.note || "";
+  if (prev.zone && activeZones(M()).some((z) => z.id === prev.zone)) $("#coZone").value = prev.zone;
   const sub = cartSub();
-  sum.innerHTML = `<p><span>Sous-total</span><span>${dt(sub)}</span></p><p><span>Livraison</span><span>${dt(fee())}</span></p><p class="tot"><span>Total</span><span>${dt(sub + fee())}</span></p>${bad.length ? `<p class="err">Retire ${bad.length > 1 ? "les articles indisponibles" : "l'article indisponible"} pour commander.</p>` : ""}<button class="btn" style="width:100%;margin-top:10px" id="placeBtn" ${bad.length ? "disabled" : ""}>Commander · ${dt(sub + fee())}</button>`;
+  sum.innerHTML = `<p><span>Sous-total</span><span>${dt(sub)}</span></p><p><span>Livraison</span><span>${dt(fee())}</span></p><p class="tot"><span>Total à payer en espèces</span><span>${dt(sub + fee())}</span></p>${bad.length ? `<p class="err">Retire ${bad.length > 1 ? "les articles indisponibles" : "l'article indisponible"} pour commander.</p>` : ""}<button class="btn" style="width:100%;margin-top:10px" id="placeBtn" ${bad.length ? "disabled" : ""}>Commander · ${dt(sub + fee())}</button>`;
 }
 function openCart() { renderCart(); $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false"); setTimeout(() => $("#drawer .x").focus(), 50); }
 function closeCart() { $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true"); }
 const wireItems = () => S.cart.map((c) => (c.pack ? { pack: c.pack, q: c.q, items: c.items } : { pid: c.pid, q: c.q, opts: c.opts, mods: c.mods }));
 async function placeOrder() {
-  const name = $("#coName").value.trim(), phone = $("#coPhone").value.trim(), addr = $("#coAddr").value.trim(), note = $("#coNote").value.trim();
+  const name = $("#coName").value.trim(), phone = $("#coPhone").value.trim(), addr = $("#coAddr").value.trim(), note = $("#coNote").value.trim(), zone = $("#coZone").value;
   if (!name || !phone || !addr) { $("#coErr").textContent = "Renseigne ton nom, ton téléphone et ton adresse."; return; }
-  const pay = $("[data-pay][aria-pressed=true]")?.dataset.pay || "Espèces";
+  if (!zone) { $("#coErr").textContent = "Choisis ta zone de livraison."; $("#coZone").focus(); return; }
+  const pay = PAY_CASH, geo = S.coGeo || undefined;
   const btn = $("#placeBtn"); const label = btn.textContent; btn.disabled = true; btn.textContent = "Envoi de la commande…"; $("#coErr").textContent = "";
   try {
     let id, t, total;
-    if (LIVE) ({ id, t, total } = await api("/api/orders", { method: "POST", data: { name, phone, addr, note, pay, items: wireItems() } }));
+    if (LIVE) ({ id, t, total } = await api("/api/orders", { method: "POST", data: { name, phone, addr, zone, geo, note, pay, items: wireItems() } }));
     else {
       const items = wireItems().map((it) => priceItem(M(), it));
       const n = Math.max(1040, ...S.orders.map((o) => +o.id.slice(3))) + 1, at = Date.now();
       const sub = items.reduce((s, it) => s + it.p * it.q, 0);
-      const o = { v: 2, id: "PL-" + n, at, name, phone, addr, note, pay, items, fee: fee(), sub, total: sub + fee(), status: 0, history: [{ s: 0, at }], archived: false, auto: true };
+      const z = findZone(M(), zone);
+      const o = { v: 2, id: "PL-" + n, t: "demo", at, name, phone, addr, zone: z ? { id: z.id, name: z.name } : null, ...(geo ? { geo } : {}), note, pay, items, fee: fee(), sub, total: sub + fee(), status: 0, history: [{ s: 0, at }], archived: false, auto: true };
       S.orders.push(o); saveOrders(); ({ id } = o); total = o.total;
     }
-    S.mine.push({ id, t, s: 0, at: Date.now() }); S.cart = [];
-    save("mine", S.mine); save("cart3", S.cart); save("me", { name, phone, addr });
+    S.mine.push({ id, t, s: 0, k: "0", at: Date.now() }); S.cart = []; S.coGeo = null;
+    save("mine", S.mine); save("cart3", S.cart); save("me", { name, phone, addr, zone });
     closeCart(); renderCartBadge(); location.hash = "suivi"; toast(`Commande ${id} envoyée · ${dt(total)}`);
   } catch (e) {
     if (e.status === 409 && LIVE) {
       // a dish sold out (or changed) meanwhile: reload the menu, show the cart with the line marked, keep what was typed
-      const keep = { name, phone, addr, note, pay };
+      // renderCart keeps what was typed (zone and position included)
       await refreshMenu(true); renderCart();
-      $("#coName").value = keep.name; $("#coPhone").value = keep.phone; $("#coAddr").value = keep.addr; $("#coNote").value = keep.note;
-      $$("[data-pay]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pay === keep.pay)));
       $("#coErr").textContent = e.message;
       return;
     }
@@ -1816,56 +1913,97 @@ async function placeOrder() {
 }
 
 // ================================================================ tracking
-const ETA = [35, 28, 12, 0, 0];
+// V5: no fixed time per step any more. An estimate is shown only once the rider has left, computed for this order
+// (Google Maps route, or the window chosen by the team), and counted down on the customer's screen.
 function demoStatus(o) { if (!o.auto || o.status === 4) return o.status; return Math.max(o.status, Math.min(3, Math.floor((Date.now() - o.at) / 40000))); }
 function saveOrders() { save("orders2", S.orders); }
+const TZ = "Africa/Tunis";
+const hhmmT = (t) => { try { return new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: TZ }); } catch { return hhmm(t); } };
+const stepKey = (o) => String(o.status) + (o.status === 1 && o.readyAt ? "r" : "");
+// what the customer sees of a demo order (no server): same shape as /api/track
+function demoTrack(o) {
+  const st = demoStatus(o), x = { ...o, status: st, from: "Jardins de Carthage", zone: o.zone?.name || null, now: Date.now() };
+  if (o.auto && st >= 2 && !o.dispatchedAt) { x.dispatchedAt = o.at + 80000; x.eta = null; }
+  x.eta = st === 2 && o.eta && o.dispatchedAt ? { src: o.eta.src, mode: o.eta.mode || null, precision: o.eta.precision || null, from: o.dispatchedAt + o.eta.min * 60e3, to: o.dispatchedAt + o.eta.max * 60e3, min: o.eta.min, max: o.eta.max } : null;
+  return x;
+}
 let trackSeq = 0;
 async function fetchTrack(id, opts = {}) {
-  if (!LIVE) { const o = S.orders.find((x) => x.id === id); return o ? { ...o, status: demoStatus(o) } : null; }
+  if (!LIVE) { const o = S.orders.find((x) => x.id === id); return o ? demoTrack(o) : null; }
   const ent = S.mine.find((m) => m.id === id);
   const q = opts.phone ? "phone=" + encodeURIComponent(opts.phone) : ent?.t ? "t=" + encodeURIComponent(ent.t) : "";
   if (!q) return null;
-  return (await api(`/api/track?id=${encodeURIComponent(id)}&${q}`)).order;
+  const j = await api(`/api/track?id=${encodeURIComponent(id)}&${q}`);
+  return { ...j.order, skew: (j.now || Date.now()) - Date.now() }; // the phone's clock may be off: the server's time counts
 }
 const ico = { r: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13h16a8 8 0 0 1-16 0z"/><path d="M9 9c0-2 2-2 2-4M14 9c0-2 2-2 2-4"/></svg>`, h: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`, m: `<svg width="46" height="34" viewBox="0 0 46 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="26" r="6"/><circle cx="37" cy="26" r="6"/><path d="M9 26h12l6-12h7l3 12M27 14l-4-6h-6M14 18h9"/><rect x="2" y="8" width="12" height="9" rx="2" fill="currentColor"/></svg>` };
+// the estimate as the customer reads it: minutes left (middle of the window), arrival window, source
+function etaView(o) {
+  if (o.status !== 2 || !o.eta) return null;
+  const now = Date.now() + (o.skew || 0), mid = (o.eta.from + o.eta.to) / 2, left = Math.round((mid - now) / 60000);
+  const late = now > o.eta.to;
+  const src = o.eta.src === "google"
+    ? (o.eta.mode === "TWO_WHEELER" ? "Estimation Google Maps pour un deux-roues, avec le trafic actuel. Itinéraires deux-roues en version bêta chez Google : le trajet réel peut différer." : "Estimation Google Maps avec le trafic actuel (trajet calculé en voiture, ton livreur est à moto).")
+    : "Estimation de l'équipe PLATELI.";
+  return { left, late, big: late || left <= 1 ? "D'un instant à l'autre" : `~${left} min`, line: late || left <= 1 ? "Ton livreur arrive d'un instant à l'autre." : `Ta commande arrive dans environ ${left} minutes.`,
+    window: `Arrivée estimée entre ${hhmmT(o.eta.from)} et ${hhmmT(o.eta.to)}`, src, pct: Math.min(96, 70 + 26 * Math.max(0, Math.min(1, (now - (o.dispatchedAt || now)) / Math.max(60000, mid - (o.dispatchedAt || now))))) };
+}
+const stepTime = (o, s, r) => { const h = [...(o.history || [])].reverse().find((x) => x.s === s && !!x.r === !!r); return h ? hhmmT(h.at) : ""; };
 async function renderSuivi(id, opts = {}) {
-  const w = $("#suiviWrap");
   const want = id || S.mine[S.mine.length - 1]?.id;
   let o = null, err = "";
   if (want) { const my = ++trackSeq; try { o = await fetchTrack(want, opts); } catch (e) { err = e.message; } if (my !== trackSeq) return; }
-  if (o && LIVE && !S.mine.some((m) => m.id === o.id && m.t)) { S.mine = S.mine.filter((m) => m.id !== o.id); S.mine.push({ id: o.id, t: o.t, s: o.status, at: o.at }); save("mine", S.mine); }
-  if (o) { const ent = S.mine.find((m) => m.id === o.id); if (ent && ent.s !== o.status) { ent.s = o.status; save("mine", S.mine); } }
+  if (o && LIVE && !S.mine.some((m) => m.id === o.id && m.t)) { S.mine = S.mine.filter((m) => m.id !== o.id); S.mine.push({ id: o.id, t: o.t, s: o.status, k: stepKey(o), at: o.at }); save("mine", S.mine); }
+  if (o) { const ent = S.mine.find((m) => m.id === o.id); if (ent && (ent.s !== o.status || ent.k !== stepKey(o))) { ent.s = o.status; ent.k = stepKey(o); save("mine", S.mine); } }
+  S.track = o; paintSuivi(o, err);
+}
+function paintSuivi(o, err = "") {
+  const w = $("#suiviWrap"); if (!w) return;
   const find = `<div class="find"><input id="findIn" placeholder="N° de commande, ex. PL-1044" aria-label="Numéro de commande">${LIVE ? `<input id="findPhone" type="tel" inputmode="tel" placeholder="Ton téléphone" aria-label="Téléphone utilisé pour la commande">` : ""}<button class="btn" id="findBtn">Suivre</button></div>`;
   if (!o) { w.innerHTML = `<div class="tcard" style="max-width:620px;margin:0 auto;text-align:center"><h2>Suivre ma commande</h2><p class="muted">${err ? esc(err) : LIVE ? "Entre le numéro de ta commande et le téléphone utilisé pour la retrouver." : "Tu n'as pas encore de commande sur cet appareil. Entre ton numéro ou personnalise ton premier plat."}</p>${find}<p style="margin-top:18px"><a class="btn ghost" href="#compose">Personnalise ton plat</a></p></div>`; return; }
-  const st = o.status, x = st === 4, done = st === 3;
-  const pct = x ? 0 : [6, 34, 70, 100][st];
-  const steps = STATUSES.slice(0, 4);
+  const st = o.status, x = st === 4, done = st === 3, info = statusOf(o), ev = etaView(o), ready = st === 1 && !!o.readyAt;
+  const pct = x ? 0 : ev ? ev.pct : [6, ready ? 50 : 34, 70, 100][st];
+  const steps = [
+    { b: "Commande reçue", d: STATUSES[0].d, t: stepTime(o, 0) },
+    { b: ready ? "Préparation · prête" : "Préparation", d: ready ? READY.d : STATUSES[1].d, t: ready ? stepTime(o, 1, 1) : stepTime(o, 1) },
+    { b: "En route", d: ev ? ev.window : STATUSES[2].d, t: stepTime(o, 2) },
+    { b: "Livrée", d: STATUSES[3].d, t: stepTime(o, 3) },
+  ];
+  const big = x ? "Annulée" : done ? "Livrée" : ev ? ev.big : st === 2 ? "En route" : ready ? "Prête" : st === 1 ? "En préparation" : "Reçue";
+  const line = x || done ? info.d : ev ? ev.line : info.d;
+  const dest = [o.zone, o.addr].filter(Boolean).join(" — ");
+  const where = !x && (dest || st === 2) ? `<div class="tway">${st === 2 ? `<p><span>Départ</span><b>${esc(o.from || "Jardins de Carthage")}</b></p>` : ""}${dest ? `<p><span>Destination</span><b>${esc(dest)}</b></p>` : ""}</div>` : "";
   const notifBtn = typeof Notification !== "undefined" && Notification.permission === "default" && !x && !done ? `<button class="btn ghost sm" id="notifBtn" style="margin-top:12px">Me prévenir à chaque étape</button>` : "";
-  w.innerHTML = `<div class="track"><div class="tcard ${x ? "cancel" : ""}"><span class="tag">${esc(o.id)}</span><h2 style="margin-top:10px">${esc(STATUSES[st].long)}</h2>
-    <p class="eta">${x ? "Annulée" : done ? "Livrée" : "~" + ETA[st] + " min"}</p><p class="muted" style="margin:0">${esc(x || done ? STATUSES[st].d : "Arrivée estimée chez toi · " + STATUSES[st].d)}</p>
+  w.innerHTML = `<div class="track"><div class="tcard ${x ? "cancel" : ""}"><span class="tag">${esc(o.id)}</span><h2 style="margin-top:10px">${esc(info.long)}</h2>
+    <p class="eta">${esc(big)}</p><p class="muted" style="margin:0" role="status">${esc(line)}</p>${ev ? `<p class="twin">${esc(ev.window)}</p>` : ""}
     ${x ? "" : `<div class="route"><div class="line"></div><div class="done" style="width:calc((100% - 68px) * ${pct / 100})"></div><div class="pt" style="left:34px">${ico.r}</div><div class="moto" style="left:calc(34px + (100% - 68px) * ${pct / 100})">${ico.m}</div><div class="pt" style="left:calc(100% - 34px)">${ico.h}</div></div>`}
-    <ol class="steps">${steps.map((s, i) => `<li class="${x ? "" : i < st ? "ok" : i === st ? "now" : ""}"><span class="dot">${!x && i < st ? "✓" : i + 1}</span><div><b>${esc(s.long)}</b><span>${esc(s.d)}</span></div></li>`).join("")}${x ? `<li class="now x"><span class="dot">×</span><div><b>Commande annulée</b><span>${esc(STATUSES[4].d)}</span></div></li>` : ""}</ol>
+    ${where}${ev ? `<p class="tsrc">${esc(ev.src)}</p>` : ""}
+    <ol class="steps">${steps.map((s, i) => `<li class="${x ? "" : i < st || done ? "ok" : i === st ? "now" : ""}"><span class="dot">${!x && (i < st || done) ? "✓" : i + 1}</span><div><b>${esc(s.b)}${s.t ? ` <small class="tt">${esc(s.t)}</small>` : ""}</b><span>${esc(s.d)}</span></div></li>`).join("")}${x ? `<li class="now x"><span class="dot">×</span><div><b>Commande annulée</b><span>${esc(STATUSES[4].d)}</span></div></li>` : ""}</ol>
     <p class="muted" style="font-size:13px;margin:12px 0 0">${LIVE ? "Cette page se met à jour toute seule, sans recharger. Garde ton numéro : " + esc(o.id) + "." : "Démo : la commande avance seule toutes les 40 s, ou depuis l'espace admin."}</p>${notifBtn}</div>
     <div class="tcard"><h3 style="font-size:28px;color:var(--pri)">Ta commande</h3><ul class="lines">${o.items.map((c) => `<li><span>${c.q} × ${esc(c.n)}${itemDetails(c).map((d) => `<small>${esc(d)}</small>`).join("")}</span><span>${dt(c.p * c.q)}</span></li>`).join("")}
       <li><span>Livraison</span><span>${dt(o.fee)}</span></li><li style="font-weight:700;font-size:18px;border:0"><span>Total</span><span>${dt(orderSubtotal(o) + o.fee)}</span></li></ul>
-      <p class="muted" style="font-size:14px">${esc(o.pay)}</p>${find}</div></div>`;
+      <p class="muted" style="font-size:14px">Paiement : ${esc(o.pay)}</p>${find}</div></div>`;
 }
+// the countdown moves on its own while the rider is on the way (no request: the estimate is already on the page)
+setInterval(() => { if (S.view === "suivi" && S.track && S.track.status === 2 && S.track.eta && !["findIn", "findPhone"].includes(document.activeElement?.id)) paintSuivi(S.track); }, 30000);
 // customer notification banner (status changes while browsing any page)
 let cnoteT;
 function customerNote(o) {
-  const s = STATUSES[o.status];
+  const s = statusOf(o), ev = etaView(o);
+  const d = ev ? `${ev.line} ${ev.window}.` : s.d;
   const n = $("#cnote");
-  n.innerHTML = `<span class="cdot ${o.status === 4 ? "x" : ""}"></span><div><b>${esc(o.id)} · ${esc(s.long)}</b><span>${esc(s.d)}</span></div><a class="btn sm" href="#suivi">Suivre</a>`;
+  n.innerHTML = `<span class="cdot ${o.status === 4 ? "x" : ""}"></span><div><b>${esc(o.id)} · ${esc(s.long)}</b><span>${esc(d)}</span></div><a class="btn sm" href="#suivi">Suivre</a>`;
   n.classList.add("on"); clearTimeout(cnoteT); cnoteT = setTimeout(() => n.classList.remove("on"), 9000);
-  try { if (typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden) new Notification(`PLATELI · ${o.id}`, { body: `${s.long} — ${s.d}`, tag: o.id }); } catch {}
+  try { if (typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden) new Notification(`PLATELI · ${o.id}`, { body: `${s.long} — ${d}`, tag: o.id }); } catch {}
 }
 async function checkMine() {
   const active = S.mine.filter((m) => (m.s === undefined || m.s < 3) && (!m.at || Date.now() - m.at < 12 * 3600e3)).slice(-3);
   for (const m of active) {
     try {
       const o = await fetchTrack(m.id); if (!o) continue;
-      if (m.s !== undefined && m.s !== o.status) customerNote(o);
-      m.s = o.status; m.at = m.at || o.at;
+      const k = stepKey(o);
+      if (m.k !== undefined ? m.k !== k : m.s !== undefined && m.s !== o.status) customerNote(o);
+      m.s = o.status; m.k = k; m.at = m.at || o.at;
     } catch {}
   }
   save("mine", S.mine);
@@ -2000,12 +2138,24 @@ function renderNotes() {
 }
 async function setOrder(id, patch) {
   const o = S.orders.find((x) => x.id === id); if (!o) return;
+  if ((patch.action && patch.action !== "eta") || patch.status !== undefined) patch = { from: { s: stOf(o), r: !!o.readyAt }, ...patch };
   if (LIVE) {
-    try { const r = await api("/api/orders", { method: "PATCH", auth: true, data: { id, ...patch } }); Object.assign(o, r.order); }
-    catch (e) { toast(e.message); if (e.status === 401) logout(); return false; }
+    try { const r = await api("/api/orders", { method: "PATCH", auth: true, data: { id, ...patch }, timeout: 20000 }); Object.assign(o, r.order); if (r.already) toast(`${o.id} : déjà « ${statusOf(o).n} »`); }
+    catch (e) {
+      // another admin moved this order meanwhile: show it as it is now, nothing is applied twice
+      if (e.status === 409 && e.body?.order) { Object.assign(o, e.body.order); toast(e.message); renderNotes(); if (S.view === "admin" && !$("#dlg2").open) renderAdminKeep(); return false; }
+      toast(e.message); if (e.status === 401) logout(); return false;
+    }
   } else {
-    const now = Date.now();
-    if (patch.status !== undefined && patch.status !== stOf(o)) { o.status = patch.status; o.auto = false; o.history = [...(o.history || []), { s: patch.status, at: now }]; if (patch.status === 4) o.cancelledAt = now; o.seenAt = o.seenAt || now; }
+    const now = Date.now(), A = patch.action, cur = stOf(o);
+    const step = (s, r) => { o.history = [...(o.history || []), r ? { s, r: 1, at: now } : { s, at: now }]; };
+    if (A) { o.auto = false; o.status = cur; o.seenAt = o.seenAt || now; }
+    if (A === "prepare" && cur === 0) { o.status = 1; step(1); }
+    if (A === "ready" && cur === 1 && !o.readyAt) { o.readyAt = now; step(1, 1); }
+    if (A === "dispatch" && cur === 1) { if (!o.readyAt) { o.readyAt = now; step(1, 1); } o.status = 2; o.dispatchedAt = now; o.eta = { src: "team", min: patch.eta.min, max: patch.eta.max }; step(2); }
+    if (A === "deliver" && cur === 2) { o.status = 3; o.deliveredAt = now; step(3); }
+    if (A === "cancel" && cur < 3) { o.status = 4; o.cancelledAt = now; step(4); }
+    if (patch.status !== undefined && patch.status !== cur) { o.status = patch.status; o.auto = false; step(patch.status); if (patch.status === 4) o.cancelledAt = now; if (patch.status < 2) { delete o.dispatchedAt; delete o.eta; } if (patch.status < 1) delete o.readyAt; o.seenAt = o.seenAt || now; }
     if (patch.archived !== undefined) o.archived = patch.archived;
     if (patch.seen) o.seenAt = o.seenAt || now;
     o.updatedAt = now; saveOrders();
@@ -2037,7 +2187,10 @@ function renderAdmin() {
   renderSoldBadge();
   renderNotes();
 }
-const statusTag = (s) => `<span class="atag ${s === 4 ? "x" : s === 3 ? "ok" : ""}">${esc(STATUSES[s].n)}</span>`;
+const statusTag = (s, o) => `<span class="atag ${s === 4 ? "x" : s === 3 ? "ok" : o && s === 1 && o.readyAt ? "rdy" : ""}">${esc(o && s === 1 && o.readyAt ? READY.n : STATUSES[s].n)}</span>`;
+const mapsLink = (g) => `https://www.google.com/maps/search/?api=1&query=${g.lat},${g.lng}`;
+const zoneLine = (o) => `${o.zone ? `<b class="ozone">${esc(o.zone.name)}</b>` : ""}${o.geo ? ` · <a href="${mapsLink(o.geo)}" target="_blank" rel="noopener">Position du client${o.geo.acc > 250 ? " (approx.)" : ""}</a>` : ""}`;
+const etaTag = (o) => (o.eta && o.dispatchedAt ? `<span class="atag rdy">Arrivée ${hhmm(o.dispatchedAt + o.eta.min * 60e3)}–${hhmm(o.dispatchedAt + o.eta.max * 60e3)}</span>` : "");
 const liveLine = () => LIVE ? `<span class="live ${S.liveOk ? "" : "off"}" id="liveDot"><i></i> ${S.liveOk ? "En direct" : "Reconnexion…"}</span>` : `<span class="live"><i></i> Démo : se met à jour entre les onglets</span>`;
 function adminOverview(m) {
   const all = S.orders || [];
@@ -2053,13 +2206,20 @@ function adminOverview(m) {
     <div class="two"><div class="apanel"><h3>Dernières commandes</h3><p class="hint">Touchez une commande pour voir le détail.</p>${last.map((o) => `<div class="hrow" data-odet="${esc(o.id)}"><b>${esc(o.id)}</b><span>${hhmm(o.at)}</span><span>${esc(o.name)}</span><b>${dt(o.total ?? orderSubtotal(o) + o.fee)}</b>${statusTag(stOf(o))}</div>`).join("") || "<p>Aucune commande pour l'instant.</p>"}</div>
     <div class="apanel"><h3>Les plus commandés</h3><p class="hint">Commandes annulées non comptées.</p><div class="bars">${top.map(([n, q]) => `<div><span>${esc(n)}</span><i style="width:${(q / mx) * 100}%"></i><b>${q}</b></div>`).join("") || "<p>Aucune commande.</p>"}</div></div></div>`;
 }
+function nextBtn(o, st) {
+  if (st === 0) return `<button class="abtn" data-adv="${esc(o.id)}">Passer à : En préparation</button>`;
+  if (st === 1 && !o.readyAt) return `<button class="abtn" data-ready="${esc(o.id)}">Commande prête — Envoyer le livreur</button>`;
+  if (st === 1) return `<button class="abtn" data-disp="${esc(o.id)}">Confirmer le départ du livreur</button>`;
+  if (st === 2) return `<button class="abtn" data-adv="${esc(o.id)}">Marquer comme livrée</button>`;
+  return "";
+}
 function ocCard(o) {
   const st = stOf(o);
-  return `<div class="oc"><div class="ohead"><b>${esc(o.id)}</b>${!o.seenAt && st === 0 ? `<span class="atag new">Nouvelle</span>` : ""}${o.archived ? `<span class="atag">Archivée</span>` : ""}<span style="margin-left:auto;color:#6f7f8a">${hhmm(o.at)}</span></div>
-    ${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><br><span style="color:#6f7f8a">${esc(o.addr)}</span>
+  return `<div class="oc"><div class="ohead"><b>${esc(o.id)}</b>${!o.seenAt && st === 0 ? `<span class="atag new">Nouvelle</span>` : ""}${st === 1 && o.readyAt ? `<span class="atag rdy">Prête · ${hhmm(o.readyAt)}</span>` : ""}${st === 2 ? etaTag(o) : ""}${o.archived ? `<span class="atag">Archivée</span>` : ""}<span style="margin-left:auto;color:#6f7f8a">${hhmm(o.at)}</span></div>
+    ${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><br>${zoneLine(o)}${o.zone || o.geo ? "<br>" : ""}<span style="color:#6f7f8a">${esc(o.addr)}</span>
     <ul class="olines">${o.items.map((c) => `<li>${c.q} × ${esc(c.n)}${itemDetails(c).map((d) => `<span>${esc(d)}</span>`).join("")}</li>`).join("")}</ul>
     ${o.note ? `<i>« ${esc(o.note)} »</i><br>` : ""}<b>${dt(o.total ?? orderSubtotal(o) + o.fee)}</b> · ${esc(o.pay)}
-    ${st < 3 ? `<button class="abtn" data-adv="${esc(o.id)}">Passer à : ${esc(STATUSES[st + 1].n)}</button>` : ""}
+    ${nextBtn(o, st)}
     <div class="mini"><button class="abtn soft" data-odet="${esc(o.id)}">Détails</button>${st < 3 ? `<button class="abtn soft" data-ocancel="${esc(o.id)}">Annuler</button>` : o.archived ? "" : `<button class="abtn soft" data-oarch="${esc(o.id)}">Archiver</button>`}</div></div>`;
 }
 function adminOrders(m) {
@@ -2072,7 +2232,7 @@ function adminOrders(m) {
     const q = S.hq.trim().toLowerCase();
     const list = all.filter((o) => (S.hs === "all" || String(stOf(o)) === S.hs || (S.hs === "arch" && o.archived)) && (!q || [o.id, o.name, o.phone].some((v) => String(v).toLowerCase().includes(q)))).sort((a, b) => b.at - a.at);
     body = `<div class="apanel"><div class="hfilters"><input class="ainput" id="hq" placeholder="Rechercher : n°, nom ou téléphone" value="${esc(S.hq)}"><select class="ainput" id="hs">${[["all", "Tous les statuts"], ...STATUSES.map((s) => [String(s.id), s.n]), ["arch", "Archivées"]].map(([v, n]) => `<option value="${v}" ${S.hs === v ? "selected" : ""}>${n}</option>`).join("")}</select></div>
-      <p class="hint">${list.length} commande(s) · les 300 plus récentes. Les commandes archivées restent ici.</p>${list.map((o) => `<div class="hrow" data-odet="${esc(o.id)}"><b>${esc(o.id)}</b><span>${dayTime(o.at)}</span><span>${esc(o.name)} · ${esc(o.phone)}</span><b>${dt(o.total ?? orderSubtotal(o) + o.fee)}</b><span>${statusTag(stOf(o))}${o.archived ? ` <span class="atag">Archivée</span>` : ""}</span></div>`).join("") || "<p>Aucune commande.</p>"}</div>`;
+      <p class="hint">${list.length} commande(s) · les 300 plus récentes. Les commandes archivées restent ici.</p>${list.map((o) => `<div class="hrow" data-odet="${esc(o.id)}"><b>${esc(o.id)}</b><span>${dayTime(o.at)}</span><span>${esc(o.name)} · ${esc(o.phone)}</span><b>${dt(o.total ?? orderSubtotal(o) + o.fee)}</b><span>${statusTag(stOf(o), o)}${o.archived ? ` <span class="atag">Archivée</span>` : ""}</span></div>`).join("") || "<p>Aucune commande.</p>"}</div>`;
   }
   m.innerHTML = `<h1>Commandes</h1><p class="sub">Faites avancer chaque commande : le client voit l'étape en direct, sans recharger. ${liveLine()}</p>
     <div class="atabs">${[["board", "En cours"], ["cancelled", `Annulées (${cancelled.length})`], ["history", "Historique"]].map(([id, n]) => `<button aria-pressed="${tab === id}" data-ot="${id}">${n}</button>`).join("")}</div>${body}`;
@@ -2081,8 +2241,10 @@ function openOrder(id) {
   const o = (S.orders || []).find((x) => x.id === id); if (!o) return;
   const st = stOf(o), dlg = $("#dlg"); dlg.className = "wide";
   dlg.innerHTML = `<div class="dh"><b style="font-size:18px">${esc(o.id)} · ${dayTime(o.at)}</b><button class="x" data-dlg-close aria-label="Fermer">×</button></div><div class="db">
-    <div class="ogrid"><div><span class="lbl">Client</span><b>${esc(o.name)}</b><br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><br>${esc(o.addr)}</div>
-      <div><span class="lbl">Paiement</span>${esc(o.pay)}<br><span class="lbl" style="margin-top:8px">Statut</span>${statusTag(st)}${o.archived ? ` <span class="atag">Archivée</span>` : ""}</div></div>
+    <div class="ogrid"><div><span class="lbl">Client</span><b>${esc(o.name)}</b><br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><br>${zoneLine(o)}${o.zone || o.geo ? "<br>" : ""}${esc(o.addr)}</div>
+      <div><span class="lbl">Paiement</span>${esc(o.pay)}<br><span class="lbl" style="margin-top:8px">Statut</span>${statusTag(st, o)}${o.archived ? ` <span class="atag">Archivée</span>` : ""}
+      ${st === 2 && o.eta ? `<br><span class="lbl" style="margin-top:8px">Livraison</span>Parti à ${hhmm(o.dispatchedAt)} · ${etaTag(o)}<br><span class="hint">${o.eta.src === "google" ? `Google Maps${o.eta.mode === "TWO_WHEELER" ? " (deux-roues)" : " (voiture)"}${o.eta.distanceM ? " · " + (o.eta.distanceM / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " km" : ""}` : "Estimation de l'équipe"}</span>` : ""}
+      ${nextBtn(o, st) ? `<div style="margin-top:10px">${nextBtn(o, st)}</div>` : ""}</div></div>
     ${o.note ? `<p style="margin:0"><span class="lbl">Note</span>« ${esc(o.note)} »</p>` : ""}
     <div><span class="lbl">Articles</span>${o.items.map((it) => `<div class="oitem"><div class="oit"><b>${it.q} × ${esc(it.n)}</b><b>${dt(it.p * it.q)}</b></div>
       ${it.opts?.length ? `<p>${it.opts.map((x) => `<span class="atag">${esc(x.g)} : ${esc(x.c)}${x.price ? " +" + dt(x.price) : ""}</span>`).join(" ")}</p>` : ""}
@@ -2092,12 +2254,75 @@ function openOrder(id) {
       ${it.base !== undefined && (it.extras || it.optPrice) ? `<p class="hint" style="margin:4px 0 0">Prix de base ${dt(it.base)}${it.extras ? ` · ${it.mods?.some((x) => x.txt) ? "suppléments" : "portions en plus"} +${dt(it.extras)}` : ""}${it.optPrice ? ` · options +${dt(it.optPrice)}` : ""} = ${dt(it.p)} l'unité</p>` : ""}
       ${!it.opts && itemDetails(it).length ? `<p>${esc(itemDetails(it).join(" · "))}</p>` : ""}</div>`).join("")}</div>
     <div class="ototal"><span>Sous-total ${dt(orderSubtotal(o))} · Livraison ${dt(o.fee)}</span><b>Total ${dt(orderSubtotal(o) + o.fee)}</b></div>
-    ${o.history?.length ? `<p class="hint" style="margin:0">Historique : ${o.history.map((h) => `${esc(STATUSES[h.s]?.n || "?")} ${hhmm(h.at)}`).join(" → ")}</p>` : ""}
-    <label>Changer le statut<select class="ainput" id="oSt">${STATUSES.map((s) => `<option value="${s.id}" ${s.id === st ? "selected" : ""}>${esc(s.n)}</option>`).join("")}</select></label>
+    ${o.history?.length ? `<p class="hint" style="margin:0">Historique : ${o.history.map((h) => `${esc(h.r ? READY.n : STATUSES[h.s]?.n || "?")} ${hhmm(h.at)}`).join(" → ")}</p>` : ""}
+    <label>Corriger le statut à la main (en cas d'erreur)<select class="ainput" id="oSt">${STATUSES.map((s) => `<option value="${s.id}" ${s.id === st ? "selected" : ""}>${esc(s.n)}</option>`).join("")}</select></label>
     <div class="savebar" style="margin-top:0"><button class="abtn" data-osave="${esc(o.id)}">Enregistrer le statut</button>${st !== 4 ? `<button class="abtn soft" data-ocancel="${esc(o.id)}">Annuler la commande</button>` : ""}<button class="abtn soft" data-oarch="${esc(o.id)}" data-v="${o.archived ? "0" : "1"}">${o.archived ? "Remettre dans les commandes" : "Archiver"}</button></div></div>`;
   if (!dlg.open) dlg.showModal();
   ackOrder(o.id);
   if (!o.seenAt) setOrder(o.id, { seen: true });
+}
+// ================================================================ V5 · admin: send the rider, with the delivery estimate
+// The admin stays in control: « Commande prête — Envoyer le livreur » marks the order ready and opens this box; the
+// order moves to « En route » only when the departure is confirmed here (never on a timer).
+const DSP = { id: null, est: null, reason: "", zoneEta: null, sel: null, loading: false, origin: "Jardins de Carthage" };
+const WINS = [[10, 15], [15, 20], [20, 25], [25, 30], [30, 40], [40, 50]];
+function openDispatch(id) {
+  const o = S.orders.find((x) => x.id === id); if (!o) return;
+  const zone = o.zone ? findZone(M(), o.zone.id) : null;
+  Object.assign(DSP, { id, est: null, reason: "", zoneEta: zone?.eta || null, sel: null, loading: true });
+  const d = $("#dlg2"); d.onclick = null; d.oncancel = null;
+  paintDispatch(); if (!d.open) d.showModal();
+  loadEta(false);
+}
+async function loadEta(refresh) {
+  const id = DSP.id; DSP.loading = true; paintDispatch();
+  if (!LIVE) { DSP.est = null; DSP.reason = "Démo : le calcul Google Maps se fait une fois le site en ligne, avec la clé configurée."; }
+  else {
+    try {
+      const r = await api("/api/orders", { method: "PATCH", auth: true, data: { id, action: "eta", refresh: !!refresh }, timeout: 20000 });
+      if (DSP.id !== id) return;
+      DSP.est = r.estimate; DSP.reason = r.reason; DSP.zoneEta = r.zoneEta || DSP.zoneEta; DSP.origin = r.origin || DSP.origin;
+    } catch (e) { DSP.est = null; DSP.reason = e.message; if (e.status === 401) logout(); }
+  }
+  DSP.loading = false;
+  if (!DSP.sel) DSP.sel = DSP.est ? [DSP.est.min, DSP.est.max] : DSP.zoneEta ? [...DSP.zoneEta] : null;
+  if ($("#dlg2").open) paintDispatch();
+}
+function paintDispatch() {
+  const d = $("#dlg2"), o = S.orders.find((x) => x.id === DSP.id); if (!o) return;
+  const e = DSP.est, sel = DSP.sel;
+  const km = e?.distanceM ? (e.distanceM / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " km" : "";
+  const prec = { gps: "position partagée par le client", address: "adresse trouvée précisément", approx: "adresse trouvée approximativement (fenêtre élargie)", zone: "seule la zone a été trouvée (fenêtre élargie)" }[e?.precision] || "";
+  const estBox = DSP.loading ? `<div class="est">Calcul de l'itinéraire avec Google Maps…</div>`
+    : e ? `<div class="est"><b>Google Maps · ${e.mode === "TWO_WHEELER" ? "itinéraire deux-roues (bêta)" : "itinéraire voiture (pas d'itinéraire deux-roues)"}${e.traffic ? " · trafic actuel" : ""}</b><br>${e.driveMin} min de trajet${km ? " · " + km : ""} · ${esc(prec)}<br>Fenêtre proposée au client : <b>${e.min}–${e.max} min</b> (trajet + remise de la commande).</div>`
+    : `<div class="est nokey"><b>Pas d'estimation Google Maps</b><br>${esc(DSP.reason || "")}<br>Choisissez le temps de livraison : le client verra « Estimation de l'équipe PLATELI ».${LIVE ? ` <button class="abtn soft xs" id="dspRetry">Réessayer</button>` : ""}</div>`;
+  const opts = [];
+  if (e) opts.push([e.min, e.max, "g"]);
+  if (DSP.zoneEta && !opts.some((x) => x[0] === DSP.zoneEta[0] && x[1] === DSP.zoneEta[1])) opts.push([DSP.zoneEta[0], DSP.zoneEta[1], "z"]);
+  for (const w of WINS) if (!opts.some((x) => x[0] === w[0] && x[1] === w[1])) opts.push([w[0], w[1], ""]);
+  const on = (a, b) => !!sel && sel[0] === a && sel[1] === b;
+  d.className = "";
+  d.innerHTML = `<div class="dh"><b style="font-size:18px">Envoyer le livreur · ${esc(o.id)}</b><button class="x" data-dlg-close aria-label="Fermer">×</button></div><div class="db disp">
+    <div class="dline"><span>Départ</span>${esc(DSP.origin)}</div>
+    <div class="dline"><span>Destination</span><div>${zoneLine(o)}${o.zone || o.geo ? "<br>" : ""}${esc(o.addr)}</div></div>
+    ${estBox}
+    <div class="dline"><span>Temps de livraison annoncé au client</span></div>
+    <div class="wins">${opts.map(([a, b, k]) => `<button type="button" class="${k === "g" ? "g" : ""}" data-dwin="${a}|${b}" aria-pressed="${on(a, b)}">${a}–${b} min${k === "g" ? " · Google" : k === "z" ? " · zone" : ""}</button>`).join("")}</div>
+    <div class="own">Autre : de <input class="ainput" id="dspMin" type="number" inputmode="numeric" min="1" max="180" value="${sel ? sel[0] : ""}" aria-label="Minimum en minutes"> à <input class="ainput" id="dspMax" type="number" inputmode="numeric" min="1" max="240" value="${sel ? sel[1] : ""}" aria-label="Maximum en minutes"> min</div>
+    <p class="hint" style="margin:0">Le client voit « En route » et l'heure d'arrivée estimée dès que vous confirmez.</p>
+    <div class="savebar" style="margin-top:0"><button class="abtn" id="dspGo" ${DSP.loading ? "disabled" : ""}>Confirmer le départ du livreur</button><button class="abtn soft" id="dspLater">Plus tard</button></div></div>`;
+}
+async function confirmDispatch() {
+  const o = S.orders.find((x) => x.id === DSP.id); if (!o) return;
+  const min = parseInt($("#dspMin").value, 10), max = parseInt($("#dspMax").value, 10);
+  if (!(min >= 1 && max >= min && max <= 240)) { toast("Indiquez le temps de livraison estimé (de … à … minutes)."); return; }
+  const src = DSP.est && DSP.est.min === min && DSP.est.max === max ? "google" : "team";
+  $("#dspGo").disabled = true;
+  const ok = await setOrder(o.id, { action: "dispatch", eta: { min, max, src } });
+  if (ok) { $("#dlg2").close(); toast(`${o.id} en route · arrivée estimée ${hhmm(Date.now() + min * 60e3)}–${hhmm(Date.now() + max * 60e3)}`); }
+  else { $("#dlg2").close(); }
+  if ($("#dlg").open) openOrder(o.id);
+  renderAdminKeep();
 }
 function confirmBox(title, text, ok = "Confirmer") {
   return new Promise((res) => {
@@ -2353,14 +2578,42 @@ function adminTheme(m) {
   </div><div><div class="phone" id="phone">${previewHTML(t)}</div><p class="cap">Aperçu en direct</p></div></div></div>`;
   renderHero($("#phone"), t);
 }
+// zones being edited (kept while the admin adds or removes rows, until « Enregistrer les zones »)
+function zoneDraft() { return S.zdraft || (S.zdraft = JSON.parse(JSON.stringify(M().settings.zones || []))); }
+function zoneSync() {
+  zoneDraft().forEach((z, i) => {
+    if (!$("#zN" + i)) return;
+    z.name = $("#zN" + i).value.trim(); z.active = $("#zC" + i).checked;
+    const a = parseInt($("#zA" + i).value, 10), b = parseInt($("#zB" + i).value, 10);
+    z.eta = a >= 1 && b >= a && b <= 180 ? [a, b] : null;
+  });
+}
+function saveZones() {
+  zoneSync();
+  const list = zoneDraft().filter((z) => z.name);
+  if (!list.some((z) => z.active !== false)) { toast("Gardez au moins une zone livrée."); return; }
+  const used = new Set();
+  M().settings.zones = list.map((z) => {
+    let id = z.id || slug(z.name) || "zone"; const base = id; let n = 2;
+    while (used.has(id)) id = `${base}-${n++}`;
+    used.add(id); return { id, name: z.name, active: z.active !== false, eta: z.eta || null };
+  });
+  S.zdraft = null; menuChanged(); toast("Zones enregistrées"); renderAdminKeep();
+}
 function adminSettings(m) {
   const s = M().settings;
   m.innerHTML = `<h1>Paramètres</h1><p class="sub">Livraison et informations affichées aux clients.</p>
   <div class="apanel" style="max-width:640px;display:grid;gap:14px">
     <label style="display:grid;gap:4px;font-weight:500">Frais de livraison (DT)<input class="ainput" type="number" step="0.5" min="0" id="sFee" value="${s.fee / 1000}"></label>
-    <label style="display:grid;gap:4px;font-weight:500">Horaires<input class="ainput" id="sHours" value="${esc(s.hours)}"></label>
-    <p class="hint" style="margin:0">Exemple d'horaires : remplacez-les par les vôtres.</p>
+    <div class="hrs"><label>Ouverture<input class="ainput" type="time" id="sOpen" value="${esc(s.open)}"></label><label>Fermeture<input class="ainput" type="time" id="sClose" value="${esc(s.close)}"></label><label style="flex:1 1 200px">Jours<input class="ainput" id="sDays" value="${esc(s.days)}" maxlength="40"></label></div>
+    <p class="hint" style="margin:0">Affichés dans l'en-tête du site : « ${esc(s.open)} – ${esc(s.close)} | ${esc(s.days)} », et en bas de page. 00:00 = minuit. C'est une information pour les clients : les commandes ne sont pas bloquées en dehors de ces horaires.</p>
     <div class="savebar" style="margin-top:4px"><button class="abtn" id="saveSet">Enregistrer</button>${LIVE ? "" : `<button class="abtn soft" id="wipe">Effacer toutes les commandes (démo)</button>`}</div>
+  </div>
+  <div class="apanel" style="max-width:900px;display:grid;gap:12px;margin-top:16px">
+    <h3 style="margin:0">Zones de livraison</h3>
+    <p class="hint" style="margin:0">Le client choisit sa zone dans cette liste ; une commande d'une autre zone est refusée par le serveur. « Estimation de secours » (facultatif) : le temps proposé pour la zone quand Google Maps n'est pas configuré ou ne répond pas.</p>
+    <div class="zedits">${zoneDraft().map((z, i) => `<div class="zedit"><input class="ainput" id="zN${i}" value="${esc(z.name)}" maxlength="60" aria-label="Nom de la zone"><span class="zeta">Estimation de secours <input class="ainput" id="zA${i}" type="number" inputmode="numeric" min="1" max="180" value="${z.eta ? z.eta[0] : ""}" aria-label="Minimum en minutes"> – <input class="ainput" id="zB${i}" type="number" inputmode="numeric" min="1" max="180" value="${z.eta ? z.eta[1] : ""}" aria-label="Maximum en minutes"> min</span><label class="zon"><input type="checkbox" id="zC${i}" ${z.active !== false ? "checked" : ""}> Livrée</label><button class="abtn soft xs" data-zdel="${i}">Retirer</button></div>`).join("")}</div>
+    <div class="savebar" style="margin-top:0"><button class="abtn soft" data-zadd="1">Ajouter une zone</button><button class="abtn" id="saveZones">Enregistrer les zones</button></div>
   </div>
   <div class="apanel" style="max-width:640px;display:grid;gap:12px;margin-top:16px">
     <h3 style="margin:0">Alertes des nouvelles commandes</h3>
@@ -2458,10 +2711,11 @@ async function tgFind() {
   catch (e) { NT.tg = null; toast(e.message); }
   renderAdminKeep();
 }
+const blankAdmins = () => (NT.data?.admins || [0, 1, 2]).map(() => ({}));
 async function runTest(ch, who) {
   NT.test[ch] = { cls: "info", txt: "Envoi du test…" }; renderAdminKeep();
   try {
-    const r = await api("/api/notify", { method: "POST", auth: true, data: { op: "test", ch, who: who === "all" ? "all" : Number(who) }, timeout: 30000 });
+    const r = await api("/api/notify", { method: "POST", auth: true, data: { op: "test", ch, who: who === "all" || who === "group" ? who : Number(who) }, timeout: 30000 });
     const ds = r.test?.deliveries || [];
     const txt = ds.map((x) => `${x.to} : ${(DST[x.status] || ["", x.status])[1]}${x.error ? " · " + x.error : x.detail ? " · " + x.detail : ""}`).join("  |  ") || "Aucun destinataire.";
     const cls = ds.some((x) => x.status === "failed") ? "err" : ds.length && ds.every((x) => x.status === "mock") ? "mock" : ds.length && ds.every((x) => ["sent", "delivered", "read"].includes(x.status)) ? "ok" : "info";
@@ -2476,7 +2730,7 @@ function chStatus(d, ch) {
   if (!d.enabled[ch]) return ["off", "Désactivé"];
   if (c.mock) return ["mock", "Mode test"];
   if (ch === "push" && !d.devices.length) return ["warn", "Aucun appareil"];
-  if (ch === "telegram" && !d.admins.some((a) => a.tg)) return ["warn", "Aucun chat lié"];
+  if (ch === "telegram" && !d.admins.some((a) => a.tg) && !d.group) return ["warn", "Aucun chat lié"];
   if ((ch === "sms" || ch === "whatsapp") && !d.admins.some((a) => a.phone)) return ["warn", "Aucun numéro"];
   return ["ok", "Actif"];
 }
@@ -2497,7 +2751,7 @@ function adminNotify(m) {
       <div class="nrow">${nst(pushSt)}${!LIVE ? "" : NT.push === "on" ? `<button class="abtn soft" data-pushon="1">Actualiser</button><button class="abtn soft" data-pushoff="1">Désactiver</button>` : NT.push === "off" ? `<button class="abtn" data-pushon="1">Activer les notifications push</button>` : ""}</div>${NT.push === "denied" && perm !== "denied" ? UNBLOCK : ""}</div>
   </div>`;
   if (!LIVE) {
-    m.innerHTML = `<h1>Notifications &amp; Alertes</h1><p class="sub">Comment les deux admins sont prévenus d'une nouvelle commande.</p>${device}
+    m.innerHTML = `<h1>Notifications &amp; Alertes</h1><p class="sub">Comment les admins sont prévenus d'une nouvelle commande.</p>${device}
       <div class="apanel" style="margin-top:16px"><h3 style="margin:0 0 6px">Canaux du serveur</h3><p class="hint" style="margin:0">Push, Telegram, SMS et WhatsApp fonctionnent une fois le site en ligne sur Vercel. Voir NOTIFICATIONS.md.</p></div>`;
     return;
   }
@@ -2506,7 +2760,7 @@ function adminNotify(m) {
   const cards = SERVER_CH.map((ch) => {
     const c = d.channels[ch], st = chStatus(d, ch), res = NT.test[ch];
     const prov = `${ch === "sms" || ch === "whatsapp" ? "Fournisseur : " : ""}<b>${esc(PROV[c.provider] || c.provider)}</b>${(ch === "sms" || ch === "whatsapp") && c.ok && !c.mock ? ` · accusés de réception : ${c.receipts ? "oui" : "non configurés"}` : ""}${ch === "whatsapp" && c.ok && !c.mock ? ` · modèle « ${esc(c.template)} » (${esc(c.lang)})` : ""}`;
-    const tests = !c.ok ? "" : ch === "push" ? `<button class="abtn soft" data-ntest="push|all">Tester</button>` : [0, 1].map((i) => `<button class="abtn soft" data-ntest="${ch}|${i}">Tester · ${esc(d.admins[i].name)}</button>`).join("");
+    const tests = !c.ok ? "" : ch === "push" ? `<button class="abtn soft" data-ntest="push|all">Tester</button>` : (ch === "telegram" && d.group ? `<button class="abtn soft" data-ntest="telegram|group">Tester · groupe « ${esc(d.group.name)} »</button>` : "") + d.admins.map((a, i) => `<button class="abtn soft" data-ntest="${ch}|${i}">Tester · ${esc(a.name)}</button>`).join("");
     return `<div class="ncard"><h4>${esc(CHN[ch].n)} ${nst(st)}</h4><p class="sm">${esc(CHN[ch].d)}</p><p class="sm">${prov}</p>
       ${c.ok ? "" : `<p class="nmiss">À ajouter dans Vercel (Settings → Environment Variables) puis redéployer : <code>${esc(c.missing)}</code></p>`}
       ${ch === "push" && d.devices.length ? `<div class="sm">${d.devices.map((v) => `<div class="nrow" style="justify-content:space-between"><span>${esc(v.label)} · depuis le ${dayTime(v.at)}</span><button class="abtn soft xs" data-ndevdel="${esc(v.id)}">Retirer</button></div>`).join("")}</div>` : ""}
@@ -2517,18 +2771,24 @@ function adminNotify(m) {
       <label class="lb">Remplacer le numéro (facultatif)<input class="ainput" id="nPhone${i}" type="tel" inputmode="tel" autocomplete="off" placeholder="+216 XX XXX XXX"></label>
       <div class="nrow"><button class="abtn" data-nsave="${i}">Enregistrer</button>${a.phoneSrc === "admin" ? `<button class="abtn soft" data-nphclr="${i}">Revenir au numéro de Vercel</button>` : ""}</div>
       <p class="sm"><b>Telegram :</b> ${a.tg ? `${nst(["ok", "lié"])} ${esc(a.tgName || "")} ${a.tgSrc === "admin" ? `<button class="abtn soft xs" data-tgunlink="${i}">Délier</button>` : ""}` : nst(["warn", "non lié"])}</p></div>`).join("");
-  const tg = d.channels.telegram.ok ? `<div class="ntg"><b>Lier Telegram</b><ol><li>Chaque admin ouvre le bot PLATELI dans Telegram et lui envoie <b>/start</b>.</li><li>Touchez « Rechercher les chats ».</li><li>Attribuez chaque chat à son admin.</li></ol>
+  const grp = d.group ? `${nst(["ok", "lié"])} <b>${esc(d.group.name)}</b>${d.group.src === "admin" ? ` <button class="abtn soft xs" data-tgungrp="1">Délier le groupe</button>` : " (défini dans Vercel)"}` : nst(["off", "aucun"]);
+  const tg = d.channels.telegram.ok ? `<div class="ntg"><b>Lier Telegram</b>
+      <p class="sm" style="margin:6px 0"><b>Groupe des alertes :</b> ${grp}</p>
+      <p class="sm" style="margin:0 0 6px">Avec un groupe, le bot poste chaque commande <b>une fois</b> dans le groupe : un admin membre du groupe ne reçoit pas en plus le message privé ; un admin lié mais absent du groupe le reçoit toujours en privé.</p>
+      <ol><li>Groupe : créez un groupe Telegram avec les admins, ajoutez-y le bot PLATELI, puis « Rechercher les chats » et « Utiliser ce groupe ».</li><li>Chats privés : chaque admin ouvre le bot PLATELI et lui envoie <b>/start</b> (un numéro de téléphone seul ne suffit pas à Telegram), puis « Rechercher les chats » et attribuez chaque chat à son admin.</li></ol>
       <div class="nrow"><button class="abtn soft" data-tgfind="1">${NT.tg === "loading" ? "Recherche…" : "Rechercher les chats"}</button></div>
-      ${Array.isArray(NT.tg) ? (NT.tg.length ? NT.tg.map((c, n) => `<div class="nrow"><span><b>${esc(c.name)}</b> ${esc(c.username)}</span><button class="abtn soft xs" data-tgset="0|${n}">C'est ${esc(d.admins[0].name)}</button><button class="abtn soft xs" data-tgset="1|${n}">C'est ${esc(d.admins[1].name)}</button></div>`).join("") : `<p class="sm" style="margin:0">Aucun message reçu par le bot : envoyez /start au bot puis réessayez.</p>`) : ""}</div>` : "";
+      ${Array.isArray(NT.tg) ? (NT.tg.length ? NT.tg.map((c, n) => c.type === "group"
+        ? `<div class="nrow"><span><b>${esc(c.name)}</b> · groupe</span><button class="abtn soft xs" data-tggrp="${n}">Utiliser ce groupe pour les alertes</button></div>`
+        : `<div class="nrow"><span><b>${esc(c.name)}</b> ${esc(c.username)}</span>${d.admins.map((a, i) => `<button class="abtn soft xs" data-tgset="${i}|${n}">C'est ${esc(a.name)}</button>`).join("")}</div>`).join("") : `<p class="sm" style="margin:0">Aucun message reçu par le bot : envoyez /start au bot (ou ajoutez-le au groupe) puis réessayez.</p>`) : ""}</div>` : "";
   const F = NT.filter;
   const evs = d.history.filter((ev) => F === "all" || ev.deliveries.some((x) => DGRP[x.status] === F));
   const hist = evs.map((ev) => `<div class="nev"><div class="top"><b>${ev.kind === "test" ? "Test" : esc(ev.order.id)}</b>${ev.order ? `<span>${esc(ev.order.name)} · ${dt(ev.order.total)}</span>` : ""}<span class="sm">${dayTime(ev.at)}</span></div>
       ${ev.deliveries.length ? ev.deliveries.map((x) => `<div class="nd"><span><b>${esc(CHN[x.ch]?.n || x.ch)}</b> · ${esc(x.to)}</span>${nst(DST[x.status] || ["off", x.status])}<span class="why ${x.error ? "e" : ""}">${esc(x.error || x.detail || "")}${x.tries > 1 ? ` (${x.tries} essais)` : ""}${x.status === "retry" && x.nextAt ? ` · prochain essai vers ${hhmm(x.nextAt)}` : ""}</span>${["failed", "retry"].includes(x.status) ? `<button class="abtn soft xs" data-nretry="${esc(ev.id)}|${esc(x.k)}">Réessayer</button>` : "<span></span>"}</div>`).join("") : `<p class="sm" style="margin:6px 0 0">Aucun canal serveur actif à ce moment-là (l'admin ouvert a sonné).</p>`}</div>`).join("");
-  m.innerHTML = `<h1>Notifications &amp; Alertes</h1><p class="sub">Chaque nouvelle commande, une fois enregistrée, prévient les deux admins par tous les canaux actifs. Un canal en panne ne bloque ni les autres ni la commande. ${liveLine()}</p>
+  m.innerHTML = `<h1>Notifications &amp; Alertes</h1><p class="sub">Chaque nouvelle commande, une fois enregistrée, prévient les admins (trois depuis la V5) par tous les canaux actifs. Un canal en panne ne bloque ni les autres ni la commande. ${liveLine()}</p>
     ${device}
     <div class="apanel" style="margin-top:16px"><h3 style="margin:0 0 4px">Canaux</h3><p class="hint">Les identifiants des fournisseurs restent dans Vercel : ils ne sont jamais affichés ici. « Accepté » veut dire remis au fournisseur ; « Délivré » n'apparaît qu'avec l'accusé de réception du fournisseur.</p>
       <div class="nchan"><div class="ncard"><h4>Admin en direct ${nst(["ok", "Toujours actif"])}</h4><p class="sm">Le tableau de bord se met à jour en quelques secondes, avec le son et la notification ci-dessus, sur chaque appareil où l'admin est ouvert.</p></div>${cards}</div></div>
-    <div class="apanel" style="margin-top:16px"><h3 style="margin:0 0 4px">Destinataires</h3><p class="hint">Les numéros viennent des variables ADMIN_PHONE_1 et ADMIN_PHONE_2 de Vercel. Ils sont masqués ici et ne sont jamais envoyés au site client.</p>
+    <div class="apanel" style="margin-top:16px"><h3 style="margin:0 0 4px">Destinataires</h3><p class="hint">Les numéros viennent des variables ADMIN_PHONE_1, ADMIN_PHONE_2 et ADMIN_PHONE_3 de Vercel. Ils sont masqués ici et ne sont jamais envoyés au site client.</p>
       <div class="nadmins">${admins}</div>${tg ? `<div style="margin-top:12px">${tg}</div>` : ""}</div>
     <div class="apanel" style="margin-top:16px"><h3 style="margin:0 0 4px">Historique des alertes</h3><p class="hint">Les 30 dernières alertes. Les échecs sont réessayés automatiquement (4 essais) tant qu'un admin est ouvert ; « Réessayer » relance tout de suite.</p>
       <div class="scroll" style="margin-bottom:10px">${[["all", "Toutes"], ["ok", "Réussies"], ["fail", "Échecs"], ["wait", "En attente"], ["test", "Simulées"]].map(([id, n]) => `<button class="chip" aria-pressed="${F === id}" data-nfilter="${id}">${n}</button>`).join("")}</div>
@@ -2660,7 +2920,7 @@ document.addEventListener("click", (e) => {
   if (t.id === "resetCmp") { if (S.cmp) S.cmp = czNew(S.cmp.pid); cmpWarn = false; renderCompose(); return; }
   if (d.pack) { const cz = czPack(d.pack); const ev = evalPack(M(), cz); if (ev.errors.length) toast(ev.errors[0]); else if (ev.missing.length) openSheet(cz); else cartAdd(cz); return; }
   if (d.q) { const c = S.cart.find((x) => x.uid === d.uid); if (!c) return; c.q = Math.min(20, c.q + +d.q); if (c.q <= 0) S.cart = S.cart.filter((x) => x !== c); save("cart3", S.cart); renderCart(); renderCartBadge(); return; }
-  if (d.pay) { $$("[data-pay]").forEach((b) => b.setAttribute("aria-pressed", String(b === t))); return; }
+  if (t.id === "coGeo") { askGeo(); return; }
   if (t.id === "placeBtn") { placeOrder(); return; }
   if (t.id === "cartBtn" || t.id === "mbarBtn") { openCart(); return; }
   if (t.id === "menuBtn") { $("#nav").classList.toggle("open"); return; }
@@ -2689,11 +2949,13 @@ document.addEventListener("click", (e) => {
   if (d.pushoff) { pushOff(); return; }
   if (d.ntest) { const [ch, who] = d.ntest.split("|"); runTest(ch, who); return; }
   if (d.ntog && NT.data) { ntSave({ enabled: { [d.ntog]: !NT.data.enabled[d.ntog] } }, NT.data.enabled[d.ntog] ? "Canal désactivé" : "Canal activé"); return; }
-  if (d.nsave) { const i = +d.nsave, admins = [{}, {}]; admins[i].name = $("#nName" + i).value; const ph = $("#nPhone" + i).value.trim(); if (ph) admins[i].phone = ph; ntSave({ admins }, "Destinataire enregistré"); return; }
-  if (d.nphclr) { const admins = [{}, {}]; admins[+d.nphclr].phone = ""; ntSave({ admins }, "Numéro de Vercel rétabli"); return; }
+  if (d.nsave) { const i = +d.nsave, admins = blankAdmins(); admins[i].name = $("#nName" + i).value; const ph = $("#nPhone" + i).value.trim(); if (ph) admins[i].phone = ph; ntSave({ admins }, "Destinataire enregistré"); return; }
+  if (d.nphclr) { const admins = blankAdmins(); admins[+d.nphclr].phone = ""; ntSave({ admins }, "Numéro de Vercel rétabli"); return; }
   if (d.tgfind) { tgFind(); return; }
-  if (d.tgset) { const [i, n] = d.tgset.split("|").map(Number), c = NT.tg?.[n]; if (!c) return; const admins = [{}, {}]; admins[i] = { tg: c.id, tgName: c.name }; NT.tg = null; ntSave({ admins }, "Telegram lié"); return; }
-  if (d.tgunlink) { const admins = [{}, {}]; admins[+d.tgunlink] = { tg: "" }; ntSave({ admins }, "Telegram délié"); return; }
+  if (d.tgset) { const [i, n] = d.tgset.split("|").map(Number), c = NT.tg?.[n]; if (!c) return; const admins = blankAdmins(); admins[i] = { tg: c.id, tgName: c.name }; NT.tg = null; ntSave({ admins }, "Telegram lié"); return; }
+  if (d.tggrp) { const c = NT.tg?.[+d.tggrp]; if (!c) return; NT.tg = null; ntSave({ group: { id: c.id, name: c.name } }, "Groupe Telegram lié"); return; }
+  if (d.tgungrp) { ntSave({ group: { id: "" } }, "Groupe délié : les alertes repartent en privé"); return; }
+  if (d.tgunlink) { const admins = blankAdmins(); admins[+d.tgunlink] = { tg: "" }; ntSave({ admins }, "Telegram délié"); return; }
   if (d.nretry) { const [id, k] = d.nretry.split("|"); t.disabled = true; api("/api/notify", { method: "POST", auth: true, data: { op: "retry", id, k }, timeout: 30000 }).then((r) => toast(r.delivery.status === "failed" ? "Échec : " + (r.delivery.error || "") : "Nouvel essai : " + (DST[r.delivery.status] || ["", r.delivery.status])[1])).catch((e) => toast(e.message)).finally(loadNotify); return; }
   if (d.nfilter) { NT.filter = d.nfilter; renderAdminKeep(); return; }
   if (d.ndevdel) { api("/api/notify", { method: "POST", auth: true, data: { op: "push-unsub", id: d.ndevdel } }).then((r) => { if (NT.data) NT.data.devices = r.devices; toast("Appareil retiré"); renderAdminKeep(); }).catch((e) => toast(e.message)); return; }
@@ -2702,14 +2964,22 @@ document.addEventListener("click", (e) => {
   if (d.odet) { openOrder(d.odet); return; }
   if (d.oseen) { ackOrder(d.oseen); setOrder(d.oseen, { seen: true }).then(() => S.view === "admin" && !adminBusy() && renderAdmin()); return; }
   if (d.adv) {
-    const o = S.orders.find((x) => x.id === d.adv); if (!o) return; const next = Math.min(3, stOf(o) + 1); t.disabled = true;
-    setOrder(o.id, { status: next }).then((ok) => { if (ok) toast(`${o.id} : ${STATUSES[next].n}`); renderAdmin(); });
+    const o = S.orders.find((x) => x.id === d.adv); if (!o) return; const st = stOf(o);
+    const action = st === 0 ? "prepare" : st === 2 ? "deliver" : null; if (!action) return; t.disabled = true;
+    setOrder(o.id, { action }).then((ok) => { if (ok) toast(`${o.id} : ${statusOf(o).n}`); if ($("#dlg").open) openOrder(o.id); renderAdminKeep(); });
     return;
   }
+  // « Commande prête — Envoyer le livreur »: the order is marked ready, then the admin confirms the departure
+  if (d.ready) { const id = d.ready; t.disabled = true; setOrder(id, { action: "ready" }).then((ok) => { renderAdminKeep(); if ($("#dlg").open) openOrder(id); if (ok !== false) openDispatch(id); }); return; }
+  if (d.disp) { openDispatch(d.disp); return; }
+  if (d.dwin) { DSP.sel = d.dwin.split("|").map(Number); DSP.custom = false; paintDispatch(); return; }
+  if (t.id === "dspGo") { confirmDispatch(); return; }
+  if (t.id === "dspLater") { $("#dlg2").close(); return; }
+  if (t.id === "dspRetry") { loadEta(true); return; }
   if (d.ocancel) {
     const id = d.ocancel;
     confirmBox(`Annuler la commande ${id} ?`, "Le client verra « Commande annulée » sur son suivi. La commande reste enregistrée dans l'historique et n'est plus comptée.", "Annuler la commande").then((ok) => {
-      if (!ok) return; setOrder(id, { status: 4 }).then((r) => { if (!r) return; toast(`${id} annulée`); if ($("#dlg").open) openOrder(id); renderAdmin(); });
+      if (!ok) return; setOrder(id, { action: "cancel" }).then((r) => { if (!r) return; toast(`${id} annulée`); if ($("#dlg").open) openOrder(id); renderAdmin(); });
     });
     return;
   }
@@ -2751,7 +3021,15 @@ document.addEventListener("click", (e) => {
   if (d.opt) { setDraft({ [d.opt]: d.v }); return; }
   if (t.id === "saveTheme") { S.theme = { ...S.draft }; if (LIVE) pushMenu({ theme: S.theme }); else { save("theme", S.theme); toast("Apparence enregistrée"); } applyTheme(); renderSite(); return; }
   if (t.id === "cancelTheme") { S.draft = { ...S.theme }; adminTheme($("#amain")); return; }
-  if (t.id === "saveSet") { M().settings.fee = Math.round(+$("#sFee").value * 1000) || 0; M().settings.hours = $("#sHours").value.trim() || M().settings.hours; menuChanged(); toast("Paramètres enregistrés"); return; }
+  if (t.id === "saveSet") {
+    const st = M().settings, HM = /^([01]\d|2[0-3]):[0-5]\d$/, o = $("#sOpen").value, c = $("#sClose").value;
+    if (!HM.test(o) || !HM.test(c)) { toast("Indiquez l'heure d'ouverture et de fermeture (HH:MM)."); return; }
+    st.fee = Math.round(+$("#sFee").value * 1000) || 0; st.open = o; st.close = c; st.days = $("#sDays").value.trim() || "Ouvert tous les jours"; st.hours = hoursText(st);
+    menuChanged(); toast("Paramètres enregistrés"); return;
+  }
+  if (d.zadd) { zoneSync(); zoneDraft().push({ id: "", name: "", active: true, eta: null }); renderAdminKeep(); $("#zN" + (zoneDraft().length - 1))?.focus(); return; }
+  if (d.zdel) { zoneSync(); zoneDraft().splice(+d.zdel, 1); renderAdminKeep(); return; }
+  if (t.id === "saveZones") { saveZones(); return; }
   if (t.id === "wipe") { confirmBox("Effacer les commandes de démo ?", "Toutes les commandes enregistrées sur cet appareil seront effacées.", "Effacer").then((ok) => { if (!ok) return; S.orders = []; saveOrders(); renderAdmin(); toast("Commandes effacées"); }); return; }
 });
 function applyEdit(spec, el) {
@@ -2846,15 +3124,17 @@ window.addEventListener("hashchange", route);
 // tabs of the same browser stay in sync through localStorage events
 function demoSetup() {
   if (S.orders) return;
-  const now = Date.now(), mk = (id, min, name, phone, addr, pay, lines, status) => {
+  const now = Date.now(), mk = (id, min, name, phone, addr, zone, lines, status, more = {}) => {
     const items = lines.map((l) => priceItem(M(), l)); const sub = items.reduce((s, it) => s + it.p * it.q, 0); const at = now - min * 60000;
-    return { v: 2, id, at, name, phone, addr, pay, items, fee: fee(), sub, total: sub + fee(), status, history: [{ s: 0, at }], archived: false, sample: true, seenAt: status ? at : undefined };
+    const z = findZone(M(), zone);
+    return { v: 2, id, at, name, phone, addr, zone: z ? { id: z.id, name: z.name } : null, pay: PAY_CASH, items, fee: fee(), sub, total: sub + fee(), status, history: [{ s: 0, at }], archived: false, sample: true, seenAt: status ? at : undefined, ...more };
   };
   try {
     S.orders = [
-      mk("PL-1041", 26, "Yassine (exemple)", "55 000 111", "Rue de Marseille, Centre-ville", "Espèces", [{ pid: "smoky-chicken-toast", q: 1, opts: { pain: "tourte", cuisson: "huile" }, mods: { avocat: 1 } }, { pid: "power-shake", q: 1 }], 2),
-      mk("PL-1042", 12, "Amira (exemple)", "55 000 222", "Avenue Habib Bourguiba, Bloc B", "Carte à la livraison", [{ pid: "golden-granola-bowl", q: 2, mods: { granola: 1, miel: -1 } }], 1),
-      mk("PL-1043", 3, "Karim (exemple)", "55 000 333", "Cité Ennasr, Immeuble 4", "Espèces", [{ pid: "mushroom-velvet", q: 1, opts: { "sauce-pates": "rosee", cuisson: "beurre" } }, { pid: "classic-caesar", q: 1, opts: { cuisson: "huile" }, mods: { "poulet-grille": 1 } }], 0),
+      mk("PL-1041", 26, "Yassine (exemple)", "55 000 111", "Rue Habib Thameur, résidence Les Pins", "la-marsa", [{ pid: "smoky-chicken-toast", q: 1, opts: { pain: "tourte", cuisson: "huile" }, mods: { avocat: 1 } }, { pid: "power-shake", q: 1 }], 2,
+        { readyAt: now - 9 * 60000, dispatchedAt: now - 6 * 60000, eta: { src: "team", min: 15, max: 20 } }),
+      mk("PL-1042", 12, "Amira (exemple)", "55 000 222", "Rue du Lac Biwa, bloc B, 2e étage", "aouina", [{ pid: "golden-granola-bowl", q: 2 }], 1),
+      mk("PL-1043", 3, "Karim (exemple)", "55 000 333", "Avenue de la Bourse, immeuble 4", "jardins-de-carthage", [{ pid: "mushroom-velvet", q: 1, opts: { "sauce-pates": "rosee", cuisson: "beurre" } }, { pid: "classic-caesar", q: 1, opts: { cuisson: "huile" }, mods: { "poulet-grille": 1 } }], 0),
     ];
   } catch { S.orders = []; }
   saveOrders();
