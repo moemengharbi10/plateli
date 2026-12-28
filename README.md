@@ -1,14 +1,18 @@
-# PLATELI V4
+# PLATELI V5
 
 Site de commande de plats protéinés : site client, panier, suivi de livraison, espace admin, API et synchronisation en direct.
-La V4 garde le design et toutes les fonctions de la V3 et ajoute :
+La V5 garde le design et toutes les fonctions de la V4 et ajoute :
 
-- **Nouvelles photos** du Fresh Glow Bowl et du Tiramisu Dream (les images fournies, sans retouche du plat ni de l'emballage).
-- **+1,000 DT** sur tous les plats Bowlita, Slayta et Toasty Toast, appliqué **une seule fois** à la base en ligne.
-- **Disponibilité par plat** : DISPONIBLE / ÉPUISÉ depuis l'admin, affichée au client en quelques secondes, refusée par le serveur.
-- **Alertes des nouvelles commandes** pour les deux admins : admin en direct + son + notification du navigateur (déjà en V3, renforcés), **notifications push** (même admin fermé), **Telegram**, **SMS** et **WhatsApp** (API officielle), avec historique, nouveaux essais et section « Notifications & Alertes ».
+- **Paiement en espèces à la livraison uniquement** (la carte a disparu ; une ancienne page qui enverrait « Carte » est refusée avec un message clair).
+- **Beef Melt Bowl à 17,000 DT** (mise à jour unique qui fixe le prix ; déjà 17,000 DT en ligne depuis la V4).
+- **Horaires dans l'en-tête** : « 09:00 – 00:00 | Ouvert tous les jours », dans les carreaux bleus au-dessus du logo, modifiables dans Paramètres.
+- **Zones de livraison** (Aouina, Le Kram, Hay El Wahat, Ain Zaghouan, Jardins de Carthage / Grand Jardin Carthage, La Marsa, Bhar Lazrag, Gammarth) : choisies par le client, vérifiées par le serveur, modifiables dans Paramètres.
+- **Suivi de livraison complet** : Reçue → En préparation → **Prête** (« Commande prête — Envoyer le livreur ») → En route (départ confirmé par l'admin) → Livrée, en direct chez le client, sans doublon même avec plusieurs admins.
+- **Estimation d'arrivée** quand le livreur part : Google Maps (Routes API, itinéraire deux-roues + trafic) si la clé est configurée, sinon fenêtre choisie par l'admin, toujours étiquetée honnêtement.
+- **Troisième admin (Nada)** dans les alertes (Telegram, push, SMS, WhatsApp), sans message en double, et **groupe Telegram** possible : le bot poste chaque commande une fois dans le groupe des admins.
 
-Documents : `docs/AUDIT-V4.md` (audit), `docs/DEPLOIEMENT.md`, `docs/MIGRATION-ET-RETOUR-ARRIERE.md`, `docs/NOTIFICATIONS.md` (réglage de chaque canal, SMS SMPP ou HTTP, coûts), `docs/RAPPORT-DE-TESTS.md`, `.env.example`.
+V5 : `docs/RAPPORT-V5.md` (rapport complet : changements, fichiers, base, Telegram, Google Maps, tests, limites) et `docs/DEPLOIEMENT-V5.md` (pas à pas).
+Documents V4 : `docs/AUDIT-V4.md`, `docs/DEPLOIEMENT.md`, `docs/MIGRATION-ET-RETOUR-ARRIERE.md`, `docs/NOTIFICATIONS.md`, `docs/RAPPORT-DE-TESTS.md`, `.env.example`.
 
 ## 1. Architecture
 
@@ -23,7 +27,8 @@ Documents : `docs/AUDIT-V4.md` (audit), `docs/DEPLOIEMENT.md`, `docs/MIGRATION-E
 | `api/notify.js` | Section « Notifications & Alertes » (admin) : état des canaux, destinataires masqués, tests, historique, nouvel essai, appareils push. |
 | `api/notify-hook.js` | Accusés de réception signés : Twilio (SMS), WhatsApp (Meta), appareils push. |
 | `sw.js`, `manifest.webmanifest` | Service worker des notifications push (enregistré seulement quand un admin active le push) et manifeste (app sur l'écran d'accueil, nécessaire pour le push sur iPhone). |
-| `api/track.js` | Suivi d'une commande par le client (sans données personnelles). |
+| `api/track.js` | Suivi d'une commande par le client (sans nom, téléphone ni position ; l'adresse seulement sur l'appareil qui a commandé), étapes, estimation d'arrivée (V5). |
+| `api/_eta.js` | Estimation de livraison (V5) : Geocoding + Routes API de Google côté serveur, repli sans clé. |
 | `api/login.js` | Connexion admin (jeton signé, 12 h). |
 | `api/image.js` | Photos envoyées depuis l'admin. |
 | `api/pulse.js` | Signal de synchronisation (versions du menu et des commandes), mis en cache 3 s par le CDN. |
@@ -38,6 +43,8 @@ Documents : `docs/AUDIT-V4.md` (audit), `docs/DEPLOIEMENT.md`, `docs/MIGRATION-E
 | `plateli:state` | Le menu (version 3) : catégories, ingrédients, groupes d'options, produits, packs, réglages, apparence. |
 | `plateli:state:v1-backup`, `plateli:state:v2-backup` | L'ancien menu, copié tel quel avant migration (une seule fois). |
 | `plateli:state:pre-2026-12-v4` | Le menu tel qu'il était juste avant la mise à jour V4 (prix +1 DT, photos), pour un retour arrière. |
+| `plateli:state:pre-2026-12-v5` | Le menu juste avant la mise à jour V5 (prix du Beef Melt Bowl, horaires, zones). |
+| `plateli:order:PL-xxxx` | V5 ajoute à chaque nouvelle commande : `zone`, `geo` (facultatif), `readyAt`, `dispatchedAt`, `deliveredAt`, `eta`. Les anciennes commandes restent lisibles telles quelles (statuts 0 à 4 inchangés). |
 | `plateli:notif:<id>`, `plateli:notif:<id>:<canal>:<admin>` | Une alerte (commande ou test) et chacun de ses envois, avec statut, essais, erreur. |
 | `plateli:notifs` | Index des 300 dernières alertes. |
 | `plateli:notify-settings` | Canaux activés, noms des admins, numéros ou chats Telegram saisis dans l'admin (jamais de secret). |
@@ -98,6 +105,8 @@ Sweet Moments et Drinks : composition entièrement fixe, aucun supplément. Prix
 
 Rien à lancer. Détails et retour arrière : `docs/MIGRATION-ET-RETOUR-ARRIERE.md`.
 
+**V5.** À la première lecture du menu après le déploiement, la mise à jour `2026-12-v5` s'applique **une fois** : prix du Beef Melt Bowl **fixé** à 17,000 DT (pas ajouté : s'il vaut déjà 17,000 DT, rien ne change), horaires 09:00 – 00:00 tous les jours, 8 zones de livraison. Aucune autre donnée n'est modifiée ; les commandes existantes ne sont pas touchées. Revenir à la V4 du code (Vercel → Deployments → Instant Rollback) est sans risque : la V4 ignore simplement les nouveaux champs.
+
 **V4 (menu V3 déjà en ligne).** À la première lecture du menu après le déploiement, la mise à jour `2026-12-v4` s'applique **une fois** : +1,000 DT sur chaque plat non supprimé des catégories Bowlita, Slayta et Toasty Toast (y compris un prix que vous auriez changé : 21,500 devient 22,500), nouvelles photos du Fresh Glow Bowl et du Tiramisu Dream. Son identifiant est alors enregistré dans le menu (`patches`) : elle ne peut plus jamais repasser, même si deux visiteurs arrivent à la même seconde (verrou), et l'admin ne peut pas l'effacer. Le menu d'avant est copié dans `plateli:state:pre-2026-12-v4`. Les commandes passées gardent leurs prix.
 
 **Plus ancien.** À la première lecture du menu après la mise en ligne :
@@ -122,12 +131,14 @@ Ouvert directement comme fichier (sans serveur), le site passe en **mode démo**
 ## 5. Tests
 
 ```
-npm test                                          → 42 tests : prix de tout le menu, les 3 exemples du cahier des charges,
+npm test                                          → 61 tests (dont 19 V5 : espèces, zones, prix, workflow, estimation, 3 admins) : prix de tout le menu, les 3 exemples du cahier des charges,
                                                      suppléments plat par plat, ingrédients fixes, sauces, API complète,
                                                      limites de débit, migrations V1 / V2 / V3 → V4, sauvegarde / restauration,
                                                      mot de passe admin ; V4 : +1 DT appliqué une seule fois, photos,
                                                      DISPONIBLE / ÉPUISÉ et refus serveur, notifications (faux fournisseurs :
                                                      aucun vrai message), idempotence, nouveaux essais, accusés signés, mode test
+python tests/e2e_v5.py http://localhost:3000      → V5 dans un vrai navigateur : en-tête bureau/téléphone, espèces, zones, workflow vu par le client
+                                                     (serveur neuf, sans clé Google)
 python tests/e2e_browser.py http://localhost:3000 → client + deux admins dans un vrai navigateur (Playwright),
                                                      avec ADMIN_PASSWORD = le mot de passe du serveur
                                                      (pour la partie V4, lancer le serveur avec SMS_PROVIDER=mock

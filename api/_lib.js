@@ -66,6 +66,7 @@ export const K = {
   vapid: P + "vapid",
   providerRef: (ref) => P + "notif-ref:" + ref, // provider message id -> delivery, for delivery receipts
   notifSecret: P + "notif-secret", // signs the receipts sent back by the admin devices (push)
+  notifGroupMember: (g, u) => P + "notif-gm:" + g + ":" + u, // is this admin in the Telegram group of the alerts (10 min)
 };
 
 // ---------------------------------------------------------------- http helpers

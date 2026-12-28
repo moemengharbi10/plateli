@@ -1,4 +1,4 @@
-// PLATELI V4 · notifications of new orders to the two admins.
+// PLATELI V5 · notifications of new orders to the admins (three since V5: ADMIN_COUNT).
 //
 // One central event, NEW_ORDER_CREATED, is emitted by POST /api/orders only after the order is saved in the
 // database. Each channel then works on its own: one failing never stops another, and never the order.
@@ -28,19 +28,27 @@ const BACKOFF = [15e3, 60e3, 5 * 60e3]; // after try 1, 2, 3 (then failed; the a
 const DONE = new Set(["accepted", "sent", "delivered", "read", "mock", "skipped"]);
 const RANK = { accepted: 1, sent: 1, delivered: 2, read: 3 };
 const HISTORY_MAX = 300;
+export const ADMIN_COUNT = 3; // V5: a third admin (Nada). Recipients are numbered 1..3 (ADMIN_PHONE_3, TELEGRAM_CHAT_ID_ADMIN_3).
+const SLOTS = Array.from({ length: ADMIN_COUNT }, (_, i) => i);
 
 // ---------------------------------------------------------------- settings (kept in the database, never secrets)
-const DEFAULT_CFG = { enabled: { push: true, telegram: true, sms: true, whatsapp: true }, admins: [{ name: "Admin 1" }, { name: "Admin 2" }] };
+const DEFAULT_CFG = { enabled: { push: true, telegram: true, sms: true, whatsapp: true }, admins: [{ name: "Admin 1" }, { name: "Admin 2" }, { name: "Nada" }] };
 export async function loadCfg() {
   const c = (await (await db()).get(K.notifCfg)) || {};
-  const admins = [0, 1].map((i) => ({ name: "Admin " + (i + 1), phone: "", tg: "", tgName: "", ...(DEFAULT_CFG.admins[i] || {}), ...((c.admins || [])[i] || {}) }));
-  return { enabled: { ...DEFAULT_CFG.enabled, ...(c.enabled || {}) }, admins };
+  const admins = SLOTS.map((i) => ({ name: "Admin " + (i + 1), phone: "", tg: "", tgName: "", ...(DEFAULT_CFG.admins[i] || {}), ...((c.admins || [])[i] || {}) }));
+  return { enabled: { ...DEFAULT_CFG.enabled, ...(c.enabled || {}) }, admins, group: c.group && c.group.id ? { id: String(c.group.id), name: String(c.group.name || "Groupe") } : null };
 }
 export async function saveCfg(patch) {
   const cur = await loadCfg();
-  const next = { enabled: { ...cur.enabled }, admins: cur.admins.map((a) => ({ ...a })) };
+  const next = { enabled: { ...cur.enabled }, admins: cur.admins.map((a) => ({ ...a })), group: cur.group };
+  // V5: a Telegram group where the bot posts each order once ({ id: "-100…", name } ; { id: "" } unlinks it)
+  if (patch.group && typeof patch.group === "object") {
+    const id = String(patch.group.id ?? "").trim();
+    if (id && !/^-\d{3,20}$/.test(id)) throw Object.assign(new Error("Identifiant de groupe Telegram invalide."), { status: 400 });
+    next.group = id ? { id, name: String(patch.group.name || "Groupe").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 60) || "Groupe" } : null;
+  }
   if (patch.enabled && typeof patch.enabled === "object") for (const ch of SERVER_CHANNELS) if (typeof patch.enabled[ch] === "boolean") next.enabled[ch] = patch.enabled[ch];
-  if (Array.isArray(patch.admins)) patch.admins.slice(0, 2).forEach((a, i) => {
+  if (Array.isArray(patch.admins)) patch.admins.slice(0, ADMIN_COUNT).forEach((a, i) => {
     if (!a || typeof a !== "object") return;
     const t = next.admins[i];
     if (typeof a.name === "string") t.name = a.name.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 30) || "Admin " + (i + 1);
@@ -64,12 +72,41 @@ const maskDigits = (s) => String(s).replace(/\+?\d[\d ]{6,}\d/g, (m) => maskPhon
 const SECRET_VARS = ["TELEGRAM_BOT_TOKEN", "SMS_API_KEY", "SMS_API_SECRET", "WHATSAPP_ACCESS_TOKEN", "WHATSAPP_APP_SECRET", "VAPID_PRIVATE_KEY", "NOTIFY_SECRET"];
 const scrub = (s) => SECRET_VARS.reduce((t, k) => { const v = E(k); return v.length >= 6 ? t.split(v).join("•••") : t; }, String(s));
 function recipients(cfg) {
-  return [0, 1].map((i) => {
+  return SLOTS.map((i) => {
     const a = cfg.admins[i] || {};
     const envPhone = normPhone(E(`ADMIN_PHONE_${i + 1}`)), envTg = E(`TELEGRAM_CHAT_ID_ADMIN_${i + 1}`);
     return { i, name: a.name || "Admin " + (i + 1), phone: a.phone || envPhone, phoneSrc: a.phone ? "admin" : envPhone ? "env" : "", tg: a.tg || envTg, tgSrc: a.tg ? "admin" : envTg ? "env" : "", tgName: a.tg ? a.tgName : "" };
   });
 }
+
+// The Telegram group of the alerts (V5): linked from the admin, or TELEGRAM_GROUP_CHAT_ID in Vercel.
+export function groupOf(cfg) {
+  if (cfg.group && cfg.group.id) return { ...cfg.group, src: "admin" };
+  const env = E("TELEGRAM_GROUP_CHAT_ID");
+  return /^-\d{3,20}$/.test(env) ? { id: env, name: "Groupe des alertes", src: "env" } : null;
+}
+// Which linked admins are members of the group (Bot API getChatMember). Kept 10 minutes. On any doubt (Telegram
+// not answering, not a member), the admin is treated as absent and gets the private message: a duplicate is
+// better than a missed order.
+async function groupMembers(group, ids) {
+  const token = E("TELEGRAM_BOT_TOKEN"), r = await db(), base = E("TELEGRAM_API_BASE") || "https://api.telegram.org";
+  const out = new Set();
+  await Promise.all(ids.filter((x) => /^\d+$/.test(x)).map(async (uid) => {
+    const key = P_GM(group.id, uid);
+    const cached = await r.get(key); // Upstash may give back the number 1 for "1"
+    if (cached !== null && cached !== undefined) { if (String(cached) === "1") out.add(uid); return; }
+    try {
+      const res = await http(`${base}/bot${token}/getChatMember?chat_id=${encodeURIComponent(group.id)}&user_id=${uid}`, { timeout: 4000 });
+      const st = res.data?.ok ? res.data.result?.status : null;
+      if (!st) return;
+      const member = ["creator", "administrator", "member"].includes(st) || (st === "restricted" && res.data.result.is_member);
+      await r.set(key, member ? "1" : "0", { ex: 600 });
+      if (member) out.add(uid);
+    } catch {}
+  }));
+  return out;
+}
+const P_GM = (g, u) => K.notifGroupMember(g, u);
 
 // ---------------------------------------------------------------- what each channel needs (no secret is ever returned)
 export const publicUrl = () => (E("PUBLIC_URL") || (E("VERCEL_PROJECT_PRODUCTION_URL") ? "https://" + E("VERCEL_PROJECT_PRODUCTION_URL") : "http://localhost:3000")).replace(/\/+$/, "");
@@ -97,13 +134,14 @@ const hhmm = (t) => new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, hour: "2-di
 const short = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
 function facts(ev) {
   const o = ev.order || {};
-  return { no: o.id || ev.id, name: short(o.name, 30) || "client", total: core.fmtDT(o.total || 0), time: hhmm(o.at || ev.at), n: o.n || 0 };
+  return { no: o.id || ev.id, name: short(o.name, 30) || "client", total: core.fmtDT(o.total || 0), time: hhmm(o.at || ev.at), n: o.n || 0, zone: short(o.zone, 28) };
 }
 // SMS: plain characters only (no long dash, no middle dot) so it stays one 160-character SMS
 export function message(ev) {
   const f = facts(ev);
   const head = ev.kind === "test" ? "PLATELI: TEST des alertes, aucune commande." : `PLATELI: nouvelle commande ${f.no}.`;
-  return `${head} Client: ${f.name}. Total: ${f.total}. Livraison. ${f.time}. Admin: ${publicUrl().replace(/^https?:\/\//, "")}/#admin`;
+  const zone = f.zone ? " " + f.zone.split("/")[0].replace("…", "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").slice(0, 20).trim() : "";
+  return `${head} Client: ${f.name}. Total: ${f.total}. Livraison${zone}. ${f.time}. Admin: ${publicUrl().replace(/^https?:\/\//, "")}/#admin`;
 }
 
 // ---------------------------------------------------------------- the central event
@@ -117,7 +155,7 @@ export function emit(type, payload) {
 }
 export const settle = () => Promise.allSettled([...inflight]); // tests: wait for background work
 function orderEvent(o) {
-  return { id: o.id, kind: "order", at: Date.now(), order: { id: o.id, name: o.name, total: o.total, at: o.at, n: (o.items || []).reduce((s, i) => s + (i.q || 0), 0) } };
+  return { id: o.id, kind: "order", at: Date.now(), order: { id: o.id, name: o.name, total: o.total, at: o.at, zone: o.zone ? o.zone.name : "", n: (o.items || []).reduce((s, i) => s + (i.q || 0), 0) } };
 }
 export function testEvent(ch, who) {
   return { id: "T-" + Date.now().toString(36) + crypto.randomBytes(2).toString("hex"), kind: "test", at: Date.now(), only: { ch, who }, order: { id: "TEST", name: "Test PLATELI", total: 0, at: Date.now(), n: 0 } };
@@ -134,10 +172,23 @@ export async function dispatch(ev, { wait = true } = {}) {
     if (!ev.only && (!cfg.enabled[ch] || !info[ch].ok)) continue; // off, or not set up: no record
     if (!ev.only && ch === "push" && !devices) continue; // no admin device has turned push on yet
     if (!PER_ADMIN.has(ch)) { plan.push({ k: ch + ":all", ch, who: "all" }); continue; }
+    let inGroup = new Set(), group = null;
+    if (ch === "telegram" && (group = groupOf(cfg)) && (!ev.only || ev.only.who === "group" || ev.only.who === "all")) {
+      plan.push({ k: "telegram:group", ch, who: "group" });
+      if (!ev.only) inGroup = await groupMembers(group, rcp.map((p) => p.tg).filter(Boolean));
+    }
+    if (ev.only && ev.only.who === "group") continue;
+    const seenTo = new Map();
     for (const p of rcp) {
-      if (ev.only && ev.only.who !== "all" && Number(ev.only.who) !== p.i) continue;
       const to = ch === "telegram" ? p.tg : p.phone;
-      plan.push({ k: `${ch}:${p.i}`, ch, who: p.i, skip: to ? "" : ch === "telegram" ? `Aucun chat Telegram lié pour ${p.name}.` : `Aucun numéro pour ${p.name} (ADMIN_PHONE_${p.i + 1}).` });
+      const twin = to && seenTo.get(to);
+      if (to && !twin) seenTo.set(to, p.name);
+      if (ev.only && ev.only.who !== "all" && Number(ev.only.who) !== p.i) continue;
+      // the same chat or number linked to two admins: one message only (the first admin's), never a duplicate
+      const skip = to && inGroup.has(to) ? `Reçoit l'alerte dans le groupe « ${group.name} » : message non doublé.`
+        : !to ? (ch === "telegram" ? (group ? `Pas de chat privé lié pour ${p.name} : l'alerte va dans le groupe « ${group.name} ».` : `Aucun chat Telegram lié pour ${p.name}.`) : `Aucun numéro pour ${p.name} (ADMIN_PHONE_${p.i + 1}).`)
+        : twin && !ev.only ? `Même ${ch === "telegram" ? "chat Telegram" : "numéro"} que ${twin} : message non doublé.` : "";
+      plan.push({ k: `${ch}:${p.i}`, ch, who: p.i, skip });
     }
   }
   ev.keys = plan.map((d) => d.k);
@@ -246,7 +297,7 @@ export async function history(limit = 30) {
     const ds = (ev.keys || []).length ? await r.mget(...ev.keys.map((k) => K.notifD(ev.id, k))) : [];
     out.push({
       id: ev.id, kind: ev.kind, at: ev.at, order: ev.kind === "order" ? { id: ev.order.id, name: ev.order.name, total: ev.order.total, at: ev.order.at } : null,
-      deliveries: ds.filter(Boolean).map((d) => ({ k: d.k, ch: d.ch, who: d.who, to: d.who === "all" ? "Tous les appareils" : cfg.admins[d.who]?.name || "Admin", status: d.status, tries: d.tries || 0, detail: d.detail || "", error: d.error || "", updatedAt: d.updatedAt, nextAt: d.nextAt || null })),
+      deliveries: ds.filter(Boolean).map((d) => ({ k: d.k, ch: d.ch, who: d.who, to: d.who === "all" ? "Tous les appareils" : d.who === "group" ? `Groupe « ${groupOf(cfg)?.name || "Telegram"} »` : cfg.admins[d.who]?.name || "Admin", status: d.status, tries: d.tries || 0, detail: d.detail || "", error: d.error || "", updatedAt: d.updatedAt, nextAt: d.nextAt || null })),
     });
   }
   return out;
@@ -274,7 +325,13 @@ const permanent = (status) => status >= 400 && status < 500 && status !== 408 &&
 
 async function deliver(ev, d) {
   if (d.ch === "push") return sendPush(ev, d);
-  const p = recipients(await loadCfg())[Number(d.who)];
+  const cfg = await loadCfg();
+  if (d.who === "group") {
+    const g = groupOf(cfg);
+    if (!g) throw new SendError("Aucun groupe Telegram lié.", true);
+    return sendTelegram(ev, { i: "group", name: `le groupe « ${g.name} »`, tg: g.id, group: g });
+  }
+  const p = recipients(cfg)[Number(d.who)];
   if (!p) throw new SendError("Destinataire inconnu.", true);
   if (d.ch === "telegram") return sendTelegram(ev, p);
   if (d.ch === "sms") return sendSms(ev, p, d);
@@ -289,8 +346,15 @@ async function sendTelegram(ev, p) {
   const f = facts(ev);
   const text = ev.kind === "test"
     ? `✅ PLATELI · test des alertes\nCe message confirme que ${p.name} reçoit bien les nouvelles commandes sur Telegram.`
-    : `🛎️ Nouvelle commande ${f.no}\nClient : ${f.name}\nTotal : ${f.total}${f.n ? ` · ${f.n} article(s)` : ""}\nLivraison · ${f.time}\n${publicUrl()}/#admin`;
-  const res = await http(`${E("TELEGRAM_API_BASE") || "https://api.telegram.org"}/bot${token}/sendMessage`, { method: "POST", json: { chat_id: p.tg, text, disable_web_page_preview: true } });
+    : `🛎️ Nouvelle commande ${f.no}\nClient : ${f.name}\nTotal : ${f.total}${f.n ? ` · ${f.n} article(s)` : ""} · espèces\nLivraison${f.zone ? " · " + f.zone : ""} · ${f.time}\n${publicUrl()}/#admin`;
+  const url = `${E("TELEGRAM_API_BASE") || "https://api.telegram.org"}/bot${token}/sendMessage`;
+  let res = await http(url, { method: "POST", json: { chat_id: p.tg, text, disable_web_page_preview: true } });
+  // a group turned into a supergroup gets a new id: Telegram gives it, the link is updated and the message sent there
+  const moved = res.data?.parameters?.migrate_to_chat_id;
+  if (p.group && moved && p.group.src === "admin") {
+    await saveCfg({ group: { id: String(moved), name: p.group.name } });
+    res = await http(url, { method: "POST", json: { chat_id: String(moved), text, disable_web_page_preview: true } });
+  }
   if (!res.data || res.data.ok !== true) throw new SendError("Telegram : " + String(res.data?.description || "réponse " + res.status).slice(0, 160), permanent(res.status));
   return { status: "sent", ref: String(res.data.result?.message_id ?? ""), detail: "Confirmé par Telegram (message dans le chat)" };
 }
