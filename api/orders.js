@@ -5,7 +5,7 @@
 //                                V5: payment in cash on delivery only; the delivery zone must be one of ours;
 //                                an optional position shared by the customer (for the delivery estimate).
 //                                Once the order is saved: NEW_ORDER_CREATED -> notifications (never blocks the order).
-// GET   /api/orders  (admin)  -> latest orders (?limit=, max 500), active and archived
+// GET   /api/orders  (admin)  -> latest orders (?limit=, max 500), active and archived (V6: the forfait days due are created first)
 // PATCH /api/orders  (admin)  -> V5 delivery workflow, one step at a time, under a per-order lock:
 //                                {id, action: "prepare" | "ready" | "dispatch" | "deliver" | "cancel", from: {s, r}, eta?}
 //                                {id, action: "eta"}             -> delivery estimate before the rider leaves (Google Maps)
@@ -18,6 +18,7 @@ import { waitUntil } from "@vercel/functions";
 import { handler, send, body, db, K, ip, limit, loadMenu, bump, clean, requireAdmin, fail, core, query, withLock } from "./_lib.js";
 import { emit, tick } from "./_notify.js";
 import { estimate, origin, meters, MAX_KM } from "./_eta.js";
+import { materialize } from "./_forfait.js";
 
 function cleanGeo(g) {
   if (!g || typeof g !== "object") return null;
@@ -72,6 +73,7 @@ export default handler({
   },
   async GET(req, res) {
     await requireAdmin(req);
+    await materialize().catch((e) => console.error("forfaits:", e && e.message)); // V6: the days due become orders
     const lim = Math.min(500, Math.max(1, Number(query(req).get("limit")) || 300));
     const r = await db();
     const ids = await r.zrange(K.orders, 0, lim - 1, { rev: true });

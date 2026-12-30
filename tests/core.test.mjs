@@ -17,13 +17,13 @@ const BOWL_OPTS = {
 };
 const opts = (pid) => BOWL_OPTS[pid] || {};
 
-test("prices of the whole menu (millimes)", () => {
+test("prices of the whole menu (millimes): those of https://plateli.vercel.app on 30/12/2026 (V6.1)", () => {
   const m = menu();
   const want = {
-    "oriental-green-bowl": 16000, "golden-chicken-bowl": 15700, "triple-egg-power-bowl": 14500, "beef-melt-bowl": 17000, "earthy-balance-bowl": 14000, "creamy-steak-signature": 23000,
-    "classic-caesar": 13000, "mediterranean-pasta-bowl": 14000, "plateli-signature-salade": 15200,
+    "oriental-green-bowl": 16000, "golden-chicken-bowl": 15700, "triple-egg-power-bowl": 15000, "beef-melt-bowl": 17500, "earthy-balance-bowl": 14500, "creamy-steak-signature": 23000,
+    "classic-caesar": 13500, "mediterranean-pasta-bowl": 14700, "plateli-signature-salade": 15700,
     "smoky-chicken-toast": 16000, "beef-bacon-crush": 18000, "avocado-sunrise": 13000, "ocean-fresh-toast": 15000,
-    "italian-classic": 14800, "creamy-carbonara": 10900, "mushroom-velvet": 16500,
+    "italian-classic": 14800, "creamy-carbonara": 11900, "mushroom-velvet": 16500,
     "tiramisu-dream": 10000, "fresh-glow-bowl": 13000, "golden-granola-bowl": 10000, "pancake-paradise": 14000,
     "power-shake": 14000, "strawberry-vanilla": 10000, "coca-zero": 2000, "sugar-free-delight": 1700, "fresh-orange": 4000, "orange-ginger": 5000,
   };
@@ -35,8 +35,8 @@ test("prices of the whole menu (millimes)", () => {
 test("the three examples of the specification", () => {
   const m = menu();
   assert.equal(price(m, { pid: "oriental-green-bowl", opts: opts("oriental-green-bowl"), mods: { "riz-jaune": 1, "poulet-grille": 1, avocat: 1 } }), 24000);
-  assert.equal(price(m, { pid: "triple-egg-power-bowl", opts: opts("triple-egg-power-bowl"), mods: { oeufs: 2, "pommes-de-terre": 1 } }), 17100);
-  assert.equal(price(m, { pid: "creamy-carbonara", opts: opts("creamy-carbonara"), mods: { "jambon-fume": 1, "fromage-rape": 2 } }), 16900);
+  assert.equal(price(m, { pid: "triple-egg-power-bowl", opts: opts("triple-egg-power-bowl"), mods: { oeufs: 2, "pommes-de-terre": 1 } }), 17600);
+  assert.equal(price(m, { pid: "creamy-carbonara", opts: opts("creamy-carbonara"), mods: { "jambon-fume": 1, "fromage-rape": 2 } }), 17900);
 });
 
 test("supplements: exactly the authorised ingredients, quantity and price of each dish", () => {
@@ -72,7 +72,7 @@ test("supplements: exactly the authorised ingredients, quantity and price of eac
     }
   }
   // the maximum number of supplements is enforced by the server
-  assert.equal(price(m, { pid: "triple-egg-power-bowl", opts: opts("triple-egg-power-bowl"), mods: { oeufs: 3 } }), 14500 + 2400);
+  assert.equal(price(m, { pid: "triple-egg-power-bowl", opts: opts("triple-egg-power-bowl"), mods: { oeufs: 3 } }), 15000 + 2400);
   refused(m, { pid: "triple-egg-power-bowl", opts: opts("triple-egg-power-bowl"), mods: { oeufs: 4 } }, /3 suppléments maximum/);
   refused(m, { pid: "triple-egg-power-bowl", opts: opts("triple-egg-power-bowl"), mods: { oeufs: 1.5 } }, /quantité invalide/);
   refused(m, { pid: "triple-egg-power-bowl", opts: opts("triple-egg-power-bowl"), mods: { inconnu: 1 } }, /inconnu/);
@@ -140,7 +140,7 @@ test("mandatory choices still asked: rice, cheese, bread, cooking", () => {
   refused(m, { pid: "smoky-chicken-toast", opts: { pain: "tourte" } }, /Cuisson/);
   refused(m, { pid: "mushroom-velvet", opts: { cuisson: "huile", "sauce-pates": "curry" } });
   const s = C.priceItem(m, { pid: "triple-egg-power-bowl", q: 2, opts: { riz: "jaune", cuisson: "beurre" } });
-  assert.equal(s.p, 14500); assert.equal(s.q, 2);
+  assert.equal(s.p, 15000); assert.equal(s.q, 2);
   assert.deepEqual(s.opts.map((o) => o.c), ["Riz jaune oriental", "Beurre"]);
   refused(m, { pid: "coca-zero", q: 21 }, /Quantité/);
 });
@@ -173,7 +173,7 @@ test("a supplement set on one dish is not offered on another", () => {
   refused(m, { pid: "beef-melt-bowl", opts: opts("beef-melt-bowl"), mods: { "poulet-grille": 1 } }, /inconnu/);
   // changing the ingredient's default price does not change dishes that set their own
   m.ingredients.find((x) => x.id === "poulet-grille").extra = 9999;
-  assert.equal(price(m, { pid: "classic-caesar", opts: opts("classic-caesar"), mods: { "poulet-grille": 1 } }), 16500);
+  assert.equal(price(m, { pid: "classic-caesar", opts: opts("classic-caesar"), mods: { "poulet-grille": 1 } }), 17000);
 });
 
 test("normalizeMenu cleans what the admin sends", () => {

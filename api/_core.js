@@ -1,4 +1,4 @@
-// PLATELI V5 · shared core: default menu, menu rules, price calculation and order snapshots.
+// PLATELI V6 · shared core: default menu, menu rules, price calculation, order snapshots and forfaits (V6).
 // The API uses this file to price every order (the browser's prices are never trusted).
 // index.html carries an exact copy between the CORE markers so the page shows the same
 // prices before ordering: after editing this file run `npm run sync-core` (npm test checks it).
@@ -152,19 +152,19 @@ const DEFAULT_PRODUCTS = [
     recipe: R([["riz-jaune", 150, SUP(75, 2)], ["laitue", 40], ["carottes-rapees", 40], ["poulet-grille", 130, SUP(60, 3.5)], ["tomate", 60], ["concombre", 50], ["avocat", 0.5, SUP(0.25, 2.5)], ["peperoncino", 5], ["sauce-chili", 20]]) }),
   PROD({ id: "golden-chicken-bowl", cat: "bowlita", order: 2, name: "Golden Chicken Bowl", tagline: "Golden • Savory • Protein", price: 15700, desc: "Riz blanc parfumé, pommes de terre croustillantes, légumes sautés (oignons, champignons, épinards, tomates cerises), poulet grillé et peperoncino. Servi avec la Sauce Chili.", groups: ["cuisson"], custom: true,
     recipe: R([["riz-blanc", 150, SUP(75, 2)], ["pommes-de-terre", 120, SUP(60, 1)], ["oignon", 30], ["champignons", 40], ["epinards", 50], ["tomates-cerises", 50], ["poulet-grille", 140, SUP(60, 3.5)], ["peperoncino", 5], ["sauce-chili", 20]]) }),
-  PROD({ id: "triple-egg-power-bowl", cat: "bowlita", order: 3, name: "Triple Egg Power Bowl", tagline: "Power • Energy • Protein", price: 14500, desc: "Riz au choix (blanc parfumé ou jaune oriental), pommes de terre croustillantes, légumes sautés (oignons, champignons, épinards, tomates cerises), trois œufs et peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
+  PROD({ id: "triple-egg-power-bowl", cat: "bowlita", order: 3, name: "Triple Egg Power Bowl", tagline: "Power • Energy • Protein", price: 15000, desc: "Riz au choix (blanc parfumé ou jaune oriental), pommes de terre croustillantes, légumes sautés (oignons, champignons, épinards, tomates cerises), trois œufs et peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
     recipe: R([["pommes-de-terre", 120, SUP(60, 1)], ["oignon", 30], ["champignons", 40], ["epinards", 50], ["tomates-cerises", 50], ["oeufs", 3, SUP(1, 0.8)], ["peperoncino", 5], ["sauce-chili", 20]]) }),
-  PROD({ id: "beef-melt-bowl", cat: "bowlita", order: 4, name: "Beef Melt Bowl", tagline: "Rich • Cheesy • Satisfying", price: 17000, desc: "Riz au choix, patate douce, viande hachée, mozzarella ou gruyère, salade d'oignons et poivrons, peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "fromage", "cuisson"], custom: true,
+  PROD({ id: "beef-melt-bowl", cat: "bowlita", order: 4, name: "Beef Melt Bowl", tagline: "Rich • Cheesy • Satisfying", price: 17500, desc: "Riz au choix, patate douce, viande hachée, mozzarella ou gruyère, salade d'oignons et poivrons, peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "fromage", "cuisson"], custom: true,
     recipe: R([["patate-douce", 200], ["viande-hachee", 120, SUP(50, 5)], ["oignon", 30], ["poivron", 40], ["peperoncino", 5], ["sauce-chili", 20]]) }),
-  PROD({ id: "earthy-balance-bowl", cat: "bowlita", order: 5, name: "Earthy Balance Bowl", tagline: "Balanced • Natural • Nourishing", price: 14000, desc: "Riz au choix, pommes de terre, deux œufs, carottes vapeur et lentilles. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
+  PROD({ id: "earthy-balance-bowl", cat: "bowlita", order: 5, name: "Earthy Balance Bowl", tagline: "Balanced • Natural • Nourishing", price: 14500, desc: "Riz au choix, pommes de terre, deux œufs, carottes vapeur et lentilles. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
     recipe: R([["pommes-de-terre", 120, SUP(60, 1)], ["oeufs", 2, SUP(1, 0.8)], ["carottes-vapeur", 80], ["lentilles", 100], ["sauce-chili", 20]]) }),
   PROD({ id: "creamy-steak-signature", cat: "bowlita", order: 6, name: "Creamy Steak Signature", tagline: "Creamy • Gourmet • Comfort", price: 23000, desc: "Purée de pommes de terre, chou-fleur pané, steak à la crème. Servi avec la Sauce Chili.", groups: ["cuisson"], custom: true,
     recipe: R([["puree", 200, SUP(75, 3)], ["chou-fleur-pane", 120], ["steak-creme", 150, SUP(50, 5)], ["sauce-chili", 20]]) }),
-  PROD({ id: "classic-caesar", cat: "slayta", order: 1, name: "The Classic Caesar", price: 13000, desc: "Laitue, croûtons, poulet grillé, sauce César, roquette, tomates cerises. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
+  PROD({ id: "classic-caesar", cat: "slayta", order: 1, name: "The Classic Caesar", price: 13500, desc: "Laitue, croûtons, poulet grillé, sauce César, roquette, tomates cerises. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
     recipe: R([["laitue", 80, SUP(40, 0.5)], ["croutons", 25], ["poulet-grille", 120, SUP(60, 3.5)], ["sauce-cesar", 30], ["roquette", 15], ["tomates-cerises", 50], ["sauce-motard", 20]]) }),
-  PROD({ id: "mediterranean-pasta-bowl", cat: "slayta", order: 2, name: "Mediterranean Pasta Bowl", price: 14000, desc: "Poivron, oignon, un œuf, persil, coriandre, olives, thon, pâtes, vinaigrette. Servi avec la Sauce Motard.", custom: true,
+  PROD({ id: "mediterranean-pasta-bowl", cat: "slayta", order: 2, name: "Mediterranean Pasta Bowl", price: 14700, desc: "Poivron, oignon, un œuf, persil, coriandre, olives, thon, pâtes, vinaigrette. Servi avec la Sauce Motard.", custom: true,
     recipe: R([["poivron", 40], ["oignon", 20], ["oeufs", 1, SUP(1, 0.8)], ["persil", 5], ["coriandre", 5], ["olives", 25], ["thon", 80, SUP(40, 1.5)], ["pates", 150], ["vinaigrette", 20], ["sauce-motard", 20]]) }),
-  PROD({ id: "plateli-signature-salade", cat: "slayta", order: 3, name: "Plateli Signature Salade", price: 15200, desc: "Laitue, boulgour, œufs pochés, poulet grillé, carottes râpées, chou rouge, tomates cerises, maïs. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
+  PROD({ id: "plateli-signature-salade", cat: "slayta", order: 3, name: "Plateli Signature Salade", price: 15700, desc: "Laitue, boulgour, œufs pochés, poulet grillé, carottes râpées, chou rouge, tomates cerises, maïs. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
     recipe: R([["laitue", 60, SUP(40, 0.5)], ["boulgour", 120], ["oeufs-poches", 2, SUP(1, 0.8)], ["poulet-grille", 120, SUP(60, 3.5)], ["carottes-rapees", 40], ["chou-rouge", 30], ["tomates-cerises", 50], ["mais", 40], ["sauce-motard", 20]]) }),
   PROD({ id: "smoky-chicken-toast", cat: "toasts", order: 1, name: "Smoky Chicken Toast", price: 16000, photo: "img/p/smoky-chicken-toast-photo.webp", desc: "Sauce fait maison, roquette, poulet fumé, œufs pochés, ½ avocat.", groups: ["pain", "cuisson"], custom: true,
     recipe: R([["sauce-maison", 20], ["roquette", 15], ["poulet-fume", 80, SUP(40, 3.5)], ["oeufs-poches", 2, SUP(1, 0.8)], ["avocat", 0.5, SUP(0.25, 2.5)]]) }),
@@ -176,7 +176,7 @@ const DEFAULT_PRODUCTS = [
     recipe: R([["sauce-maison", 20], ["oeufs-poches", 2, SUP(1, 0.8)], ["thon", 60, SUP(40, 1.5)], ["tomates-cerises", 40], ["concombre", 40], ["champignons", 40]]) }),
   PROD({ id: "italian-classic", cat: "pates", order: 1, name: "Italian Classic", price: 14800, desc: "La bolognaise : pâtes, viande hachée, sauce tomate fraîche.", groups: ["cuisson"], custom: true,
     recipe: R([["pates", 200], ["viande-hachee", 100, SUP(50, 5)], ["sauce-tomate", 100]]) }),
-  PROD({ id: "creamy-carbonara", cat: "pates", order: 2, name: "Creamy Carbonara", price: 10900, desc: "Pâtes, sauce blanche, jambon fumé, fromage râpé.", groups: ["cuisson"], custom: true,
+  PROD({ id: "creamy-carbonara", cat: "pates", order: 2, name: "Creamy Carbonara", price: 11900, desc: "Pâtes, sauce blanche, jambon fumé, fromage râpé.", groups: ["cuisson"], custom: true,
     recipe: R([["pates", 200], ["sauce-blanche", 100], ["jambon-fume", 60, SUP(30, 1)], ["fromage-rape", 60, SUP(30, 2.5)]]) }),
   PROD({ id: "mushroom-velvet", cat: "pates", order: 3, name: "Mushroom Velvet Pasta", price: 16500, desc: "Pâtes, sauce blanche ou rosée au choix, poulet grillé, champignons, basilic frais.", groups: ["sauce-pates", "cuisson"], custom: true,
     recipe: R([["pates", 200], ["poulet-grille", 100, SUP(60, 3.5)], ["champignons", 60], ["basilic", 3]]) }),
@@ -204,7 +204,7 @@ const DEFAULT_ZONES = [
   ZONE("aouina", "Aouina"), ZONE("le-kram", "Le Kram"), ZONE("hay-el-wahat", "Hay El Wahat"), ZONE("ain-zaghouan", "Ain Zaghouan"),
   ZONE("jardins-de-carthage", "Jardins de Carthage / Grand Jardin Carthage"), ZONE("la-marsa", "La Marsa"), ZONE("bhar-lazrag", "Bhar Lazrag"), ZONE("gammarth", "Gammarth"),
 ];
-const DEFAULT_SETTINGS = { fee: 2000, hours: "Tous les jours, 09:00 – 00:00", open: "09:00", close: "00:00", days: "Ouvert tous les jours", zones: DEFAULT_ZONES };
+const DEFAULT_SETTINGS = { fee: 2000, hours: "Tous les jours, 09:00 – 00:00", open: "09:00", close: "00:00", days: "Ouvert tous les jours", zones: DEFAULT_ZONES, forfaits: true, forfaitsOff: [] };
 const hoursText = (s) => `${s.days === "Ouvert tous les jours" ? "Tous les jours" : s.days}, ${s.open} – ${s.close}`;
 // ---------------------------------------------------------------- one-time updates of a saved menu
 // Each update runs once on the menu kept in the database; its id is then remembered in menu.patches, so it is
@@ -218,12 +218,16 @@ const PATCHES = [
   { id: "2026-12-v5", note: "Beef Melt Bowl à 17,000 DT · horaires 09:00 – 00:00 tous les jours · 8 zones de livraison", run(m) {
     const p = (m.products || []).find((x) => x.id === "beef-melt-bowl" && !x.deleted);
     if (p) p.price = 17000;
-    const s = (m.settings = { ...(m.settings || {}) });
-    Object.assign(s, { open: "09:00", close: "00:00", days: "Ouvert tous les jours" });
-    s.hours = hoursText(s);
-    if (!Array.isArray(s.zones) || !s.zones.length) s.zones = JSON.parse(JSON.stringify(DEFAULT_ZONES));
+    v5Settings(m);
   } },
 ];
+// V6.1: the prices of a new menu are those of the site on 30/12/2026 (set from the admin, no update of the saved menu)
+function v5Settings(m) {
+  const s = (m.settings = { ...(m.settings || {}) });
+  Object.assign(s, { open: "09:00", close: "00:00", days: "Ouvert tous les jours" });
+  s.hours = hoursText(s);
+  if (!Array.isArray(s.zones) || !s.zones.length) s.zones = JSON.parse(JSON.stringify(DEFAULT_ZONES));
+}
 function v4Photos(m) {
   const img = { "fresh-glow-bowl": "img/p/fresh-glow-bowl-v4.webp", "tiramisu-dream": "img/p/tiramisu-dream-v4.webp" };
   for (const p of m.products || []) if (img[p.id]) { p.image = img[p.id]; p.blend = true; }
@@ -330,7 +334,10 @@ function normalizeMenu(input, opts = {}) {
   const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
   out.settings = { fee: int(s.fee, 0, 50000, DEFAULT_SETTINGS.fee), hours: str(s.hours, 120) || DEFAULT_SETTINGS.hours,
     open: HM.test(s.open) ? s.open : DEFAULT_SETTINGS.open, close: HM.test(s.close) ? s.close : DEFAULT_SETTINGS.close, days: str(s.days, 40) || DEFAULT_SETTINGS.days,
-    zones: Array.isArray(s.zones) ? cleanZones(s.zones) : JSON.parse(JSON.stringify(DEFAULT_ZONES)) };
+    zones: Array.isArray(s.zones) ? cleanZones(s.zones) : JSON.parse(JSON.stringify(DEFAULT_ZONES)),
+    forfaits: bool(s.forfaits, true), // V6: the forfaits section shown on the site (the owner can hide it)
+    // V6.1: the forfaits set « indisponible » one by one from the admin (Disponibilité)
+    forfaitsOff: arr(s.forfaitsOff).filter((x, i, a) => typeof x === "string" && FORFAIT_PLANS.some((p) => p.id === x) && a.indexOf(x) === i) };
   // the opening hours were set as two times (V5): the text shown in the footer follows them
   if (HM.test(s.open) && HM.test(s.close)) out.settings.hours = hoursText(out.settings);
   out.patches = [...new Set(arr(m.patches).map((x) => str(x, 40)).filter((x) => /^[\w-]{1,40}$/.test(x)))].slice(0, 50);
@@ -359,8 +366,8 @@ function migrateMenu(st, opts = {}) {
     return ran.length ? { menu: normalizeMenu(menu, opts), migrated: true, from: 3, patches: ran } : { menu, migrated: false };
   }
   // the V2 upgrade takes the prices and photos of the defaults, which already include every update
-  // (the V5 update only sets values, so it is run as well: hours, zones and the 17,000 DT of the Beef Melt Bowl)
-  if (st && st.v === 2 && Array.isArray(st.products)) { const m2 = v4Photos(upgradeV2(st)); PATCHES.find((x) => x.id === "2026-12-v5").run(m2); return { menu: normalizeMenu({ ...m2, patches: PATCH_IDS }, opts), migrated: true, from: 2 }; }
+  // (and the settings of the V5 update: hours and zones; the prices of the defaults are the current ones)
+  if (st && st.v === 2 && Array.isArray(st.products)) { const m2 = v4Photos(upgradeV2(st)); v5Settings(m2); return { menu: normalizeMenu({ ...m2, patches: PATCH_IDS }, opts), migrated: true, from: 2 }; }
   const m = defaultMenu();
   if (st && st.settings) { if (Number.isInteger(st.settings.fee)) m.settings.fee = st.settings.fee; }
   return { menu: normalizeMenu(m, opts), migrated: true, from: 1 };
@@ -577,10 +584,120 @@ function itemDetails(it) {
   return [];
 }
 const orderSubtotal = (o) => (o.items || []).reduce((s, it) => s + (it.p || 0) * (it.q || 0), 0);
+
+// ---------------------------------------------------------------- V6 · forfaits (subscriptions)
+// A forfait: N dishes a day for 6 days (Semaine) or 24 days (Mois), chosen by the customer, paid in cash BEFORE it
+// starts. The discount applies to every dish from the first (8, 10 or 12 %); every dish of a day arrives in ONE
+// delivery (the delivery fee is paid once per day, even with 3 dishes). Supplements are not part of a forfait.
+// The Creamy Steak Signature can be chosen only in SOLO Semaine (premium: true).
+const FORFAIT_TZ = "Africa/Tunis";
+const FORFAIT_PLANS = [
+  { id: "solo-semaine", name: "SOLO Semaine", rythme: "SOLO", dur: "Semaine", perDay: 1, days: 6, pct: 8, sleeve: "#d2ea6c", premium: true, postpone: 2 },
+  { id: "duo-semaine", name: "DUO Semaine", rythme: "DUO", dur: "Semaine", perDay: 2, days: 6, pct: 10, sleeve: "#8fc1d9", premium: false, postpone: 2 },
+  { id: "athlete-semaine", name: "ATHLÈTE Semaine", rythme: "ATHLÈTE", dur: "Semaine", perDay: 3, days: 6, pct: 10, sleeve: "#ffc93c", premium: false, postpone: 2 },
+  { id: "solo-mois", name: "SOLO Mois", rythme: "SOLO", dur: "Mois", perDay: 1, days: 24, pct: 12, sleeve: "#f2809f", premium: false, postpone: 8 },
+  { id: "duo-mois", name: "DUO Mois", rythme: "DUO", dur: "Mois", perDay: 2, days: 24, pct: 12, sleeve: "#f6a04d", premium: false, postpone: 8 },
+  { id: "athlete-mois", name: "ATHLÈTE Mois", rythme: "ATHLÈTE", dur: "Mois", perDay: 3, days: 24, pct: 12, sleeve: "#e8452c", premium: false, postpone: 8 },
+];
+const FORFAIT_PREMIUM = ["creamy-steak-signature"]; // only in a plan with premium: true
+const FORFAIT_DRINKS = ["strawberry-vanilla", "power-shake"]; // the shakes count as a meal; juices and branded drinks do not
+const FORFAIT_SLOTS = [{ id: "midi", label: "Midi", hours: "12:00 – 14:00" }, { id: "soir", label: "Soir", hours: "19:00 – 21:00" }];
+const FORFAIT_REST = [{ id: -1, label: "Aucun (tous les jours)" }, { id: 0, label: "Dimanche" }, { id: 1, label: "Lundi" }, { id: 2, label: "Mardi" }, { id: 3, label: "Mercredi" }, { id: 4, label: "Jeudi" }, { id: 5, label: "Vendredi" }, { id: 6, label: "Samedi" }];
+const FORFAIT_STATUS = { attente: "En attente de paiement", actif: "En cours", termine: "Terminé", annule: "Annulé" };
+const FORFAIT_CHANGE_HOUR = 22; // a day can be changed or postponed until 22:00 the evening before
+const FORFAIT_START_MAX = 14;   // the first day: from tomorrow to 14 days ahead
+const forfaitPlan = (id) => FORFAIT_PLANS.find((p) => p.id === id) || null;
+// V6.1: a forfait can be ordered when the section is shown and the admin has not set this forfait « indisponible »
+const forfaitOn = (m, id) => !!forfaitPlan(id) && m.settings.forfaits !== false && !(m.settings.forfaitsOff || []).includes(id);
+// may this product be chosen in this plan? (visible and in the right section; availability is checked separately)
+function forfaitAllowed(m, plan, p) {
+  if (!plan || !p || p.deleted) return false;
+  const cat = findCat(m, p.cat);
+  if (!cat) return false;
+  if ((cat.style === "drinks" || cat.id === "drinks") && !FORFAIT_DRINKS.includes(p.id)) return false;
+  if (FORFAIT_PREMIUM.includes(p.id) && !plan.premium) return false;
+  return true;
+}
+// the dishes offered in this plan, section by section (those sold out today included: shown greyed)
+function forfaitChoices(m, plan) {
+  return visibleCategories(m).map((c) => ({ cat: c, items: visibleProducts(m, c.id).filter((p) => forfaitAllowed(m, plan, p)) })).filter((x) => x.items.length);
+}
+const forfaitUnit = (price, pct) => Math.round(price * (100 - pct) / 100);
+// one dish of a forfait: { pid, opts } -> evaluation with the forfait price (never throws)
+function evalForfaitItem(m, plan, it) {
+  const e = evalProduct(m, { pid: it && it.pid, q: 1, opts: (it && it.opts) || {}, mods: {} });
+  if (e.product && !forfaitAllowed(m, plan, e.product)) e.errors.push(FORFAIT_PREMIUM.includes(e.product.id) ? "Ce plat est proposé seulement dans le forfait SOLO Semaine." : "Ce produit ne fait pas partie des forfaits.");
+  e.full = e.base + e.optPrice;
+  e.price = forfaitUnit(e.full, plan ? plan.pct : 0);
+  e.ok = !e.errors.length && !e.missing.length;
+  return e;
+}
+// the snapshot kept in the forfait and in the order of the day (same shape as an order line, at the forfait price)
+function priceForfaitItem(m, plan, it) {
+  const e = evalForfaitItem(m, plan, it);
+  if (e.errors.length) throw coreError(409, `« ${e.name} » : ${e.errors[0]}`);
+  if (e.missing.length) throw coreError(400, `« ${e.name} » : choisis ${e.missing.join(", ")}.`);
+  const s = priceItem(m, { pid: e.product.id, q: 1, opts: (it && it.opts) || {}, mods: {} });
+  return { ...s, p: e.price, full: e.full, pct: plan.pct, det: [...s.det, `Forfait −${plan.pct} % (au lieu de ${fmtDT(e.full)})`] };
+}
+// the whole forfait: days = [[{pid, opts}, …], …] (one list per day). Returns every total; never throws.
+function forfaitQuote(m, planId, days, fee) {
+  const plan = forfaitPlan(planId), res = { ok: false, errors: [], plan, meals: 0, days: [], full: 0, price: 0, discount: 0, delivery: 0, total: 0, saved: 0, perDay: 0 };
+  if (!plan) { res.errors.push("Forfait inconnu."); return res; }
+  const list = Array.isArray(days) ? days : [];
+  if (list.length !== plan.days) res.errors.push(`Ce forfait compte ${plan.days} jours.`);
+  list.slice(0, plan.days).forEach((d, i) => {
+    const its = Array.isArray(d) ? d : [];
+    if (its.length !== plan.perDay) res.errors.push(`Jour ${i + 1} : choisis ${plan.perDay} plat${plan.perDay > 1 ? "s" : ""}.`);
+    const ev = its.slice(0, plan.perDay).map((it) => evalForfaitItem(m, plan, it));
+    ev.forEach((e) => { e.errors.forEach((x) => res.errors.push(`Jour ${i + 1} · ${e.name} : ${x}`)); e.missing.forEach((g) => res.errors.push(`Jour ${i + 1} · ${e.name} : choisis ${g}.`)); });
+    const day = { items: ev, full: ev.reduce((s, e) => s + e.full, 0), price: ev.reduce((s, e) => s + e.price, 0) };
+    res.days.push(day); res.meals += ev.length; res.full += day.full; res.price += day.price;
+  });
+  res.errors = [...new Set(res.errors)];
+  res.discount = res.full - res.price;
+  res.delivery = (fee || 0) * plan.days;
+  res.total = res.price + res.delivery;
+  // what the customer saves against ordering each dish on its own (one delivery fee per dish)
+  res.saved = res.discount + (fee || 0) * Math.max(0, res.meals - plan.days);
+  res.perDay = plan.days ? Math.round(res.total / plan.days) : 0;
+  res.ok = !res.errors.length;
+  return res;
+}
+// ---- dates: "YYYY-MM-DD" strings in Tunis time (no daylight saving there)
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+function tunisParts(now) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: FORFAIT_TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(now)).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) % 24, minute: Number(p.minute) };
+}
+const tunisToday = (now) => tunisParts(now).date;
+function addDays(iso, n) { const [y, mo, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, mo - 1, d + n)).toISOString().slice(0, 10); }
+const weekday = (iso) => { const [y, mo, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, mo - 1, d)).getUTCDay(); };
+// the delivery dates: `count` days from `start`, skipping the rest day of the week (-1: none)
+function forfaitDates(start, count, rest = -1) {
+  const out = []; let d = start;
+  for (let guard = 0; out.length < count && guard < 400; guard++, d = addDays(d, 1)) if (weekday(d) !== rest) out.push(d);
+  return out;
+}
+const nextDate = (after, rest = -1) => forfaitDates(addDays(after, 1), 1, rest)[0];
+// can the customer still change (or postpone) the day of this date? until 22:00 the evening before
+function forfaitEditable(date, now) {
+  const t = tunisParts(now), tomorrow = addDays(t.date, 1);
+  return date > tomorrow || (date === tomorrow && t.hour < FORFAIT_CHANGE_HOUR);
+}
+function forfaitStartOk(start, now) {
+  const today = tunisToday(now);
+  return ISO.test(start) && start > today && start <= addDays(today, FORFAIT_START_MAX);
+}
+const DAYS_FR = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+const dateFR = (iso) => (ISO.test(iso || "") ? `${DAYS_FR[weekday(iso)]} ${iso.slice(8, 10)}/${iso.slice(5, 7)}` : "");
 /* CORE:END */
 
 export {
   CORE_VERSION, STATUSES, READY, statusOf, PAY_CASH, DEFAULT_ZONES, activeZones, findZone, hoursText, FALLBACK_IMG, MAX_SUP, DEFAULT_SUP, SECTION_STYLES, PATCHES, PATCH_IDS, applyPatches, defaultMenu, normalizeMenu, migrateMenu, upgradeV2, coreError, live, byOrder, fmtDT,
   findIng, findGroup, findCat, findProduct, imgOf, gramsOf, qtyTxt, lineInfo, recipeOf, hasSupplements, groupsOf, productState, packState, visibleCategories, visibleProducts,
   macrosOf, evalProduct, evalPack, evalItem, priceItem, itemDetails, orderSubtotal,
+  FORFAIT_TZ, FORFAIT_PLANS, forfaitOn, FORFAIT_PREMIUM, FORFAIT_DRINKS, FORFAIT_SLOTS, FORFAIT_REST, FORFAIT_STATUS, FORFAIT_CHANGE_HOUR, FORFAIT_START_MAX,
+  forfaitPlan, forfaitAllowed, forfaitChoices, forfaitUnit, evalForfaitItem, priceForfaitItem, forfaitQuote,
+  tunisParts, tunisToday, addDays, weekday, forfaitDates, nextDate, forfaitEditable, forfaitStartOk, dateFR,
 };

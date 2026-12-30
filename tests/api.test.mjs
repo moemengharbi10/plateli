@@ -60,14 +60,14 @@ test("order: prices computed by the server, options, supplements and sauce saved
     { pid: "creamy-carbonara", q: 2, opts: { cuisson: "huile" }, mods: { "jambon-fume": 1, "fromage-rape": 2 }, p: 1 },
   ], total: 1 } });
   assert.equal(r.status, 201, JSON.stringify(r.body));
-  // 24 + 17.1 + 2 × 16.9 + 2 delivery = 76.9 DT, whatever the browser claims (V4: +1 DT on the bowl)
-  assert.equal(r.body.total, 76900);
+  // 24 + 17.6 + 2 × 17.9 + 2 delivery = 79.4 DT, whatever the browser claims (prices of 30/12/2026)
+  assert.equal(r.body.total, 79400);
   orderId = r.body.id; orderTok = r.body.t;
   assert.ok((await call("/api/pulse")).body.o > before);
   const t = await call(`/api/track?id=${orderId}&t=${orderTok}`);
   assert.equal(t.status, 200); assert.equal(t.body.order.status, 0);
   const it = t.body.order.items;
-  assert.deepEqual(it.map((x) => x.p), [24000, 17100, 16900]);
+  assert.deepEqual(it.map((x) => x.p), [24000, 17600, 17900]);
   assert.deepEqual(it[0].opts.map((o) => `${o.g}:${o.c}`), ["Maïs ou houmous:Houmous", "Cuisson:Huile d'olive"]);
   assert.deepEqual(it[0].sauce, ["Sauce Chili"]);
   assert.deepEqual(it[0].mods.map((x) => x.txt), ["150 g + 75 g = 225 g", "130 g + 60 g = 190 g", "½ avocat + ¼ avocat = ¾ avocat"]);
@@ -112,12 +112,12 @@ test("admin menu: saved, cleaned, versioned; a hidden category blocks its produc
 
 test("admin price change applies to new orders only; old orders keep their price", async () => {
   const st = (await call("/api/state")).body;
-  const products = st.state.products.map((p) => (p.id === "creamy-carbonara" ? { ...p, price: 11900 } : p));
+  const products = st.state.products.map((p) => (p.id === "creamy-carbonara" ? { ...p, price: 12900 } : p));
   const r = await call("/api/state", { method: "PUT", auth: tok, data: { products, base: st.rev } });
   assert.equal(r.status, 200);
   const o = await call("/api/orders", { method: "POST", data: { ...customer, items: [{ pid: "creamy-carbonara", q: 1, opts: { cuisson: "huile" } }] } });
-  assert.equal(o.status, 201); assert.equal(o.body.total, 11900 + 2000);
-  assert.equal((await call(`/api/track?id=${orderId}&t=${orderTok}`)).body.order.items[2].p, 16900);
+  assert.equal(o.status, 201); assert.equal(o.body.total, 12900 + 2000);
+  assert.equal((await call(`/api/track?id=${orderId}&t=${orderTok}`)).body.order.items[2].p, 17900);
 });
 
 test("rate limit: one address cannot place unlimited orders or try unlimited passwords", async () => {

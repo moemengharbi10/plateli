@@ -84,7 +84,7 @@ test("V5 update: Beef Melt Bowl set to 17,000 DT (not added), hours 09:00 – 00
   assert.ok(await r.get(K.statePre("2026-12-v5")), "the menu before the update is kept for a rollback");
   // run again: nothing changes; a menu already at 17,000 DT stays at 17,000 DT
   assert.equal(C.migrateMenu(await r.get(K.state)).migrated, false);
-  assert.equal(C.findProduct(C.defaultMenu(), "beef-melt-bowl").price, 17000);
+  assert.equal(C.findProduct(C.defaultMenu(), "beef-melt-bowl").price, 17500); // a new menu: the price of 30/12/2026 (V6.1)
   const s = await call("/api/state");
   assert.equal(s.body.state.products.find((p) => p.id === "beef-melt-bowl").price, 17000);
   assert.equal(s.body.state.settings.zones.length, 8);

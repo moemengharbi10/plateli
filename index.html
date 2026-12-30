@@ -424,6 +424,59 @@ nav.links a{padding:10px 12px}
 .pack .row .price{font-size:20px;margin-right:auto}
 .pack s{color:var(--muted);font-size:14px;margin-left:6px}
 </style>
+<!-- ================================================================ V6 · FORFAITS (same card design as the packs) -->
+<style>
+.fzrules{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.fzrules span{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);font-size:14px;font-weight:600}
+.fzrules span b{color:var(--pri)}
+.pack .row .price small{font-size:13px;font-weight:500;color:var(--muted)}
+.fzfoot{font-size:13px;color:var(--muted);margin:18px 0 0;max-width:80ch}
+.drawer.fz .panel{width:min(640px,100%)}
+.fzhead{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center}
+.fzhead .sleeve{position:relative;inset:auto;left:auto;right:auto;top:auto;height:auto;padding:10px 12px;border-radius:12px;transform:rotate(-3deg)}
+.fzhead .sleeve b{font-size:32px}
+.fzhead p{margin:0;font-size:14px;color:var(--muted);line-height:1.5}.fzhead p b{color:var(--ink)}
+.fzsec{margin-top:20px}
+.fzsec h3{display:flex;align-items:center;gap:10px;font-size:22px;color:var(--pri);margin:0 0 8px}
+.fzsec h3 span{width:30px;height:30px;border-radius:50%;background:var(--pri);color:var(--onpri);display:grid;place-items:center;font:700 14px/1 var(--fb);flex:none}
+.fzgrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fzgrid2 label,.fzopt{display:grid;gap:4px;font-size:13.5px;font-weight:500}
+.fzsec select,.fzedit select,.fzgrid2 select{width:100%;min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);padding:0 12px;font-size:15px;color:var(--ink)}
+.fzslots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fzline{font-size:13.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}.fzline b{color:var(--ink)}
+.fzday{border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);padding:12px 14px;margin-top:10px}
+.fzday h4{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0;font-size:16px;font-family:var(--fb)}
+.fzday h4 small{font-size:12.5px;color:var(--muted);font-weight:500}
+.fzslot{display:grid;gap:6px;margin-top:10px}
+.fzslot.need select:first-of-type{border-color:var(--hot);box-shadow:0 0 0 3px color-mix(in srgb,var(--hot) 18%,transparent)}
+.fzn{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.fzopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fzopts select{min-height:40px;font-size:14px}
+.fzwarn{font-size:12.5px;color:var(--pri);font-weight:500}
+.fzsave{color:var(--pri)}.fzsave b{font-size:18px}
+.fzpick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 16px}
+.fzst.attente{background:#fff3d6;color:#7a4d00}.fzst.actif{background:var(--pri);color:var(--onpri)}.fzst.annule{background:#fdeae5;color:#a3301b}
+.fzbar{height:8px;border-radius:9px;background:var(--surface2);margin:16px 0 4px;overflow:hidden}.fzbar i{display:block;height:100%;background:var(--pri);border-radius:9px;transition:width .6s}
+.fzdays{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:0}
+.fzdays li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.fzdays li.ok .fzd b{color:var(--muted)}.fzdays li.now .fzd b{color:var(--pri)}
+.fzd{display:grid;gap:2px}.fzd b{font-size:15px}.fzd span{font-size:13.5px;color:var(--muted)}.fzdiff{font-size:12.5px;color:var(--pri);font-weight:600}
+.fzact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.fzedit{grid-column:1/-1;border-radius:16px;background:var(--surface2);padding:12px}
+.fzoff .tray{overflow:hidden}.fzoff .tray img{filter:grayscale(.9) opacity(.7)}.fzoff .sleeve{filter:grayscale(.55)}.fzoff h3,.fzoff>p{opacity:.7}
+.soldout.fz{font-size:12px;letter-spacing:.08em;right:-50px;padding:9px 56px}
+.atag.fzt{white-space:normal;height:auto;line-height:1.35;padding-top:3px;padding-bottom:3px;max-width:100%}
+@media(max-width:560px){.fzgrid2{grid-template-columns:1fr}.fzhead{grid-template-columns:100px minmax(0,1fr)}.fzdays li{grid-template-columns:1fr}.fzact{justify-content:flex-start}}
+</style>
+<section class="band" id="forfaits" hidden>
+  <div class="wrap">
+    <div class="head"><div><h2>Nos forfaits</h2><p class="muted">Tu manges PLATELI tous les jours ? Choisis 1, 2 ou 3 plats par jour, pour une semaine ou un mois, et compose ton menu avec les plats que tu veux. Plus tu prends de repas, plus tu économises.</p></div><a class="btn ghost sm" href="#forfait" id="fzMine">Mon forfait</a></div>
+    <div class="fzrules"><span><b>−8 %</b> de 6 à 11 repas</span><span><b>−10 %</b> de 12 à 23 repas</span><span><b>−12 %</b> à partir de 24 repas</span><span>Une seule livraison par jour, même avec 3 plats</span><span>Paiement avant le début du forfait</span></div>
+    <div class="packs" id="fzGrid"></div>
+    <p class="fzfoot" id="fzFoot"></p>
+  </div>
+</section>
+
 <section class="band" id="packs" hidden>
   <div class="wrap">
     <div class="head"><div><h2>Packs de la semaine</h2><p class="muted">Tes repas de la semaine, préparés et livrés en une fois dans nos boîtes. Pensé pour les athlètes, pratique pour tout le monde.</p></div></div>
@@ -506,6 +559,9 @@ footer .box a{color:#fff}
 </style>
 <section id="suiviView" class="band" hidden>
   <div class="wrap" id="suiviWrap"></div>
+</section>
+<section id="forfaitView" class="band" hidden>
+  <div class="wrap" id="forfaitWrap"></div>
 </section>
 
 <!-- ================================================================ CART -->
@@ -592,6 +648,14 @@ form.co .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     <div class="ph"><h2 id="czH">Personnalise</h2><button class="x" data-czclose aria-label="Fermer">×</button></div>
     <div class="pb" id="czBody"></div>
     <div class="sum" id="czSum"></div>
+  </div>
+</div>
+<div class="drawer fz" id="fzDrawer" aria-hidden="true">
+  <div class="veil" data-fzclose></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="fzH">
+    <div class="ph"><h2 id="fzH">Ton forfait</h2><button class="x" data-fzclose aria-label="Fermer">×</button></div>
+    <div class="pb" id="fzBody"></div>
+    <div class="sum" id="fzSum"></div>
   </div>
 </div>
 <!-- ================================================================ TOAST -->
@@ -798,6 +862,17 @@ html[data-mode=dark] img.blend:not(#adminView img){mix-blend-mode:normal;-webkit
 .citem .err.sold{color:#c62f1c;font-weight:700}
 /* ===== V4 · admin: Disponibilité */
 .avsum{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}
+.fzav .fztree{list-style:none;margin:0;padding:0 0 0 26px;position:relative}
+.fzav .fztree.top{margin-left:22px;padding-left:18px;border-left:2px solid var(--a-line)}
+.fzav .fztree:not(.top){border-left:2px solid var(--a-line);margin:6px 0 4px 10px;padding-left:18px;display:grid;gap:8px}
+.fzav .fzgrp{position:relative;padding-top:12px}
+.fzav .fzgrp::before,.fzav .fzleaf::before{content:"";position:absolute;left:-20px;width:16px;border-top:2px solid var(--a-line)}
+.fzav .fzgrp::before{top:23px}.fzav .fzleaf{position:relative}.fzav .fzleaf::before{top:50%}
+.fzav .fzgl{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--a-muted)}
+.fzav .avrow{grid-template-columns:52px minmax(0,1fr) auto}
+.fzav .avrow.muted{opacity:.55}
+.fzchip{width:52px;height:40px;border-radius:10px;display:grid;place-items:center;font:800 12.5px/1 Poppins,system-ui,sans-serif;color:#111;transform:rotate(-3deg);box-shadow:0 6px 10px -6px rgba(0,0,0,.4)}
+.fzchip.root{background:var(--a-ink);color:#fff;font-size:18px;transform:none}
 .avsec{margin-top:16px}.avsec h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:18px}
 .avlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
 .avrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;border-radius:18px;padding:10px 12px;box-shadow:inset 0 0 0 1.5px var(--a-line);background:#fff}
@@ -837,6 +912,7 @@ html[data-mode=dark] img.blend:not(#adminView img){mix-blend-mode:normal;-webkit
     <span class="logo">PLATELI</span>
     <button class="nv" data-at="overview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Vue d'ensemble</button>
     <button class="nv" data-at="orders"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Commandes<b class="nbadge" id="ordBadge" hidden></b></button>
+    <button class="nv" data-at="forfaits"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.5h3"/></svg>Forfaits<b class="nbadge" id="fzBadge" hidden>0</b></button>
     <button class="nv" data-at="avail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16.5 9"/></svg>Disponibilité<b class="nbadge" id="soldBadge" hidden></b></button>
     <button class="nv" data-at="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13h16a8 8 0 0 1-16 0z"/><path d="M8 9c0-2 2-2 2-4M13 9c0-2 2-2 2-4"/></svg>Menu</button>
     <button class="nv" data-at="notify"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Notifications &amp; Alertes</button>
@@ -1004,19 +1080,19 @@ const DEFAULT_PRODUCTS = [
     recipe: R([["riz-jaune", 150, SUP(75, 2)], ["laitue", 40], ["carottes-rapees", 40], ["poulet-grille", 130, SUP(60, 3.5)], ["tomate", 60], ["concombre", 50], ["avocat", 0.5, SUP(0.25, 2.5)], ["peperoncino", 5], ["sauce-chili", 20]]) }),
   PROD({ id: "golden-chicken-bowl", cat: "bowlita", order: 2, name: "Golden Chicken Bowl", tagline: "Golden • Savory • Protein", price: 15700, desc: "Riz blanc parfumé, pommes de terre croustillantes, légumes sautés (oignons, champignons, épinards, tomates cerises), poulet grillé et peperoncino. Servi avec la Sauce Chili.", groups: ["cuisson"], custom: true,
     recipe: R([["riz-blanc", 150, SUP(75, 2)], ["pommes-de-terre", 120, SUP(60, 1)], ["oignon", 30], ["champignons", 40], ["epinards", 50], ["tomates-cerises", 50], ["poulet-grille", 140, SUP(60, 3.5)], ["peperoncino", 5], ["sauce-chili", 20]]) }),
-  PROD({ id: "triple-egg-power-bowl", cat: "bowlita", order: 3, name: "Triple Egg Power Bowl", tagline: "Power • Energy • Protein", price: 14500, desc: "Riz au choix (blanc parfumé ou jaune oriental), pommes de terre croustillantes, légumes sautés (oignons, champignons, épinards, tomates cerises), trois œufs et peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
+  PROD({ id: "triple-egg-power-bowl", cat: "bowlita", order: 3, name: "Triple Egg Power Bowl", tagline: "Power • Energy • Protein", price: 15000, desc: "Riz au choix (blanc parfumé ou jaune oriental), pommes de terre croustillantes, légumes sautés (oignons, champignons, épinards, tomates cerises), trois œufs et peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
     recipe: R([["pommes-de-terre", 120, SUP(60, 1)], ["oignon", 30], ["champignons", 40], ["epinards", 50], ["tomates-cerises", 50], ["oeufs", 3, SUP(1, 0.8)], ["peperoncino", 5], ["sauce-chili", 20]]) }),
-  PROD({ id: "beef-melt-bowl", cat: "bowlita", order: 4, name: "Beef Melt Bowl", tagline: "Rich • Cheesy • Satisfying", price: 17000, desc: "Riz au choix, patate douce, viande hachée, mozzarella ou gruyère, salade d'oignons et poivrons, peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "fromage", "cuisson"], custom: true,
+  PROD({ id: "beef-melt-bowl", cat: "bowlita", order: 4, name: "Beef Melt Bowl", tagline: "Rich • Cheesy • Satisfying", price: 17500, desc: "Riz au choix, patate douce, viande hachée, mozzarella ou gruyère, salade d'oignons et poivrons, peperoncino. Servi avec la Sauce Chili.", groups: ["riz", "fromage", "cuisson"], custom: true,
     recipe: R([["patate-douce", 200], ["viande-hachee", 120, SUP(50, 5)], ["oignon", 30], ["poivron", 40], ["peperoncino", 5], ["sauce-chili", 20]]) }),
-  PROD({ id: "earthy-balance-bowl", cat: "bowlita", order: 5, name: "Earthy Balance Bowl", tagline: "Balanced • Natural • Nourishing", price: 14000, desc: "Riz au choix, pommes de terre, deux œufs, carottes vapeur et lentilles. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
+  PROD({ id: "earthy-balance-bowl", cat: "bowlita", order: 5, name: "Earthy Balance Bowl", tagline: "Balanced • Natural • Nourishing", price: 14500, desc: "Riz au choix, pommes de terre, deux œufs, carottes vapeur et lentilles. Servi avec la Sauce Chili.", groups: ["riz", "cuisson"], custom: true,
     recipe: R([["pommes-de-terre", 120, SUP(60, 1)], ["oeufs", 2, SUP(1, 0.8)], ["carottes-vapeur", 80], ["lentilles", 100], ["sauce-chili", 20]]) }),
   PROD({ id: "creamy-steak-signature", cat: "bowlita", order: 6, name: "Creamy Steak Signature", tagline: "Creamy • Gourmet • Comfort", price: 23000, desc: "Purée de pommes de terre, chou-fleur pané, steak à la crème. Servi avec la Sauce Chili.", groups: ["cuisson"], custom: true,
     recipe: R([["puree", 200, SUP(75, 3)], ["chou-fleur-pane", 120], ["steak-creme", 150, SUP(50, 5)], ["sauce-chili", 20]]) }),
-  PROD({ id: "classic-caesar", cat: "slayta", order: 1, name: "The Classic Caesar", price: 13000, desc: "Laitue, croûtons, poulet grillé, sauce César, roquette, tomates cerises. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
+  PROD({ id: "classic-caesar", cat: "slayta", order: 1, name: "The Classic Caesar", price: 13500, desc: "Laitue, croûtons, poulet grillé, sauce César, roquette, tomates cerises. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
     recipe: R([["laitue", 80, SUP(40, 0.5)], ["croutons", 25], ["poulet-grille", 120, SUP(60, 3.5)], ["sauce-cesar", 30], ["roquette", 15], ["tomates-cerises", 50], ["sauce-motard", 20]]) }),
-  PROD({ id: "mediterranean-pasta-bowl", cat: "slayta", order: 2, name: "Mediterranean Pasta Bowl", price: 14000, desc: "Poivron, oignon, un œuf, persil, coriandre, olives, thon, pâtes, vinaigrette. Servi avec la Sauce Motard.", custom: true,
+  PROD({ id: "mediterranean-pasta-bowl", cat: "slayta", order: 2, name: "Mediterranean Pasta Bowl", price: 14700, desc: "Poivron, oignon, un œuf, persil, coriandre, olives, thon, pâtes, vinaigrette. Servi avec la Sauce Motard.", custom: true,
     recipe: R([["poivron", 40], ["oignon", 20], ["oeufs", 1, SUP(1, 0.8)], ["persil", 5], ["coriandre", 5], ["olives", 25], ["thon", 80, SUP(40, 1.5)], ["pates", 150], ["vinaigrette", 20], ["sauce-motard", 20]]) }),
-  PROD({ id: "plateli-signature-salade", cat: "slayta", order: 3, name: "Plateli Signature Salade", price: 15200, desc: "Laitue, boulgour, œufs pochés, poulet grillé, carottes râpées, chou rouge, tomates cerises, maïs. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
+  PROD({ id: "plateli-signature-salade", cat: "slayta", order: 3, name: "Plateli Signature Salade", price: 15700, desc: "Laitue, boulgour, œufs pochés, poulet grillé, carottes râpées, chou rouge, tomates cerises, maïs. Servie avec la Sauce Motard.", groups: ["cuisson"], custom: true,
     recipe: R([["laitue", 60, SUP(40, 0.5)], ["boulgour", 120], ["oeufs-poches", 2, SUP(1, 0.8)], ["poulet-grille", 120, SUP(60, 3.5)], ["carottes-rapees", 40], ["chou-rouge", 30], ["tomates-cerises", 50], ["mais", 40], ["sauce-motard", 20]]) }),
   PROD({ id: "smoky-chicken-toast", cat: "toasts", order: 1, name: "Smoky Chicken Toast", price: 16000, photo: "img/p/smoky-chicken-toast-photo.webp", desc: "Sauce fait maison, roquette, poulet fumé, œufs pochés, ½ avocat.", groups: ["pain", "cuisson"], custom: true,
     recipe: R([["sauce-maison", 20], ["roquette", 15], ["poulet-fume", 80, SUP(40, 3.5)], ["oeufs-poches", 2, SUP(1, 0.8)], ["avocat", 0.5, SUP(0.25, 2.5)]]) }),
@@ -1028,7 +1104,7 @@ const DEFAULT_PRODUCTS = [
     recipe: R([["sauce-maison", 20], ["oeufs-poches", 2, SUP(1, 0.8)], ["thon", 60, SUP(40, 1.5)], ["tomates-cerises", 40], ["concombre", 40], ["champignons", 40]]) }),
   PROD({ id: "italian-classic", cat: "pates", order: 1, name: "Italian Classic", price: 14800, desc: "La bolognaise : pâtes, viande hachée, sauce tomate fraîche.", groups: ["cuisson"], custom: true,
     recipe: R([["pates", 200], ["viande-hachee", 100, SUP(50, 5)], ["sauce-tomate", 100]]) }),
-  PROD({ id: "creamy-carbonara", cat: "pates", order: 2, name: "Creamy Carbonara", price: 10900, desc: "Pâtes, sauce blanche, jambon fumé, fromage râpé.", groups: ["cuisson"], custom: true,
+  PROD({ id: "creamy-carbonara", cat: "pates", order: 2, name: "Creamy Carbonara", price: 11900, desc: "Pâtes, sauce blanche, jambon fumé, fromage râpé.", groups: ["cuisson"], custom: true,
     recipe: R([["pates", 200], ["sauce-blanche", 100], ["jambon-fume", 60, SUP(30, 1)], ["fromage-rape", 60, SUP(30, 2.5)]]) }),
   PROD({ id: "mushroom-velvet", cat: "pates", order: 3, name: "Mushroom Velvet Pasta", price: 16500, desc: "Pâtes, sauce blanche ou rosée au choix, poulet grillé, champignons, basilic frais.", groups: ["sauce-pates", "cuisson"], custom: true,
     recipe: R([["pates", 200], ["poulet-grille", 100, SUP(60, 3.5)], ["champignons", 60], ["basilic", 3]]) }),
@@ -1056,7 +1132,7 @@ const DEFAULT_ZONES = [
   ZONE("aouina", "Aouina"), ZONE("le-kram", "Le Kram"), ZONE("hay-el-wahat", "Hay El Wahat"), ZONE("ain-zaghouan", "Ain Zaghouan"),
   ZONE("jardins-de-carthage", "Jardins de Carthage / Grand Jardin Carthage"), ZONE("la-marsa", "La Marsa"), ZONE("bhar-lazrag", "Bhar Lazrag"), ZONE("gammarth", "Gammarth"),
 ];
-const DEFAULT_SETTINGS = { fee: 2000, hours: "Tous les jours, 09:00 – 00:00", open: "09:00", close: "00:00", days: "Ouvert tous les jours", zones: DEFAULT_ZONES };
+const DEFAULT_SETTINGS = { fee: 2000, hours: "Tous les jours, 09:00 – 00:00", open: "09:00", close: "00:00", days: "Ouvert tous les jours", zones: DEFAULT_ZONES, forfaits: true, forfaitsOff: [] };
 const hoursText = (s) => `${s.days === "Ouvert tous les jours" ? "Tous les jours" : s.days}, ${s.open} – ${s.close}`;
 // ---------------------------------------------------------------- one-time updates of a saved menu
 // Each update runs once on the menu kept in the database; its id is then remembered in menu.patches, so it is
@@ -1070,12 +1146,16 @@ const PATCHES = [
   { id: "2026-12-v5", note: "Beef Melt Bowl à 17,000 DT · horaires 09:00 – 00:00 tous les jours · 8 zones de livraison", run(m) {
     const p = (m.products || []).find((x) => x.id === "beef-melt-bowl" && !x.deleted);
     if (p) p.price = 17000;
-    const s = (m.settings = { ...(m.settings || {}) });
-    Object.assign(s, { open: "09:00", close: "00:00", days: "Ouvert tous les jours" });
-    s.hours = hoursText(s);
-    if (!Array.isArray(s.zones) || !s.zones.length) s.zones = JSON.parse(JSON.stringify(DEFAULT_ZONES));
+    v5Settings(m);
   } },
 ];
+// V6.1: the prices of a new menu are those of the site on 30/12/2026 (set from the admin, no update of the saved menu)
+function v5Settings(m) {
+  const s = (m.settings = { ...(m.settings || {}) });
+  Object.assign(s, { open: "09:00", close: "00:00", days: "Ouvert tous les jours" });
+  s.hours = hoursText(s);
+  if (!Array.isArray(s.zones) || !s.zones.length) s.zones = JSON.parse(JSON.stringify(DEFAULT_ZONES));
+}
 function v4Photos(m) {
   const img = { "fresh-glow-bowl": "img/p/fresh-glow-bowl-v4.webp", "tiramisu-dream": "img/p/tiramisu-dream-v4.webp" };
   for (const p of m.products || []) if (img[p.id]) { p.image = img[p.id]; p.blend = true; }
@@ -1182,7 +1262,10 @@ function normalizeMenu(input, opts = {}) {
   const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
   out.settings = { fee: int(s.fee, 0, 50000, DEFAULT_SETTINGS.fee), hours: str(s.hours, 120) || DEFAULT_SETTINGS.hours,
     open: HM.test(s.open) ? s.open : DEFAULT_SETTINGS.open, close: HM.test(s.close) ? s.close : DEFAULT_SETTINGS.close, days: str(s.days, 40) || DEFAULT_SETTINGS.days,
-    zones: Array.isArray(s.zones) ? cleanZones(s.zones) : JSON.parse(JSON.stringify(DEFAULT_ZONES)) };
+    zones: Array.isArray(s.zones) ? cleanZones(s.zones) : JSON.parse(JSON.stringify(DEFAULT_ZONES)),
+    forfaits: bool(s.forfaits, true), // V6: the forfaits section shown on the site (the owner can hide it)
+    // V6.1: the forfaits set « indisponible » one by one from the admin (Disponibilité)
+    forfaitsOff: arr(s.forfaitsOff).filter((x, i, a) => typeof x === "string" && FORFAIT_PLANS.some((p) => p.id === x) && a.indexOf(x) === i) };
   // the opening hours were set as two times (V5): the text shown in the footer follows them
   if (HM.test(s.open) && HM.test(s.close)) out.settings.hours = hoursText(out.settings);
   out.patches = [...new Set(arr(m.patches).map((x) => str(x, 40)).filter((x) => /^[\w-]{1,40}$/.test(x)))].slice(0, 50);
@@ -1211,8 +1294,8 @@ function migrateMenu(st, opts = {}) {
     return ran.length ? { menu: normalizeMenu(menu, opts), migrated: true, from: 3, patches: ran } : { menu, migrated: false };
   }
   // the V2 upgrade takes the prices and photos of the defaults, which already include every update
-  // (the V5 update only sets values, so it is run as well: hours, zones and the 17,000 DT of the Beef Melt Bowl)
-  if (st && st.v === 2 && Array.isArray(st.products)) { const m2 = v4Photos(upgradeV2(st)); PATCHES.find((x) => x.id === "2026-12-v5").run(m2); return { menu: normalizeMenu({ ...m2, patches: PATCH_IDS }, opts), migrated: true, from: 2 }; }
+  // (and the settings of the V5 update: hours and zones; the prices of the defaults are the current ones)
+  if (st && st.v === 2 && Array.isArray(st.products)) { const m2 = v4Photos(upgradeV2(st)); v5Settings(m2); return { menu: normalizeMenu({ ...m2, patches: PATCH_IDS }, opts), migrated: true, from: 2 }; }
   const m = defaultMenu();
   if (st && st.settings) { if (Number.isInteger(st.settings.fee)) m.settings.fee = st.settings.fee; }
   return { menu: normalizeMenu(m, opts), migrated: true, from: 1 };
@@ -1429,6 +1512,113 @@ function itemDetails(it) {
   return [];
 }
 const orderSubtotal = (o) => (o.items || []).reduce((s, it) => s + (it.p || 0) * (it.q || 0), 0);
+
+// ---------------------------------------------------------------- V6 · forfaits (subscriptions)
+// A forfait: N dishes a day for 6 days (Semaine) or 24 days (Mois), chosen by the customer, paid in cash BEFORE it
+// starts. The discount applies to every dish from the first (8, 10 or 12 %); every dish of a day arrives in ONE
+// delivery (the delivery fee is paid once per day, even with 3 dishes). Supplements are not part of a forfait.
+// The Creamy Steak Signature can be chosen only in SOLO Semaine (premium: true).
+const FORFAIT_TZ = "Africa/Tunis";
+const FORFAIT_PLANS = [
+  { id: "solo-semaine", name: "SOLO Semaine", rythme: "SOLO", dur: "Semaine", perDay: 1, days: 6, pct: 8, sleeve: "#d2ea6c", premium: true, postpone: 2 },
+  { id: "duo-semaine", name: "DUO Semaine", rythme: "DUO", dur: "Semaine", perDay: 2, days: 6, pct: 10, sleeve: "#8fc1d9", premium: false, postpone: 2 },
+  { id: "athlete-semaine", name: "ATHLÈTE Semaine", rythme: "ATHLÈTE", dur: "Semaine", perDay: 3, days: 6, pct: 10, sleeve: "#ffc93c", premium: false, postpone: 2 },
+  { id: "solo-mois", name: "SOLO Mois", rythme: "SOLO", dur: "Mois", perDay: 1, days: 24, pct: 12, sleeve: "#f2809f", premium: false, postpone: 8 },
+  { id: "duo-mois", name: "DUO Mois", rythme: "DUO", dur: "Mois", perDay: 2, days: 24, pct: 12, sleeve: "#f6a04d", premium: false, postpone: 8 },
+  { id: "athlete-mois", name: "ATHLÈTE Mois", rythme: "ATHLÈTE", dur: "Mois", perDay: 3, days: 24, pct: 12, sleeve: "#e8452c", premium: false, postpone: 8 },
+];
+const FORFAIT_PREMIUM = ["creamy-steak-signature"]; // only in a plan with premium: true
+const FORFAIT_DRINKS = ["strawberry-vanilla", "power-shake"]; // the shakes count as a meal; juices and branded drinks do not
+const FORFAIT_SLOTS = [{ id: "midi", label: "Midi", hours: "12:00 – 14:00" }, { id: "soir", label: "Soir", hours: "19:00 – 21:00" }];
+const FORFAIT_REST = [{ id: -1, label: "Aucun (tous les jours)" }, { id: 0, label: "Dimanche" }, { id: 1, label: "Lundi" }, { id: 2, label: "Mardi" }, { id: 3, label: "Mercredi" }, { id: 4, label: "Jeudi" }, { id: 5, label: "Vendredi" }, { id: 6, label: "Samedi" }];
+const FORFAIT_STATUS = { attente: "En attente de paiement", actif: "En cours", termine: "Terminé", annule: "Annulé" };
+const FORFAIT_CHANGE_HOUR = 22; // a day can be changed or postponed until 22:00 the evening before
+const FORFAIT_START_MAX = 14;   // the first day: from tomorrow to 14 days ahead
+const forfaitPlan = (id) => FORFAIT_PLANS.find((p) => p.id === id) || null;
+// V6.1: a forfait can be ordered when the section is shown and the admin has not set this forfait « indisponible »
+const forfaitOn = (m, id) => !!forfaitPlan(id) && m.settings.forfaits !== false && !(m.settings.forfaitsOff || []).includes(id);
+// may this product be chosen in this plan? (visible and in the right section; availability is checked separately)
+function forfaitAllowed(m, plan, p) {
+  if (!plan || !p || p.deleted) return false;
+  const cat = findCat(m, p.cat);
+  if (!cat) return false;
+  if ((cat.style === "drinks" || cat.id === "drinks") && !FORFAIT_DRINKS.includes(p.id)) return false;
+  if (FORFAIT_PREMIUM.includes(p.id) && !plan.premium) return false;
+  return true;
+}
+// the dishes offered in this plan, section by section (those sold out today included: shown greyed)
+function forfaitChoices(m, plan) {
+  return visibleCategories(m).map((c) => ({ cat: c, items: visibleProducts(m, c.id).filter((p) => forfaitAllowed(m, plan, p)) })).filter((x) => x.items.length);
+}
+const forfaitUnit = (price, pct) => Math.round(price * (100 - pct) / 100);
+// one dish of a forfait: { pid, opts } -> evaluation with the forfait price (never throws)
+function evalForfaitItem(m, plan, it) {
+  const e = evalProduct(m, { pid: it && it.pid, q: 1, opts: (it && it.opts) || {}, mods: {} });
+  if (e.product && !forfaitAllowed(m, plan, e.product)) e.errors.push(FORFAIT_PREMIUM.includes(e.product.id) ? "Ce plat est proposé seulement dans le forfait SOLO Semaine." : "Ce produit ne fait pas partie des forfaits.");
+  e.full = e.base + e.optPrice;
+  e.price = forfaitUnit(e.full, plan ? plan.pct : 0);
+  e.ok = !e.errors.length && !e.missing.length;
+  return e;
+}
+// the snapshot kept in the forfait and in the order of the day (same shape as an order line, at the forfait price)
+function priceForfaitItem(m, plan, it) {
+  const e = evalForfaitItem(m, plan, it);
+  if (e.errors.length) throw coreError(409, `« ${e.name} » : ${e.errors[0]}`);
+  if (e.missing.length) throw coreError(400, `« ${e.name} » : choisis ${e.missing.join(", ")}.`);
+  const s = priceItem(m, { pid: e.product.id, q: 1, opts: (it && it.opts) || {}, mods: {} });
+  return { ...s, p: e.price, full: e.full, pct: plan.pct, det: [...s.det, `Forfait −${plan.pct} % (au lieu de ${fmtDT(e.full)})`] };
+}
+// the whole forfait: days = [[{pid, opts}, …], …] (one list per day). Returns every total; never throws.
+function forfaitQuote(m, planId, days, fee) {
+  const plan = forfaitPlan(planId), res = { ok: false, errors: [], plan, meals: 0, days: [], full: 0, price: 0, discount: 0, delivery: 0, total: 0, saved: 0, perDay: 0 };
+  if (!plan) { res.errors.push("Forfait inconnu."); return res; }
+  const list = Array.isArray(days) ? days : [];
+  if (list.length !== plan.days) res.errors.push(`Ce forfait compte ${plan.days} jours.`);
+  list.slice(0, plan.days).forEach((d, i) => {
+    const its = Array.isArray(d) ? d : [];
+    if (its.length !== plan.perDay) res.errors.push(`Jour ${i + 1} : choisis ${plan.perDay} plat${plan.perDay > 1 ? "s" : ""}.`);
+    const ev = its.slice(0, plan.perDay).map((it) => evalForfaitItem(m, plan, it));
+    ev.forEach((e) => { e.errors.forEach((x) => res.errors.push(`Jour ${i + 1} · ${e.name} : ${x}`)); e.missing.forEach((g) => res.errors.push(`Jour ${i + 1} · ${e.name} : choisis ${g}.`)); });
+    const day = { items: ev, full: ev.reduce((s, e) => s + e.full, 0), price: ev.reduce((s, e) => s + e.price, 0) };
+    res.days.push(day); res.meals += ev.length; res.full += day.full; res.price += day.price;
+  });
+  res.errors = [...new Set(res.errors)];
+  res.discount = res.full - res.price;
+  res.delivery = (fee || 0) * plan.days;
+  res.total = res.price + res.delivery;
+  // what the customer saves against ordering each dish on its own (one delivery fee per dish)
+  res.saved = res.discount + (fee || 0) * Math.max(0, res.meals - plan.days);
+  res.perDay = plan.days ? Math.round(res.total / plan.days) : 0;
+  res.ok = !res.errors.length;
+  return res;
+}
+// ---- dates: "YYYY-MM-DD" strings in Tunis time (no daylight saving there)
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+function tunisParts(now) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: FORFAIT_TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(now)).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) % 24, minute: Number(p.minute) };
+}
+const tunisToday = (now) => tunisParts(now).date;
+function addDays(iso, n) { const [y, mo, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, mo - 1, d + n)).toISOString().slice(0, 10); }
+const weekday = (iso) => { const [y, mo, d] = iso.split("-").map(Number); return new Date(Date.UTC(y, mo - 1, d)).getUTCDay(); };
+// the delivery dates: `count` days from `start`, skipping the rest day of the week (-1: none)
+function forfaitDates(start, count, rest = -1) {
+  const out = []; let d = start;
+  for (let guard = 0; out.length < count && guard < 400; guard++, d = addDays(d, 1)) if (weekday(d) !== rest) out.push(d);
+  return out;
+}
+const nextDate = (after, rest = -1) => forfaitDates(addDays(after, 1), 1, rest)[0];
+// can the customer still change (or postpone) the day of this date? until 22:00 the evening before
+function forfaitEditable(date, now) {
+  const t = tunisParts(now), tomorrow = addDays(t.date, 1);
+  return date > tomorrow || (date === tomorrow && t.hour < FORFAIT_CHANGE_HOUR);
+}
+function forfaitStartOk(start, now) {
+  const today = tunisToday(now);
+  return ISO.test(start) && start > today && start <= addDays(today, FORFAIT_START_MAX);
+}
+const DAYS_FR = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+const dateFR = (iso) => (ISO.test(iso || "") ? `${DAYS_FR[weekday(iso)]} ${iso.slice(8, 10)}/${iso.slice(5, 7)}` : "");
 /* CORE:END */
 
 // ================================================================ utils
@@ -1572,7 +1762,7 @@ function renderNav() {
   const { before, after } = catGroups();
   const hasPacks = visiblePacks().length > 0;
   const link = (a, n) => `<a href="#${esc(a)}" data-nav="${esc(a)}">${esc(n)}</a>`;
-  $("#nav").innerHTML = [...before.map((c) => link(c.anchor, c.nav || c.name)), link("compose", "Personnalise"), hasPacks ? link("packs", "Packs") : "", ...after.map((c) => link(c.anchor, c.nav || c.name)), link("suivi", "Suivi")].join("");
+  $("#nav").innerHTML = [...before.map((c) => link(c.anchor, c.nav || c.name)), fzOn() ? link("forfaits", "Forfaits") : "", hasPacks ? link("packs", "Packs") : "", ...after.map((c) => link(c.anchor, c.nav || c.name)), link("suivi", "Suivi")].join("");
   const h = location.hash.slice(1); $$("nav.links a").forEach((a) => a.classList.toggle("on", a.dataset.nav === h));
 }
 // V4: a dish set ÉPUISÉ by the admin stays on the menu, greyed, with a ribbon and a button that cannot add it
@@ -1662,7 +1852,7 @@ function renderSections() {
   const { before, after } = catGroups();
   $("#secA").innerHTML = before.map(secHTML).join("");
   $("#secB").innerHTML = after.map(secHTML).join("");
-  renderPacks(); renderNav();
+  renderPacks(); renderForfaits(); renderNav();
 }
 
 // ================================================================ hero
@@ -1981,8 +2171,9 @@ function paintSuivi(o, err = "") {
     <ol class="steps">${steps.map((s, i) => `<li class="${x ? "" : i < st || done ? "ok" : i === st ? "now" : ""}"><span class="dot">${!x && (i < st || done) ? "✓" : i + 1}</span><div><b>${esc(s.b)}${s.t ? ` <small class="tt">${esc(s.t)}</small>` : ""}</b><span>${esc(s.d)}</span></div></li>`).join("")}${x ? `<li class="now x"><span class="dot">×</span><div><b>Commande annulée</b><span>${esc(STATUSES[4].d)}</span></div></li>` : ""}</ol>
     <p class="muted" style="font-size:13px;margin:12px 0 0">${LIVE ? "Cette page se met à jour toute seule, sans recharger. Garde ton numéro : " + esc(o.id) + "." : "Démo : la commande avance seule toutes les 40 s, ou depuis l'espace admin."}</p>${notifBtn}</div>
     <div class="tcard"><h3 style="font-size:28px;color:var(--pri)">Ta commande</h3><ul class="lines">${o.items.map((c) => `<li><span>${c.q} × ${esc(c.n)}${itemDetails(c).map((d) => `<small>${esc(d)}</small>`).join("")}</span><span>${dt(c.p * c.q)}</span></li>`).join("")}
-      <li><span>Livraison</span><span>${dt(o.fee)}</span></li><li style="font-weight:700;font-size:18px;border:0"><span>Total</span><span>${dt(orderSubtotal(o) + o.fee)}</span></li></ul>
-      <p class="muted" style="font-size:14px">Paiement : ${esc(o.pay)}</p>${find}</div></div>`;
+      ${o.forfait ? `<li><span>Livraison</span><span>incluse</span></li><li style="font-weight:700;font-size:18px;border:0"><span>${o.total > 0 ? "À régler à la livraison" : "Déjà payé avec ton forfait"}</span><span>${o.total > 0 ? dt(o.total) : "✓"}</span></li></ul>
+      <p class="muted" style="font-size:14px">Forfait ${esc(o.forfait.id)} · jour ${o.forfait.n}/${o.forfait.of} · ${esc(o.forfait.slotText || "")}${o.total > 0 ? " · différence après un changement de plat" : ""}. <a href="#forfait">Voir mon forfait</a></p>` : `<li><span>Livraison</span><span>${dt(o.fee)}</span></li><li style="font-weight:700;font-size:18px;border:0"><span>Total</span><span>${dt(orderSubtotal(o) + o.fee)}</span></li></ul>
+      <p class="muted" style="font-size:14px">Paiement : ${esc(o.pay)}</p>`}${find}</div></div>`;
 }
 // the countdown moves on its own while the rider is on the way (no request: the estimate is already on the page)
 setInterval(() => { if (S.view === "suivi" && S.track && S.track.status === 2 && S.track.eta && !["findIn", "findPhone"].includes(document.activeElement?.id)) paintSuivi(S.track); }, 30000);
@@ -2053,6 +2244,7 @@ function pulseDelay() {
   const admin = S.view === "admin" && adminTok();
   if (document.hidden) return admin ? 10000 : 30000;
   if (admin) return 3000;
+  if (S.view === "forfait" && S.fzView && ["attente", "actif"].includes(S.fzView.status)) return 4000; // V6
   const tracking = S.mine.some((m) => (m.s === undefined || m.s < 3) && (!m.at || Date.now() - m.at < 12 * 3600e3));
   return tracking ? 4000 : 15000;
 }
@@ -2076,6 +2268,7 @@ function setLive(ok) { if (S.liveOk === ok) return; S.liveOk = ok; const el = $(
 async function ordersChanged() {
   if (S.view === "admin" && adminTok()) { if (await loadOrders()) afterOrders(false); }
   checkMine();
+  if (S.view === "forfait" && S.fzView && !S.fzEdit && !["fzFindIn", "fzFindPhone"].includes(document.activeElement?.id)) renderFzPage(); // V6
 }
 
 // ================================================================ admin: orders data + notifications
@@ -2123,6 +2316,7 @@ function afterOrders(first) {
   }
   if (S.view === "admin" && ["overview", "orders"].includes(S.at)) { if (adminBusy()) S.dirtyAdmin = true; else renderAdmin(); }
   renderNotes();
+  if (LIVE && S.view === "admin" && adminTok()) refreshForfaitsAdmin(); // V6: the forfaits change with the orders revision
 }
 const shownNotes = new Set();
 function renderNotes() {
@@ -2130,7 +2324,7 @@ function renderNotes() {
   const inAdmin = S.view === "admin" && (!LIVE || adminTok());
   const list = inAdmin ? unseen().sort((a, b) => b.at - a.at).slice(0, 4) : [];
   const muted = inAdmin && S.sound && !soundReady() ? `<div class="anote" style="border-left-color:#1c4a6e" role="status"><b>Son des commandes en pause</b><div style="margin-top:4px">Le navigateur attend un geste : touchez « Activer le son » pour entendre les nouvelles commandes sur cet appareil.</div><div class="acts"><button class="abtn" data-sndon="1">Activer les notifications sonores</button></div></div>` : "";
-  box.innerHTML = muted + list.map((o) => `<div class="anote ${shownNotes.has(o.id) ? "" : "fresh"}" role="status"><b>Nouvelle commande · ${esc(o.id)}</b><div style="margin-top:4px"><b style="font-size:15px">${dt(o.total ?? orderSubtotal(o) + o.fee)}</b> · ${esc(o.name)} · ${hhmm(o.at)}</div>
+  box.innerHTML = muted + list.map((o) => `<div class="anote ${shownNotes.has(o.id) ? "" : "fresh"}" role="status"><b>Nouvelle commande · ${esc(o.id)}</b><div style="margin-top:4px"><b style="font-size:15px">${totalTxt(o)}</b> · ${esc(o.name)} · ${hhmm(o.at)}${o.forfait ? ` · ${esc(o.forfait.id)} jour ${o.forfait.n}/${o.forfait.of}` : ""}</div>
     <ul class="olines">${o.items.slice(0, 3).map((it) => `<li>${it.q} × ${esc(it.n)}${itemDetails(it).slice(0, 2).map((d) => `<span>${esc(d)}</span>`).join("")}</li>`).join("")}${o.items.length > 3 ? `<li>+ ${o.items.length - 3} autre(s)</li>` : ""}</ul>
     <div class="acts"><button class="abtn" data-odet="${esc(o.id)}">Voir</button><button class="abtn soft" data-oseen="${esc(o.id)}">OK</button></div></div>`).join("");
   list.forEach((o) => shownNotes.add(o.id));
@@ -2183,7 +2377,8 @@ function renderAdmin() {
   $("#pushBtn").hidden = typeof Notification === "undefined" || Notification.permission !== "default";
   const m = $("#amain");
   if (locked) { renderNotes(); return adminLogin(m); }
-  ({ overview: adminOverview, orders: adminOrders, avail: adminAvail, menu: adminMenu, notify: adminNotify, theme: adminTheme, settings: adminSettings })[S.at](m);
+  ({ overview: adminOverview, orders: adminOrders, forfaits: adminForfaits, avail: adminAvail, menu: adminMenu, notify: adminNotify, theme: adminTheme, settings: adminSettings })[S.at](m);
+  renderFzBadge();
   renderSoldBadge();
   renderNotes();
 }
@@ -2203,7 +2398,7 @@ function adminOverview(m) {
   const last = [...all].sort((a, b) => b.at - a.at).slice(0, 6);
   m.innerHTML = `<h1>Vue d'ensemble</h1><p class="sub">Aujourd'hui chez PLATELI. ${liveLine()}</p>
     <div class="kpis"><div class="kpi"><span>Commandes du jour</span><b>${valid.length}</b></div><div class="kpi"><span>Chiffre d'affaires (hors livraison)</span><b>${dt(rev)}</b></div><div class="kpi"><span>Panier moyen</span><b>${dt(valid.length ? rev / valid.length : 0)}</b></div><div class="kpi"><span>En cours</span><b style="color:#d4442a">${active}</b></div><div class="kpi"><span>Annulées aujourd'hui</span><b>${cancelled}</b></div></div>
-    <div class="two"><div class="apanel"><h3>Dernières commandes</h3><p class="hint">Touchez une commande pour voir le détail.</p>${last.map((o) => `<div class="hrow" data-odet="${esc(o.id)}"><b>${esc(o.id)}</b><span>${hhmm(o.at)}</span><span>${esc(o.name)}</span><b>${dt(o.total ?? orderSubtotal(o) + o.fee)}</b>${statusTag(stOf(o))}</div>`).join("") || "<p>Aucune commande pour l'instant.</p>"}</div>
+    <div class="two"><div class="apanel"><h3>Dernières commandes</h3><p class="hint">Touchez une commande pour voir le détail.</p>${last.map((o) => `<div class="hrow" data-odet="${esc(o.id)}"><b>${esc(o.id)}</b><span>${hhmm(o.at)}</span><span>${esc(o.name)}</span><b>${totalTxt(o)}</b>${statusTag(stOf(o))}</div>`).join("") || "<p>Aucune commande pour l'instant.</p>"}</div>
     <div class="apanel"><h3>Les plus commandés</h3><p class="hint">Commandes annulées non comptées.</p><div class="bars">${top.map(([n, q]) => `<div><span>${esc(n)}</span><i style="width:${(q / mx) * 100}%"></i><b>${q}</b></div>`).join("") || "<p>Aucune commande.</p>"}</div></div></div>`;
 }
 function nextBtn(o, st) {
@@ -2218,7 +2413,7 @@ function ocCard(o) {
   return `<div class="oc"><div class="ohead"><b>${esc(o.id)}</b>${!o.seenAt && st === 0 ? `<span class="atag new">Nouvelle</span>` : ""}${st === 1 && o.readyAt ? `<span class="atag rdy">Prête · ${hhmm(o.readyAt)}</span>` : ""}${st === 2 ? etaTag(o) : ""}${o.archived ? `<span class="atag">Archivée</span>` : ""}<span style="margin-left:auto;color:#6f7f8a">${hhmm(o.at)}</span></div>
     ${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><br>${zoneLine(o)}${o.zone || o.geo ? "<br>" : ""}<span style="color:#6f7f8a">${esc(o.addr)}</span>
     <ul class="olines">${o.items.map((c) => `<li>${c.q} × ${esc(c.n)}${itemDetails(c).map((d) => `<span>${esc(d)}</span>`).join("")}</li>`).join("")}</ul>
-    ${o.note ? `<i>« ${esc(o.note)} »</i><br>` : ""}<b>${dt(o.total ?? orderSubtotal(o) + o.fee)}</b> · ${esc(o.pay)}
+    ${o.note ? `<i>« ${esc(o.note)} »</i><br>` : ""}${payTxt(o)}
     ${nextBtn(o, st)}
     <div class="mini"><button class="abtn soft" data-odet="${esc(o.id)}">Détails</button>${st < 3 ? `<button class="abtn soft" data-ocancel="${esc(o.id)}">Annuler</button>` : o.archived ? "" : `<button class="abtn soft" data-oarch="${esc(o.id)}">Archiver</button>`}</div></div>`;
 }
@@ -2232,7 +2427,7 @@ function adminOrders(m) {
     const q = S.hq.trim().toLowerCase();
     const list = all.filter((o) => (S.hs === "all" || String(stOf(o)) === S.hs || (S.hs === "arch" && o.archived)) && (!q || [o.id, o.name, o.phone].some((v) => String(v).toLowerCase().includes(q)))).sort((a, b) => b.at - a.at);
     body = `<div class="apanel"><div class="hfilters"><input class="ainput" id="hq" placeholder="Rechercher : n°, nom ou téléphone" value="${esc(S.hq)}"><select class="ainput" id="hs">${[["all", "Tous les statuts"], ...STATUSES.map((s) => [String(s.id), s.n]), ["arch", "Archivées"]].map(([v, n]) => `<option value="${v}" ${S.hs === v ? "selected" : ""}>${n}</option>`).join("")}</select></div>
-      <p class="hint">${list.length} commande(s) · les 300 plus récentes. Les commandes archivées restent ici.</p>${list.map((o) => `<div class="hrow" data-odet="${esc(o.id)}"><b>${esc(o.id)}</b><span>${dayTime(o.at)}</span><span>${esc(o.name)} · ${esc(o.phone)}</span><b>${dt(o.total ?? orderSubtotal(o) + o.fee)}</b><span>${statusTag(stOf(o), o)}${o.archived ? ` <span class="atag">Archivée</span>` : ""}</span></div>`).join("") || "<p>Aucune commande.</p>"}</div>`;
+      <p class="hint">${list.length} commande(s) · les 300 plus récentes. Les commandes archivées restent ici.</p>${list.map((o) => `<div class="hrow" data-odet="${esc(o.id)}"><b>${esc(o.id)}</b><span>${dayTime(o.at)}</span><span>${esc(o.name)} · ${esc(o.phone)}</span><b>${totalTxt(o)}</b><span>${statusTag(stOf(o), o)}${o.archived ? ` <span class="atag">Archivée</span>` : ""}</span></div>`).join("") || "<p>Aucune commande.</p>"}</div>`;
   }
   m.innerHTML = `<h1>Commandes</h1><p class="sub">Faites avancer chaque commande : le client voit l'étape en direct, sans recharger. ${liveLine()}</p>
     <div class="atabs">${[["board", "En cours"], ["cancelled", `Annulées (${cancelled.length})`], ["history", "Historique"]].map(([id, n]) => `<button aria-pressed="${tab === id}" data-ot="${id}">${n}</button>`).join("")}</div>${body}`;
@@ -2242,7 +2437,7 @@ function openOrder(id) {
   const st = stOf(o), dlg = $("#dlg"); dlg.className = "wide";
   dlg.innerHTML = `<div class="dh"><b style="font-size:18px">${esc(o.id)} · ${dayTime(o.at)}</b><button class="x" data-dlg-close aria-label="Fermer">×</button></div><div class="db">
     <div class="ogrid"><div><span class="lbl">Client</span><b>${esc(o.name)}</b><br><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><br>${zoneLine(o)}${o.zone || o.geo ? "<br>" : ""}${esc(o.addr)}</div>
-      <div><span class="lbl">Paiement</span>${esc(o.pay)}<br><span class="lbl" style="margin-top:8px">Statut</span>${statusTag(st, o)}${o.archived ? ` <span class="atag">Archivée</span>` : ""}
+      <div><span class="lbl">Paiement</span>${o.forfait ? payTxt(o) : esc(o.pay)}<br><span class="lbl" style="margin-top:8px">Statut</span>${statusTag(st, o)}${o.archived ? ` <span class="atag">Archivée</span>` : ""}
       ${st === 2 && o.eta ? `<br><span class="lbl" style="margin-top:8px">Livraison</span>Parti à ${hhmm(o.dispatchedAt)} · ${etaTag(o)}<br><span class="hint">${o.eta.src === "google" ? `Google Maps${o.eta.mode === "TWO_WHEELER" ? " (deux-roues)" : " (voiture)"}${o.eta.distanceM ? " · " + (o.eta.distanceM / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " km" : ""}` : "Estimation de l'équipe"}</span>` : ""}
       ${nextBtn(o, st) ? `<div style="margin-top:10px">${nextBtn(o, st)}</div>` : ""}</div></div>
     ${o.note ? `<p style="margin:0"><span class="lbl">Note</span>« ${esc(o.note)} »</p>` : ""}
@@ -2253,7 +2448,7 @@ function openOrder(id) {
       ${it.mods?.length ? `<p>${it.mods.map((x) => x.txt ? `${esc(x.n)} : ${esc(x.txt)} · ${x.cnt} supplément${x.cnt > 1 ? "s" : ""} (+${dt(x.price)})` : `${esc(x.n)} : ${x.base} g + ${x.add} g = ${x.total} g (+${dt(x.price)})`).join("<br>")}</p>` : ""}
       ${it.base !== undefined && (it.extras || it.optPrice) ? `<p class="hint" style="margin:4px 0 0">Prix de base ${dt(it.base)}${it.extras ? ` · ${it.mods?.some((x) => x.txt) ? "suppléments" : "portions en plus"} +${dt(it.extras)}` : ""}${it.optPrice ? ` · options +${dt(it.optPrice)}` : ""} = ${dt(it.p)} l'unité</p>` : ""}
       ${!it.opts && itemDetails(it).length ? `<p>${esc(itemDetails(it).join(" · "))}</p>` : ""}</div>`).join("")}</div>
-    <div class="ototal"><span>Sous-total ${dt(orderSubtotal(o))} · Livraison ${dt(o.fee)}</span><b>Total ${dt(orderSubtotal(o) + o.fee)}</b></div>
+    <div class="ototal">${o.forfait ? `<span>Jour ${o.forfait.n}/${o.forfait.of} du forfait ${esc(o.forfait.id)} · plats ${dt(orderSubtotal(o))} · livraison ${dt(o.fee)}, payés d'avance</span><b>${o.total > 0 ? `À encaisser ${dt(o.total)}` : "Rien à encaisser"}</b>` : `<span>Sous-total ${dt(orderSubtotal(o))} · Livraison ${dt(o.fee)}</span><b>Total ${dt(orderSubtotal(o) + o.fee)}</b>`}</div>
     ${o.history?.length ? `<p class="hint" style="margin:0">Historique : ${o.history.map((h) => `${esc(h.r ? READY.n : STATUSES[h.s]?.n || "?")} ${hhmm(h.at)}`).join(" → ")}</p>` : ""}
     <label>Corriger le statut à la main (en cas d'erreur)<select class="ainput" id="oSt">${STATUSES.map((s) => `<option value="${s.id}" ${s.id === st ? "selected" : ""}>${esc(s.n)}</option>`).join("")}</select></label>
     <div class="savebar" style="margin-top:0"><button class="abtn" data-osave="${esc(o.id)}">Enregistrer le statut</button>${st !== 4 ? `<button class="abtn soft" data-ocancel="${esc(o.id)}">Annuler la commande</button>` : ""}<button class="abtn soft" data-oarch="${esc(o.id)}" data-v="${o.archived ? "0" : "1"}">${o.archived ? "Remettre dans les commandes" : "Archiver"}</button></div></div>`;
@@ -2607,6 +2802,7 @@ function adminSettings(m) {
     <label style="display:grid;gap:4px;font-weight:500">Frais de livraison (DT)<input class="ainput" type="number" step="0.5" min="0" id="sFee" value="${s.fee / 1000}"></label>
     <div class="hrs"><label>Ouverture<input class="ainput" type="time" id="sOpen" value="${esc(s.open)}"></label><label>Fermeture<input class="ainput" type="time" id="sClose" value="${esc(s.close)}"></label><label style="flex:1 1 200px">Jours<input class="ainput" id="sDays" value="${esc(s.days)}" maxlength="40"></label></div>
     <p class="hint" style="margin:0">Affichés dans l'en-tête du site : « ${esc(s.open)} – ${esc(s.close)} | ${esc(s.days)} », et en bas de page. 00:00 = minuit. C'est une information pour les clients : les commandes ne sont pas bloquées en dehors de ces horaires.</p>
+    <label class="pillchk" style="justify-self:start"><input type="checkbox" id="sFz" ${s.forfaits !== false ? "checked" : ""}> Forfaits affichés sur le site (SOLO, DUO, ATHLÈTE · semaine ou mois)</label>
     <div class="savebar" style="margin-top:4px"><button class="abtn" id="saveSet">Enregistrer</button>${LIVE ? "" : `<button class="abtn soft" id="wipe">Effacer toutes les commandes (démo)</button>`}</div>
   </div>
   <div class="apanel" style="max-width:900px;display:grid;gap:12px;margin-top:16px">
@@ -2645,7 +2841,8 @@ function adminAvail(m) {
   const prods = mn.products.filter((p) => !p.deleted);
   const sold = prods.filter((p) => p.soldOut);
   m.innerHTML = `<h1>Disponibilité</h1><p class="sub">Touchez un plat pour le passer en <b style="color:#237a3b">DISPONIBLE</b> ou en <b style="color:#c62f1c">ÉPUISÉ</b>. C'est enregistré tout de suite ; le site client se met à jour en quelques secondes et un plat épuisé ne peut plus être commandé. ${liveLine()}</p>
-    <div class="avsum">${sold.length ? `<span class="nst err">${sold.length} plat${sold.length > 1 ? "s" : ""} épuisé${sold.length > 1 ? "s" : ""}</span><button class="abtn soft" data-avall="1" style="min-height:36px;font-size:13px">Tout remettre disponible</button>` : `<span class="nst ok">Tous les plats sont disponibles</span>`}</div>
+    ${fzAvailPanel()}
+    <div class="avsum" style="margin-top:16px">${sold.length ? `<span class="nst err">${sold.length} plat${sold.length > 1 ? "s" : ""} épuisé${sold.length > 1 ? "s" : ""}</span><button class="abtn soft" data-avall="1" style="min-height:36px;font-size:13px">Tout remettre disponible</button>` : `<span class="nst ok">Tous les plats sont disponibles</span>`}</div>
     ${cats.map((c) => { const list = prods.filter((p) => p.cat === c.id).sort(byOrder); if (!list.length) return ""; const n = list.filter((p) => p.soldOut).length;
       return `<div class="apanel avsec"><h3>${esc(c.name)}${n ? ` <span class="nst err">${n} épuisé${n > 1 ? "s" : ""}</span>` : ""}${live(c) ? "" : ` <span class="atag">Catégorie masquée</span>`}</h3><div class="avlist">${list.map(avRow).join("")}</div></div>`; }).join("")}`;
 }
@@ -2864,13 +3061,14 @@ new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes)
 // ================================================================ routing
 function route() {
   const h = location.hash.slice(1);
-  const admin = h === "admin", suivi = h === "suivi";
-  S.view = admin ? "admin" : suivi ? "suivi" : "site";
-  $("#adminView").hidden = !admin; $("#site").hidden = admin || suivi; $("#suiviView").hidden = !suivi; $("#hdr").hidden = admin;
+  const admin = h === "admin", suivi = h === "suivi", forfait = h === "forfait";
+  S.view = admin ? "admin" : suivi ? "suivi" : forfait ? "forfait" : "site";
+  $("#adminView").hidden = !admin; $("#site").hidden = admin || suivi || forfait; $("#suiviView").hidden = !suivi; $("#forfaitView").hidden = !forfait; $("#hdr").hidden = admin;
   document.body.style.overflow = admin ? "hidden" : "";
   $$("nav.links a").forEach((a) => a.classList.toggle("on", a.dataset.nav === h));
   $("#nav").classList.remove("open");
   if (suivi) { renderSuivi(); window.scrollTo(0, 0); }
+  if (forfait) { closeFz(); renderFzPage(); window.scrollTo(0, 0); }
   if (admin) {
     renderAdmin();
     const first = !S.adminLoaded;
@@ -2878,10 +3076,358 @@ function route() {
     else if (adminTok()) loadOrders().then((ok) => { if (ok) { afterOrders(first); S.adminLoaded = true; pushRefresh(); } });
     if (S.at === "notify") loadNotify();
   }
-  if (!admin && !suivi) { const el = h && document.getElementById(h); if (el) requestAnimationFrame(() => el.scrollIntoView()); }
+  if (!admin && !suivi && !forfait) { const el = h && document.getElementById(h); if (el) requestAnimationFrame(() => el.scrollIntoView()); }
   renderCartBadge(); renderNotes();
   if (LIVE) pulse();
 }
+
+// ================================================================ V6 · forfaits (subscriptions)
+// The customer chooses a forfait (cards in the same design as the packs), its first day, a day without delivery, the
+// time slot and the dishes of every day (Mois: a week repeated four times). Prices come from the shared core
+// (forfaitQuote), the same code the server uses. Paid in cash BEFORE it starts; one delivery a day, even with 3 dishes.
+const FZ_PICS = { "solo-semaine": ["creamy-steak-signature", "oriental-green-bowl"], "duo-semaine": ["golden-chicken-bowl", "plateli-signature-salade"], "athlete-semaine": ["golden-chicken-bowl", "power-shake"], "solo-mois": ["oriental-green-bowl", "mushroom-velvet"], "duo-mois": ["beef-melt-bowl", "classic-caesar"], "athlete-mois": ["triple-egg-power-bowl", "power-shake"] };
+S.myF = load("myF", []).filter((x) => x && /^F-\d+$/.test(x.id));
+S.fz = null; S.fzView = null; S.fzSel = null; S.fzEdit = null; S.forfaits = null; S.fzTab = "todo"; S.fzSeen = new Set(load("fzseen", []));
+const fzOn = () => M().settings.forfaits !== false;
+const fzToday = () => tunisToday(Date.now());
+const fzTemplate = (plan) => plan.days > 6; // Mois: a week of 6 days repeated 4 times
+const fzWire = (fz) => Array.from({ length: forfaitPlan(fz.plan).days }, (_, i) => fz.days[i % 6].map((x) => (x ? { pid: x.pid, opts: { ...x.opts } } : null)));
+const slotOf = (id) => FORFAIT_SLOTS.find((s) => s.id === id) || FORFAIT_SLOTS[0];
+function fzMainAvg(plan) {
+  const list = forfaitChoices(M(), plan).filter((x) => !["sweet", "drinks"].includes(x.cat.style)).flatMap((x) => x.items).filter((p) => p.price > 0);
+  return list.length ? list.reduce((s, p) => s + p.price, 0) / list.length : 0;
+}
+function renderForfaits() {
+  const on = fzOn(); $("#forfaits").hidden = !on; if (!on) return;
+  $("#fzGrid").innerHTML = FORFAIT_PLANS.map((pl) => {
+    const on = forfaitOn(M(), pl.id); // V6.1: set « indisponible » in the admin → shown, greyed, cannot be composed
+    const avg = fzMainAvg(pl), per = pl.perDay * forfaitUnit(avg, pl.pct) + fee(), normal = pl.perDay * (Math.round(avg) + fee()), meals = pl.perDay * pl.days;
+    const pics = (FZ_PICS[pl.id] || []).map(prodById).filter((p) => p && !p.deleted).slice(0, 2);
+    return `<article class="pack fzcard ${on ? "" : "fzoff"}">
+    <div class="tray">${on ? "" : `<span class="soldout fz" aria-hidden="true">INDISPONIBLE</span>`}<div class="box"><div class="cells">${pics.map((p) => `<span><img src="${esc(productImg(p))}" alt="" loading="lazy"></span>`).join("")}</div><div class="sleeve" style="background:${esc(pl.sleeve)}"><small>${esc(pl.rythme)} · ${esc(pl.dur)} · ${meals} repas</small><b>−${pl.pct} %</b></div></div></div>
+    <h3>${esc(pl.name)}</h3><p class="muted" style="margin:0;font-size:15px">${pl.perDay} plat${pl.perDay > 1 ? "s" : ""} par jour pendant ${pl.days} jours${pl.perDay > 1 ? ", livrés ensemble" : ""}. −${pl.pct} % sur chaque plat, dès le premier.${pl.premium ? " Le seul forfait avec le Creamy Steak Signature." : ""}</p>
+    <div class="row"><span class="price">≈ ${dt(per)}<small> / jour*</small>${normal > per ? `<s>${dt(normal)}</s>` : ""}</span>${on ? `<button class="btn sm" data-fzplan="${esc(pl.id)}">Composer mon forfait</button>` : `<button class="btn sm soldbtn" disabled aria-disabled="true" aria-label="${esc(pl.name)} : pas disponible pour le moment">Pas disponible pour le moment</button>`}</div></article>`;
+  }).join("");
+  if (S.fz && $("#fzDrawer")?.classList.contains("open")) renderFzSum(); // availability may have changed while composing
+  $("#fzFoot").textContent = `* Exemple avec le prix moyen des plats principaux du forfait, livraison comprise (${dt(fee())} par jour, une seule livraison même avec 3 plats). Ton prix exact dépend des plats que tu choisis : il s'affiche avant d'envoyer.`;
+}
+
+// ---------------------------------------------------------------- composing a forfait (side panel)
+function openFz(planId) {
+  const plan = forfaitPlan(planId); if (!plan) return;
+  if (!fzOn()) { toast("Les forfaits ne sont pas proposés en ce moment."); return; }
+  if (!forfaitOn(M(), planId)) { toast(`${plan.name} n'est pas disponible pour le moment.`); return; }
+  if (!S.fz || S.fz.plan !== planId) {
+    const me = load("me", {}), was = S.fz;
+    S.fz = { plan: planId, start: addDays(fzToday(), 1), rest: 0, slot: "midi", days: Array.from({ length: 6 }, () => Array.from({ length: plan.perDay }, () => null)), name: was?.name || me.name || "", phone: was?.phone || me.phone || "", addr: was?.addr || me.addr || "", zone: was?.zone || me.zone || "", note: was?.note || "", warn: false };
+  }
+  if (S.fz.start <= fzToday() || S.fz.start > addDays(fzToday(), FORFAIT_START_MAX)) S.fz.start = addDays(fzToday(), 1);
+  renderFz();
+  const d = $("#fzDrawer"); d.classList.add("open"); d.setAttribute("aria-hidden", "false"); $("#fzBody").scrollTop = 0;
+  setTimeout(() => $("#fzDrawer .x")?.focus(), 50);
+}
+function closeFz() { const d = $("#fzDrawer"); d.classList.remove("open"); d.setAttribute("aria-hidden", "true"); }
+function fzSelect(plan, it, attr, label) {
+  const groups = forfaitChoices(M(), plan);
+  return `<select ${attr} aria-label="${esc(label)}"><option value="">— Choisis un plat —</option>${groups.map((g) => `<optgroup label="${esc(g.cat.name)}">${g.items.map((p) => {
+    const ok = productState(M(), p).available;
+    return `<option value="${esc(p.id)}" ${it && it.pid === p.id ? "selected" : ""} ${ok || (it && it.pid === p.id) ? "" : "disabled"}>${esc(p.name)} · ${dt(forfaitUnit(p.price, plan.pct))}${ok ? "" : " — épuisé"}</option>`;
+  }).join("")}</optgroup>`).join("")}</select>`;
+}
+function fzOptSelects(plan, it, attrOf) {
+  const p = it && prodById(it.pid); if (!p) return "";
+  return groupsOf(M(), p).map((g) => `<label class="fzopt">${esc(g.name)}<select ${attrOf(g.id)}>${g.required ? "" : `<option value="">Sans</option>`}${g.choices.filter((c) => c.ok || it.opts[g.id] === c.id).map((c) => `<option value="${esc(c.id)}" ${it.opts[g.id] === c.id ? "selected" : ""}>${esc(c.label)}${c.price ? " (+" + dt(forfaitUnit(c.price, plan.pct)) + ")" : ""}</option>`).join("")}</select></label>`).join("");
+}
+const fzPick = (pid) => { const p = prodById(pid); return p ? { pid, opts: previewOpts(p) } : null; };
+const toastNote = (it, s) => (s > 0 && it && prodById(it.pid)?.cat === "toasts" ? `<small class="fzwarn">Livré en même temps que ton 1er plat : un toast se mange plutôt tout de suite.</small>` : "");
+function fzDayHTML(fz, plan, i, dates) {
+  const tpl = fzTemplate(plan), occ = tpl ? dates.filter((_, n) => n % 6 === i) : [dates[i]];
+  const title = tpl ? `Jour type ${i + 1}` : `Jour ${i + 1}`;
+  return `<div class="fzday"><h4><span>${title}</span><small>${esc(occ.map(dateFR).join(" · "))}</small></h4>
+    ${fz.days[i].map((it, s) => `<div class="fzslot ${fz.warn && !it ? "need" : ""}"><span class="fzn">Plat ${s + 1}</span>${fzSelect(plan, it, `data-fzsel="${i}|${s}"`, `${title}, plat ${s + 1}`)}${it ? `<div class="fzopts">${fzOptSelects(plan, it, (g) => `data-fzopt="${i}|${s}|${esc(g)}"`)}</div>` : ""}${toastNote(it, s)}</div>`).join("")}
+    ${i === 0 ? `<button class="chip" data-fzcopy="1" style="margin-top:10px">Copier ce jour sur les ${tpl ? "6 jours types" : "6 jours"}</button>` : ""}</div>`;
+}
+function renderFz() {
+  const fz = S.fz; if (!fz) return; const plan = forfaitPlan(fz.plan);
+  const dates = forfaitDates(fz.start, plan.days, fz.rest);
+  const starts = Array.from({ length: FORFAIT_START_MAX }, (_, n) => addDays(fzToday(), n + 1));
+  const zones = activeZones(M());
+  const keep = $("#fzBody").scrollTop;
+  $("#fzH").textContent = plan.name;
+  $("#fzBody").innerHTML = `<div class="fzhead"><div class="sleeve" style="background:${esc(plan.sleeve)}"><small>${esc(plan.rythme)} · ${esc(plan.dur)}</small><b>−${plan.pct} %</b></div>
+      <p>${plan.perDay} plat${plan.perDay > 1 ? "s" : ""} par jour · ${plan.days} jours · ${plan.perDay * plan.days} repas<br>−${plan.pct} % sur chaque plat · <b>une seule livraison par jour${plan.perDay > 1 ? `, même avec ${plan.perDay} plats` : ""}</b></p></div>
+    <section class="fzsec"><h3><span>1</span>Ton planning</h3>
+      <div class="fzgrid2"><label>Premier jour<select id="fzStart">${starts.map((d) => `<option value="${d}" ${d === fz.start ? "selected" : ""}>${dateFR(d)}</option>`).join("")}</select></label>
+      <label>Jour sans livraison<select id="fzRest">${FORFAIT_REST.map((r) => `<option value="${r.id}" ${r.id === fz.rest ? "selected" : ""}>${esc(r.label)}</option>`).join("")}</select></label></div>
+      <div class="fzslots" role="group" aria-label="Créneau de livraison">${FORFAIT_SLOTS.map((s) => `<button class="chip" aria-pressed="${fz.slot === s.id}" data-fzslot="${s.id}">${esc(s.label)} · ${esc(s.hours)}</button>`).join("")}</div>
+      <p class="fzline">Tes ${dates.length} livraisons : du <b>${dateFR(dates[0])}</b> au <b>${dateFR(dates[dates.length - 1])}</b>.</p></section>
+    <section class="fzsec"><h3><span>2</span>${fzTemplate(plan) ? "Ta semaine type" : "Tes plats"}</h3>
+      <p class="fzline">${fzTemplate(plan) ? "Compose 6 jours : ils se répètent 4 fois sur les 24 jours." : "Choisis tes plats pour chacun des 6 jours."} Bowls, salades, toasts, pâtes, sweets ou shakes : tu choisis ce que tu veux.${plan.premium ? " Le Creamy Steak Signature est inclus dans ce forfait." : ""} Tu pourras changer un jour jusqu'à ${FORFAIT_CHANGE_HOUR}h la veille, ou le reporter (${plan.postpone} reports possibles).</p>
+      ${fz.days.map((_, i) => fzDayHTML(fz, plan, i, dates)).join("")}</section>
+    <section class="fzsec"><h3><span>3</span>Tes coordonnées</h3>
+      <form class="co" id="fzForm" novalidate style="margin-top:4px">
+        <div class="two"><label>Nom<input id="fzName" autocomplete="name" value="${esc(fz.name)}" maxlength="80"></label><label>Téléphone<input id="fzPhone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(fz.phone)}" maxlength="30"></label></div>
+        <label>Zone de livraison<select id="fzZone"><option value="">— Choisis ta zone —</option>${zones.map((z) => `<option value="${esc(z.id)}" ${z.id === fz.zone ? "selected" : ""}>${esc(z.name)}</option>`).join("")}</select></label>
+        <label>Adresse<input id="fzAddr" autocomplete="street-address" value="${esc(fz.addr)}" maxlength="240" placeholder="Rue, immeuble, étage…"></label>
+        <label>Note (facultatif)<input id="fzNote" value="${esc(fz.note)}" maxlength="300" placeholder="Allergie, code d'entrée…"></label>
+      </form></section>
+    <div class="cash" style="margin-top:16px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/></svg><div><b>Paiement en espèces avant le début du forfait</b><span>Après ta demande, on t'appelle pour l'encaissement. Ton forfait démarre dès que le paiement est confirmé.</span></div></div>`;
+  $("#fzBody").scrollTop = keep;
+  renderFzSum();
+}
+function renderFzSum() {
+  const fz = S.fz; if (!fz) return; const plan = forfaitPlan(fz.plan);
+  const filled = fz.days.flat().filter(Boolean).length, need = 6 * plan.perDay;
+  const q = filled === need ? forfaitQuote(M(), plan.id, fzWire(fz), fee()) : null;
+  const avail = forfaitOn(M(), plan.id);
+  const send = avail ? `<button class="btn" style="width:100%;margin-top:8px" id="fzSend">Envoyer ma demande de forfait</button><p class="err" id="fzErr" role="alert"></p>`
+    : `<button class="btn soldbtn" style="width:100%;margin-top:8px" disabled aria-disabled="true">Pas disponible pour le moment</button><p class="err" role="alert">${esc(plan.name)} vient de passer indisponible : choisis un autre forfait.</p>`;
+  $("#fzSum").innerHTML = q && q.ok
+    ? `<p><span>${q.meals} repas · −${plan.pct} %</span><span><s class="muted" style="font-size:13px">${dt(q.full)}</s> ${dt(q.price)}</span></p>
+       <p><span>Livraison · ${plan.days} jours × ${dt(fee())}</span><span>${dt(q.delivery)}</span></p>
+       <p class="tot"><span>À payer avant le début</span><span>${dt(q.total)}</span></p>
+       <p class="fzsave"><span>Tu économises (par rapport à des commandes séparées)</span><b>${dt(q.saved)}</b></p>${send}`
+    : `<p><span>Plats choisis</span><span><b>${filled}</b> / ${need}</span></p>${q && !q.ok ? `<p class="err">${esc(q.errors[0])}</p>` : `<p class="muted" style="font-size:13px;margin:0">Le total s'affiche dès que tous les plats sont choisis.</p>`}${send}`;
+}
+async function submitFz() {
+  const fz = S.fz; if (!fz) return; const plan = forfaitPlan(fz.plan);
+  const err = (m) => { const e = $("#fzErr"); if (e) e.textContent = m; toast(m); };
+  if (fz.days.flat().some((x) => !x)) { fz.warn = true; renderFz(); $("#fzBody .fzslot.need")?.scrollIntoView({ block: "center" }); toast("Choisis tous les plats de tes jours."); return; }
+  const q = forfaitQuote(M(), plan.id, fzWire(fz), fee());
+  if (!q.ok) return err(q.errors[0]);
+  if (!forfaitOn(M(), plan.id)) return err(`${plan.name} n'est pas disponible pour le moment.`);
+  if (fz.name.trim().length < 2 || !fz.phone.trim() || fz.addr.trim().length < 5) { $("#fzName")?.scrollIntoView({ block: "center" }); return err("Renseigne ton nom, ton téléphone et ton adresse."); }
+  if (!fz.zone) return err("Choisis ta zone de livraison.");
+  if (!LIVE) return err("Démo : les forfaits s'envoient depuis le site en ligne.");
+  const btn = $("#fzSend"); btn.disabled = true; btn.textContent = "Envoi de ta demande…";
+  try {
+    const r = await api("/api/forfaits", { method: "POST", data: { plan: plan.id, start: fz.start, rest: fz.rest, slot: fz.slot, days: fzWire(fz), name: fz.name.trim(), phone: fz.phone.trim(), addr: fz.addr.trim(), zone: fz.zone, note: fz.note.trim() } });
+    S.myF = S.myF.filter((x) => x.id !== r.id); S.myF.push({ id: r.id, t: r.t }); save("myF", S.myF.slice(-10));
+    save("me", { ...load("me", {}), name: fz.name.trim(), phone: fz.phone.trim(), addr: fz.addr.trim(), zone: fz.zone });
+    S.fz = null; closeFz(); S.fzSel = r.id; S.fzView = null;
+    location.hash = "forfait"; toast(`Forfait ${r.id} envoyé · ${dt(r.total)} à payer avant le début`);
+  } catch (e) {
+    if (e.status === 409) { await refreshMenu(true); renderFz(); }
+    err(e.message); const b = $("#fzSend"); if (b) { b.disabled = false; b.textContent = "Envoyer ma demande de forfait"; }
+  }
+}
+
+// ---------------------------------------------------------------- the customer's forfait page (#forfait)
+const fzDayStatus = (f, d) => { const o = d.order && f.orders ? f.orders[d.order.id] : null; return o ? (o.status === 1 && o.readyAt ? READY.n : STATUSES[o.status]?.n || "") : ""; };
+let fzSeq = 0;
+async function renderFzPage(opts = {}) {
+  const want = opts.id || S.fzSel || S.myF[S.myF.length - 1]?.id;
+  let f = null, err = "";
+  if (want && LIVE) {
+    const ent = S.myF.find((x) => x.id === want);
+    const q = opts.phone ? "phone=" + encodeURIComponent(opts.phone) : ent?.t ? "t=" + encodeURIComponent(ent.t) : "";
+    if (q) { const my = ++fzSeq; try { f = (await api(`/api/forfaits?id=${encodeURIComponent(want)}&${q}`)).forfait; } catch (e) { err = e.message; } if (my !== fzSeq) return; }
+  }
+  if (f && f.t && !f.readOnly && !S.myF.some((x) => x.id === f.id && x.t === f.t)) { S.myF = S.myF.filter((x) => x.id !== f.id); S.myF.push({ id: f.id, t: f.t }); save("myF", S.myF.slice(-10)); }
+  S.fzView = f; if (f) S.fzSel = f.id;
+  if (f && !f.readOnly) { // the orders of the days in progress are followed like the customer's own orders (notes on every page)
+    let add = false;
+    f.days.forEach((d) => { const o = d.order && f.orders?.[d.order.id]; if (d.order?.t && o && o.status < 3 && !S.mine.some((m) => m.id === d.order.id)) { S.mine.push({ id: d.order.id, t: d.order.t, s: o.status }); add = true; } });
+    if (add) { S.mine = S.mine.slice(-10); save("mine", S.mine); }
+  }
+  if (S.fzEdit && (!f || S.fzEdit.id !== f.id || !f.editable[S.fzEdit.i])) S.fzEdit = null;
+  paintFzPage(f, err);
+}
+function fzEditorHTML(f) {
+  const ed = S.fzEdit, plan = forfaitPlan(f.plan), d = f.days[ed.i];
+  const ev = ed.items.map((it) => (it ? evalForfaitItem(M(), plan, it) : null));
+  const price = ev.every((e) => e && e.ok) ? ev.reduce((s, e) => s + e.price, 0) : null;
+  const paid = f.status === "actif" ? (d.paidPrice ?? d.price) : null;
+  const delta = price === null ? null : paid !== null ? price - paid : price - d.price;
+  const line = delta === null ? "" : delta === 0 ? "Même prix." : paid !== null ? (delta > 0 ? `Différence : +${dt(delta)}, à régler en espèces à la livraison de ce jour.` : `Différence : ${dt(-delta)} te sera rendu à la livraison de ce jour.`) : `Ton total ${delta > 0 ? "augmente" : "baisse"} de ${dt(Math.abs(delta))}.`;
+  return `<div class="fzedit">${ed.items.map((it, s) => `<div class="fzslot"><span class="fzn">Plat ${s + 1}</span>${fzSelect(plan, it, `data-fzesel="${s}"`, `Nouveau plat ${s + 1}`)}${it ? `<div class="fzopts">${fzOptSelects(plan, it, (g) => `data-fzeopt="${s}|${esc(g)}"`)}</div>` : ""}${toastNote(it, s)}</div>`).join("")}
+    <p class="fzline">${esc(line)}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-fzesave="1">Enregistrer</button><button class="btn ghost sm" data-fzecancel="1">Annuler</button></div></div>`;
+}
+function paintFzPage(f, err = "") {
+  const w = $("#forfaitWrap"); if (!w) return;
+  const find = `<div class="find"><input id="fzFindIn" placeholder="N° de forfait (F-1001)" aria-label="Numéro de forfait">${LIVE ? `<input id="fzFindPhone" type="tel" inputmode="tel" placeholder="Ton téléphone" aria-label="Téléphone utilisé pour le forfait">` : ""}<button class="btn" data-fzfind="1">Retrouver</button></div>`;
+  const others = S.myF.length > 1 ? `<div class="fzpick">${[...S.myF].reverse().map((x) => `<button class="chip" aria-pressed="${!!f && x.id === f.id}" data-fzshow="${esc(x.id)}">${esc(x.id)}</button>`).join("")}</div>` : "";
+  if (!f) { w.innerHTML = `<div class="tcard" style="max-width:640px;margin:0 auto;text-align:center"><h2>Mon forfait</h2><p class="muted">${err ? esc(err) : LIVE ? "Entre le numéro de ton forfait et le téléphone utilisé pour le retrouver." : "Démo : les forfaits s'envoient depuis le site en ligne."}</p>${others}${find}<p style="margin-top:18px"><a class="btn ghost" href="#forfaits">Voir les forfaits</a></p></div>`; return; }
+  const plan = forfaitPlan(f.plan) || { postpone: f.postponeMax, perDay: f.perDay }, slot = slotOf(f.slot);
+  const delivered = f.days.filter((d) => d.order && f.orders?.[d.order.id]?.status === 3).length;
+  const next = f.days.find((d) => !d.order) || null;
+  const toCollect = f.days.reduce((s, d) => s + (d.order ? 0 : Math.max(0, d.diff || 0)), 0), toReturn = f.days.reduce((s, d) => s + (d.order ? 0 : Math.max(0, -(d.diff || 0))), 0);
+  const box = f.status === "attente" ? `<div class="cash"><div><b>À payer en espèces avant le début : ${dt(f.total)}</b><span>On t'appelle pour l'encaissement. Ton forfait démarre dès que le paiement est confirmé${f.days[0] ? ` (premier jour prévu : ${esc(dateFR(f.days[0].date))})` : ""}.</span></div></div>`
+    : f.status === "actif" ? `<div class="cash"><div><b>Payé · ${delivered} / ${f.days.length} livraisons faites</b><span>${next ? `Prochaine livraison : ${esc(dateFR(next.date))}, ${esc(slot.label.toLowerCase())} (${esc(slot.hours)}).` : "Toutes les livraisons sont prévues."}${toCollect ? ` À régler à la livraison (changements de plats) : ${dt(toCollect)}.` : ""}${toReturn ? ` À te rendre : ${dt(toReturn)}.` : ""}</span></div></div>`
+    : f.status === "termine" ? `<div class="cash"><div><b>Forfait terminé</b><span>Merci ! Tu peux composer ton prochain forfait quand tu veux.</span></div></div>`
+    : `<div class="cash"><div><b>Forfait annulé</b><span>Contacte-nous si tu as une question.</span></div></div>`;
+  w.innerHTML = `${others}<div class="track fzpage"><div class="tcard"><span class="tag">${esc(f.id)}</span> <span class="tag fzst ${esc(f.status)}">${esc(f.statusText)}</span><h2 style="margin-top:10px">${esc(f.planName)}</h2>
+    <p class="muted" style="margin:0">${f.perDay} plat${f.perDay > 1 ? "s" : ""} par jour · ${f.days.length} jours · ${esc(slot.label)} (${esc(slot.hours)}) · −${f.pct} % sur chaque plat · une seule livraison par jour</p>
+    <div style="margin-top:14px">${box}</div>
+    <div class="fzbar" aria-hidden="true"><i style="width:${Math.round((delivered / f.days.length) * 100)}%"></i></div>
+    <ol class="fzdays">${f.days.map((d, i) => {
+      const st = fzDayStatus(f, d), editing = S.fzEdit && S.fzEdit.i === i;
+      const diff = d.diff ? (d.diff > 0 ? `<small class="fzdiff">+${dt(d.diff)} à régler à la livraison (changement de plat)</small>` : `<small class="fzdiff">${dt(-d.diff)} à te rendre à la livraison</small>`) : "";
+      return `<li class="${d.order ? (f.orders?.[d.order.id]?.status === 3 ? "ok" : "now") : ""}"><div class="fzd"><b>Jour ${i + 1} · ${esc(dateFR(d.date))}${d.moved ? ` <small class="tag">reporté</small>` : ""}</b><span>${esc(d.items.map((x) => x.n).join(" + "))}</span>${diff}</div>
+        <div class="fzact">${d.order ? `${st ? `<span class="tag">${esc(st)}</span>` : ""}${d.order.t ? `<button class="btn ghost sm" data-fztrack="${esc(d.order.id)}|${esc(d.order.t)}">Suivre</button>` : ""}` : f.editable[i] && !editing ? `<button class="btn ghost sm" data-fzchg="${i}">Changer</button>${(f.postponed || 0) < f.postponeMax ? `<button class="btn ghost sm" data-fzpost="${i}">Reporter</button>` : ""}` : !editing && !f.readOnly && ["attente", "actif"].includes(f.status) ? `<small class="muted">Fermé (après ${FORFAIT_CHANGE_HOUR}h la veille)</small>` : ""}</div>
+        ${editing ? fzEditorHTML(f) : ""}</li>`;
+    }).join("")}</ol>
+    ${f.readOnly && ["attente", "actif"].includes(f.status) ? `<p class="fzline" style="margin-top:12px"><b>Lecture seule</b> : pour changer ou reporter un jour, ouvre ton forfait sur le téléphone qui l'a envoyé, ou contacte PLATELI.</p>` : ""}
+    <p class="muted" style="font-size:13px;margin:12px 0 0">${f.readOnly ? "" : `Change un jour ou reporte-le jusqu'à ${FORFAIT_CHANGE_HOUR}h la veille. `}Reports : ${f.postponed || 0} / ${f.postponeMax}. ${LIVE ? "Cette page se met à jour toute seule." : ""}</p></div>
+    <div class="tcard"><h3 style="font-size:28px;color:var(--pri)">Ton forfait</h3><ul class="lines">
+      <li><span>${f.days.reduce((s, d) => s + d.items.length, 0)} plats · −${f.pct} %</span><span><s class="muted" style="font-size:13px">${dt(f.full)}</s> ${dt(f.price)}</span></li>
+      <li><span>Livraison · ${f.days.length} jours × ${dt(f.fee)}</span><span>${dt(f.delivery)}</span></li>
+      <li style="font-weight:700;font-size:18px;border:0"><span>Total</span><span>${dt(f.total)}</span></li>
+      <li style="border:0;color:var(--pri)"><span>Tu économises</span><b>${dt(f.saved)}</b></li></ul>
+      <p class="muted" style="font-size:14px;margin:4px 0 0">Paiement en espèces avant le début · ${esc(f.zone || "")}${f.addr ? " — " + esc(f.addr) : ""}</p>${find}</div></div>`;
+}
+async function fzPatch(data, okMsg) {
+  const f = S.fzView; if (!f) return;
+  try { await api("/api/forfaits", { method: "PATCH", data: { id: f.id, t: S.myF.find((x) => x.id === f.id)?.t || f.t, ...data } }); S.fzEdit = null; toast(okMsg); }
+  catch (e) { toast(e.message); if (e.status === 409) await refreshMenu(true); }
+  renderFzPage();
+}
+
+// ---------------------------------------------------------------- admin: forfaits
+async function loadForfaits() {
+  if (!LIVE) { S.forfaits = []; return true; }
+  try {
+    const j = await api("/api/forfaits", { auth: true });
+    S.forfaits = j.forfaits;
+    const fresh = S.forfaits.filter((f) => f.status === "attente" && !S.fzSeen.has(f.id));
+    if (fresh.length && S.fzLoaded) { chime(); toast(`Nouveau forfait ${fresh[0].id} · ${dt(fresh[0].total)} à encaisser`); }
+    fresh.forEach((f) => S.fzSeen.add(f.id)); save("fzseen", [...S.fzSeen].slice(-400)); S.fzLoaded = true;
+    renderFzBadge(); return true;
+  } catch (e) { if (e.status === 401) logout(); return false; }
+}
+function refreshForfaitsAdmin() { loadForfaits().then((ok) => { if (ok && S.view === "admin" && S.at === "forfaits") { if (adminBusy()) S.dirtyAdmin = true; else renderAdminKeep(); } }); }
+function renderFzBadge() { const b = $("#fzBadge"); if (!b) return; const n = (S.forfaits || []).filter((f) => f.status === "attente").length; b.hidden = !n; b.textContent = n; }
+const fzTagCls = (s) => (s === "annule" ? "x" : s === "termine" ? "ok" : s === "actif" ? "rdy" : "new");
+function fzAdminCard(f) {
+  const slot = slotOf(f.slot), done = f.days.filter((d) => d.order).length, rest = FORFAIT_REST.find((r) => r.id === f.rest);
+  const left = f.days.filter((d) => !d.order), refund = left.reduce((s, d) => s + (d.paidPrice ?? d.price), 0) + f.fee * left.length;
+  return `<div class="oc"><div class="ohead"><b>${esc(f.id)}</b><span class="atag ${fzTagCls(f.status)}">${esc(FORFAIT_STATUS[f.status] || f.status)}</span><span class="atag">${esc(f.planName)}</span><span style="margin-left:auto;color:#6f7f8a">${dayTime(f.at)}</span></div>
+    ${esc(f.name)} · <a href="tel:${esc(f.phone)}">${esc(f.phone)}</a><br>${zoneLine(f)}<br><span style="color:#6f7f8a">${esc(f.addr)}</span>
+    <ul class="olines"><li>Du ${esc(dateFR(f.days[0]?.date))} au ${esc(dateFR(f.days[f.days.length - 1]?.date))} · ${esc(slot.label)} ${esc(slot.hours)}<span>${f.perDay} plat(s) par jour · ${f.days.length} jours · repos : ${esc(rest ? rest.label.toLowerCase() : "aucun")} · ${done} / ${f.days.length} jours créés en commande${f.postponed ? ` · ${f.postponed} report(s)` : ""}</span></li></ul>
+    ${f.note ? `<i>« ${esc(f.note)} »</i><br>` : ""}<b>${dt(f.total)}</b> · ${f.status === "attente" ? "à encaisser en espèces avant le début" : f.paidAt ? `payé le ${dayTime(f.paidAt)}` : esc(FORFAIT_STATUS[f.status])}${f.refund ? ` · remboursé : ${dt(f.refund)}` : ""}
+    ${f.status === "attente" ? `<button class="abtn" data-fzpay="${esc(f.id)}">Paiement reçu · ${dt(f.total)}</button>` : ""}
+    <div class="mini"><button class="abtn soft" data-fzdet="${esc(f.id)}">Détails</button>${["attente", "actif"].includes(f.status) ? `<button class="abtn soft" data-fzcancel="${esc(f.id)}" data-refund="${f.status === "actif" ? refund : 0}">Annuler</button>` : ""}</div></div>`;
+}
+function adminForfaits(m) {
+  const all = S.forfaits || [];
+  const tabs = { todo: all.filter((f) => f.status === "attente"), live: all.filter((f) => f.status === "actif"), done: all.filter((f) => ["termine", "annule"].includes(f.status)) };
+  const list = tabs[S.fzTab] || tabs.todo;
+  // what the kitchen prepares tomorrow (and today), from the forfaits in progress
+  const prod = (date) => { const c = {}; all.filter((f) => f.status === "actif").forEach((f) => f.days.filter((d) => d.date === date).forEach((d) => d.items.forEach((it) => { c[it.n] = (c[it.n] || 0) + 1; }))); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+  const today = fzToday(), tomorrow = addDays(today, 1), pt = prod(today), pm = prod(tomorrow);
+  const prodHTML = (rows) => rows.length ? `<div class="bars">${rows.map(([n, q]) => `<div><span>${esc(n)}</span><i style="width:${(q / rows[0][1]) * 100}%"></i><b>${q}</b></div>`).join("")}</div>` : `<p class="hint" style="margin:0">Aucun plat de forfait.</p>`;
+  m.innerHTML = `<h1>Forfaits</h1><p class="sub">Les forfaits envoyés depuis le site. Encaissez en espèces avant le début : chaque jour devient ensuite une commande sur le tableau, dès 08:00. ${liveLine()}</p>
+    ${LIVE ? "" : `<div class="apanel"><p class="hint" style="margin:0">Démo : les forfaits s'enregistrent sur le site en ligne.</p></div>`}
+    ${fzAvailPanel()}
+    <div class="two"><div class="apanel"><h3>Production · aujourd'hui (${esc(dateFR(today))})</h3><p class="hint">Plats des forfaits en cours.</p>${prodHTML(pt)}</div><div class="apanel"><h3>Production · demain (${esc(dateFR(tomorrow))})</h3><p class="hint">Pour préparer vos achats.</p>${prodHTML(pm)}</div></div>
+    <div class="atabs" style="margin-top:16px">${[["todo", `À encaisser (${tabs.todo.length})`], ["live", `En cours (${tabs.live.length})`], ["done", `Terminés et annulés (${tabs.done.length})`]].map(([id, n]) => `<button aria-pressed="${S.fzTab === id}" data-fzt="${id}">${n}</button>`).join("")}</div>
+    <div class="ocgrid">${list.map(fzAdminCard).join("") || `<p class="hint">Aucun forfait ici.</p>`}</div>`;
+}
+function openFzAdmin(id) {
+  const f = (S.forfaits || []).find((x) => x.id === id); if (!f) return;
+  const dlg = $("#dlg"); dlg.className = "wide"; const slot = slotOf(f.slot);
+  dlg.innerHTML = `<div class="dh"><b style="font-size:18px">${esc(f.id)} · ${esc(f.planName)}</b><button class="x" data-dlg-close aria-label="Fermer">×</button></div><div class="db">
+    <div class="ogrid"><div><span class="lbl">Client</span><b>${esc(f.name)}</b><br><a href="tel:${esc(f.phone)}">${esc(f.phone)}</a><br>${zoneLine(f)}<br>${esc(f.addr)}</div>
+      <div><span class="lbl">Statut</span><span class="atag ${fzTagCls(f.status)}">${esc(FORFAIT_STATUS[f.status])}</span><br><span class="lbl" style="margin-top:8px">Créneau</span>${esc(slot.label)} · ${esc(slot.hours)}<br><span class="lbl" style="margin-top:8px">Paiement</span>${f.paidAt ? `Reçu le ${dayTime(f.paidAt)} · ${dt(f.paid || f.total)}` : `À encaisser : ${dt(f.total)}`}${f.refund ? `<br>Remboursé à l'annulation : ${dt(f.refund)}` : ""}</div></div>
+    ${f.note ? `<p style="margin:0"><span class="lbl">Note</span>« ${esc(f.note)} »</p>` : ""}
+    <div><span class="lbl">Planning</span>${f.days.map((d, i) => `<div class="oitem"><div class="oit"><b>Jour ${i + 1} · ${esc(dateFR(d.date))}${d.moved ? " · reporté" : ""}</b><b>${dt(d.price)}</b></div><p>${esc(d.items.map((x) => x.n + (x.opts?.length ? " (" + x.opts.map((o) => o.c).join(", ") + ")" : "")).join(" + "))}</p>${d.diff ? `<p class="hint" style="margin:0">${d.diff > 0 ? `+${dt(d.diff)} à encaisser à la livraison (changement de plat)` : `${dt(-d.diff)} à rendre à la livraison`}</p>` : ""}${d.order ? `<p><span class="atag rdy">Commande ${esc(d.order.id)}</span></p>` : ""}</div>`).join("")}</div>
+    <div class="ototal"><span>Plats ${dt(f.full)} − remise ${dt(f.discount)} · Livraison ${dt(f.delivery)}</span><b>Total ${dt(f.total)}</b></div>
+    <p class="hint" style="margin:0">Historique : ${(f.history || []).map((h) => `${esc({ attente: "demande", actif: "payé", termine: "terminé", annule: "annulé", change: "changement", report: "report" }[h.s] || h.s)} ${dayTime(h.at)}`).join(" → ")}</p>
+    <div class="savebar" style="margin-top:0">${f.status === "attente" ? `<button class="abtn" data-fzpay="${esc(f.id)}">Paiement reçu · ${dt(f.total)}</button>` : ""}<button class="abtn soft" data-dlg-close>Fermer</button></div></div>`;
+  if (!dlg.open) dlg.showModal();
+}
+async function fzAdminAct(id, op, okMsg) {
+  try { await api("/api/forfaits", { method: "PATCH", auth: true, data: { id, op } }); toast(okMsg); }
+  catch (e) { toast(e.message); if (e.status === 401) logout(); }
+  await loadForfaits(); if ($("#dlg").open && $("#dlg").innerHTML.includes(id)) openFzAdmin(id);
+  if (await loadOrders()) afterOrders(false);
+  if (S.view === "admin") renderAdminKeep();
+}
+
+// ---------------------------------------------------------------- V6.1 · admin: availability of the forfaits, in cascade
+// The whole section (shown / hidden), then each forfait (DISPONIBLE / INDISPONIBLE), grouped Semaine / Mois.
+// Saved at once (PATCH /api/state, like the dishes); the site follows in a few seconds; the server refuses an unavailable one.
+const FZAV_BUSY = new Set();
+function fzAvailPanel() {
+  const st = M().settings, master = st.forfaits !== false, off = new Set(st.forfaitsOff || []);
+  const nOff = FORFAIT_PLANS.filter((p) => off.has(p.id)).length;
+  const btn = (key, on, attr, yes, no, label) => { const busy = FZAV_BUSY.has(key); return `<button class="avbtn ${on ? "on" : "off"}" ${attr} aria-pressed="${on}" aria-busy="${busy}" ${busy ? "disabled" : ""} aria-label="${esc(label)} : ${on ? yes.toLowerCase() : no.toLowerCase()}"><i></i>${on ? yes : no}</button>`; };
+  const leaf = (pl) => { const on = !off.has(pl.id); return `<li class="avrow fzleaf ${on ? "" : "sold"} ${master ? "" : "muted"}"><span class="fzchip" style="background:${esc(pl.sleeve)}">−${pl.pct} %</span><div><b>${esc(pl.name)}</b><small>${pl.perDay} plat${pl.perDay > 1 ? "s" : ""} par jour · ${pl.perDay * pl.days} repas${pl.premium ? " · avec le Creamy Steak" : ""}</small></div>${btn(pl.id, on, `data-fzav="${esc(pl.id)}"`, "DISPONIBLE", "INDISPONIBLE", pl.name)}</li>`; };
+  const group = (title, list) => `<li class="fzgrp"><span class="fzgl">${title}</span><ul class="fztree">${list.map(leaf).join("")}</ul></li>`;
+  return `<div class="apanel avsec fzav"><h3>Forfaits ${!master ? `<span class="nst err">Masqués sur le site</span>` : nOff ? `<span class="nst err">${nOff} indisponible${nOff > 1 ? "s" : ""}</span>` : `<span class="nst ok">Tous disponibles</span>`}</h3>
+    <div class="avrow fzroot"><span class="fzchip root">%</span><div><b>Forfaits sur le site</b><small>La section « Nos forfaits » et son lien. Masqués : rien n'est visible et aucune demande n'est acceptée ; les forfaits en cours continuent.</small></div>${btn("__all", master, "data-fzmaster", "AFFICHÉS", "MASQUÉS", "Forfaits sur le site")}</div>
+    <ul class="fztree top">${group("Semaine · 6 jours", FORFAIT_PLANS.filter((p) => p.days === 6))}${group("Mois · 24 jours", FORFAIT_PLANS.filter((p) => p.days > 6))}</ul>
+    <p class="hint" style="margin:10px 0 0">Un forfait INDISPONIBLE reste affiché sur le site, grisé, avec « Pas disponible pour le moment » : il ne peut plus être demandé. ${master ? "" : "Les choix ci-dessus sont gardés pour quand vous réafficherez les forfaits."}</p></div>`;
+}
+async function fzAvSave(key, data, apply, undo, okMsg) {
+  if (FZAV_BUSY.has(key)) return;
+  apply(); FZAV_BUSY.add(key); renderAdminKeep(); renderSite();
+  try {
+    if (LIVE) {
+      const r = await api("/api/state", { method: "PATCH", auth: true, data });
+      if (r.rev === S.rev + 1 && !pushT && !pushing) S.rev = r.rev; else { FZAV_BUSY.delete(key); await refreshMenu(true); }
+    } else save("menu2", S.menu);
+    toast(okMsg);
+  } catch (e) { undo(); toast(e.message); if (e.status === 401) logout(); }
+  finally { FZAV_BUSY.delete(key); renderSite(); renderAdminKeep(); }
+}
+function setFzAvail(id, available) {
+  const st = M().settings, pl = forfaitPlan(id); if (!pl) return;
+  const before = [...(st.forfaitsOff || [])];
+  const apply = () => { const off = new Set(st.forfaitsOff || []); if (available) off.delete(id); else off.add(id); st.forfaitsOff = FORFAIT_PLANS.map((p) => p.id).filter((x) => off.has(x)); };
+  fzAvSave(id, { fplan: id, available }, apply, () => { st.forfaitsOff = before; }, `${pl.name} : ${available ? "DISPONIBLE" : "INDISPONIBLE"}`);
+}
+function setFzMaster(on) {
+  const st = M().settings, before = st.forfaits;
+  fzAvSave("__all", { forfaits: on }, () => { st.forfaits = on; }, () => { st.forfaits = before; }, on ? "Forfaits affichés sur le site" : "Forfaits masqués sur le site");
+}
+// what an order line says about its payment (a forfait day is already paid)
+const payTxt = (o) => (o.forfait ? `<span class="atag rdy fzt">Forfait ${esc(o.forfait.id)} · jour ${o.forfait.n}/${o.forfait.of} · ${esc(o.forfait.slotText || o.forfait.slot)}</span>${o.forfait.late ? ` <span class="atag x">Prévu le ${esc(dateFR(o.forfait.date))}</span>` : ""}<br><b>Payé (forfait)</b>${o.total > 0 ? ` · <b>+${dt(o.total)} à encaisser</b> (changement de plat)` : o.forfait.diff < 0 ? ` · <b>${dt(-o.forfait.diff)} à rendre</b>` : ""}` : `<b>${dt(o.total ?? orderSubtotal(o) + o.fee)}</b> · ${esc(o.pay)}`);
+const totalTxt = (o) => (o.forfait ? (o.total > 0 ? `Forfait +${dt(o.total)}` : "Forfait") : dt(o.total ?? orderSubtotal(o) + o.fee));
+
+// ---------------------------------------------------------------- events of the forfaits
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button,a"); if (!t) return;
+  const d = t.dataset;
+  if (d.fzplan) { openFz(d.fzplan); return; }
+  if (d.fzclose !== undefined) { closeFz(); return; }
+  if (d.fzslot && S.fz) { S.fz.slot = d.fzslot; renderFz(); return; }
+  if (d.fzcopy && S.fz) { const d0 = S.fz.days[0]; if (d0.some((x) => !x)) { toast("Choisis d'abord tous les plats du jour 1."); return; } S.fz.days = S.fz.days.map(() => d0.map((x) => ({ pid: x.pid, opts: { ...x.opts } }))); renderFz(); toast("Jour 1 copié sur tous les jours"); return; }
+  if (t.id === "fzSend") { submitFz(); return; }
+  if (d.fzfind) { const v = $("#fzFindIn").value.trim().toUpperCase().replace(/^(\d)/, "F-$1"); const ph = $("#fzFindPhone")?.value.trim(); if (!/^F-\d+$/.test(v) || (LIVE && !ph)) { toast("Entre le numéro du forfait et ton téléphone"); return; } S.fzSel = v; renderFzPage({ id: v, phone: ph }); return; }
+  if (d.fzshow) { S.fzSel = d.fzshow; S.fzEdit = null; renderFzPage({ id: d.fzshow }); return; }
+  if (d.fzchg && S.fzView) { const i = +d.fzchg, day = S.fzView.days[i]; S.fzEdit = { id: S.fzView.id, i, items: day.items.map((x) => ({ pid: x.ref, opts: { ...(x.cz?.opts || {}) } })) }; paintFzPage(S.fzView); return; }
+  if (d.fzecancel) { S.fzEdit = null; paintFzPage(S.fzView); return; }
+  if (d.fzesave && S.fzEdit) { if (S.fzEdit.items.some((x) => !x)) { toast("Choisis tous les plats de ce jour."); return; } t.disabled = true; fzPatch({ op: "change", day: S.fzEdit.i, items: S.fzEdit.items }, "Plats du jour changés"); return; }
+  if (d.fzpost && S.fzView) { const i = +d.fzpost, day = S.fzView.days[i]; confirmBox(`Reporter le ${dateFR(day.date)} ?`, `Ce jour passe après ton dernier jour, avec les mêmes plats. Reports utilisés : ${S.fzView.postponed || 0} / ${S.fzView.postponeMax}.`, "Reporter").then((ok) => { if (ok) fzPatch({ op: "postpone", day: i }, "Jour reporté"); }); return; }
+  if (d.fztrack) { const [id, tk] = d.fztrack.split("|"); S.mine = S.mine.filter((m) => m.id !== id); S.mine.push({ id, t: tk }); save("mine", S.mine); location.hash = "suivi"; return; }
+  // admin
+  if (d.fzt) { S.fzTab = d.fzt; renderAdmin(); return; }
+  if (d.fzav) { const off = (M().settings.forfaitsOff || []).includes(d.fzav); setFzAvail(d.fzav, off); return; } // V6.1
+  if (d.fzmaster !== undefined) { setFzMaster(M().settings.forfaits === false); return; }
+  if (d.fzdet) { openFzAdmin(d.fzdet); return; }
+  if (d.fzpay) { const f = (S.forfaits || []).find((x) => x.id === d.fzpay); if (!f) return; confirmBox(`Paiement reçu pour ${f.id} ?`, `Confirmez que ${dt(f.total)} ont été encaissés en espèces. Le forfait démarre : chaque jour devient une commande sur le tableau${f.days[0]?.date < fzToday() ? " (le premier jour étant passé, le planning repart de demain)" : ""}.`, "Paiement reçu").then((ok) => { if (ok) fzAdminAct(f.id, "pay", `${f.id} : paiement enregistré, forfait en cours`); }); return; }
+  if (d.fzcancel) { const id = d.fzcancel, refund = +d.refund || 0; confirmBox(`Annuler le forfait ${id} ?`, refund ? `Les jours pas encore livrés sont annulés. À rembourser au client en espèces : ${dt(refund)} (jours restants au prix payé, livraison comprise).` : "Le forfait n'a pas été payé : il est simplement annulé.", "Annuler le forfait").then((ok) => { if (ok) fzAdminAct(id, "cancel", `${id} annulé`); }); return; }
+});
+document.addEventListener("change", (e) => {
+  const t = e.target, d = t.dataset;
+  if (S.fz && t.closest("#fzDrawer")) {
+    if (d.fzsel) { const [i, s] = d.fzsel.split("|").map(Number); S.fz.days[i][s] = t.value ? fzPick(t.value) : null; renderFz(); return; }
+    if (d.fzopt) { const [i, s, g] = d.fzopt.split("|"); const it = S.fz.days[+i][+s]; if (it) { if (t.value) it.opts[g] = t.value; else delete it.opts[g]; } renderFzSum(); return; }
+    if (t.id === "fzStart") { S.fz.start = t.value; renderFz(); return; }
+    if (t.id === "fzRest") { S.fz.rest = Number(t.value); renderFz(); return; }
+    if (t.id === "fzZone") { S.fz.zone = t.value; return; }
+  }
+  if (S.fzEdit && t.closest("#forfaitWrap")) {
+    if (d.fzesel) { S.fzEdit.items[+d.fzesel] = t.value ? fzPick(t.value) : null; paintFzPage(S.fzView); return; }
+    if (d.fzeopt) { const [s, g] = d.fzeopt.split("|"); const it = S.fzEdit.items[+s]; if (it) { if (t.value) it.opts[g] = t.value; else delete it.opts[g]; } paintFzPage(S.fzView); return; }
+  }
+});
+document.addEventListener("input", (e) => {
+  const t = e.target; if (!S.fz || !t.closest("#fzDrawer")) return;
+  const k = { fzName: "name", fzPhone: "phone", fzAddr: "addr", fzNote: "note" }[t.id]; if (k) S.fz[k] = t.value;
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#fzDrawer")?.classList.contains("open")) closeFz(); if (e.key === "Enter" && e.target.id === "fzFindIn") $("[data-fzfind]")?.click(); });
 
 // ================================================================ events
 function pickOpt(cz, g, c) { const grp = findGroup(M(), g); if (cz.opts[g] === c && grp && !grp.required) delete cz.opts[g]; else cz.opts[g] = c; }
@@ -3025,6 +3571,7 @@ document.addEventListener("click", (e) => {
     const st = M().settings, HM = /^([01]\d|2[0-3]):[0-5]\d$/, o = $("#sOpen").value, c = $("#sClose").value;
     if (!HM.test(o) || !HM.test(c)) { toast("Indiquez l'heure d'ouverture et de fermeture (HH:MM)."); return; }
     st.fee = Math.round(+$("#sFee").value * 1000) || 0; st.open = o; st.close = c; st.days = $("#sDays").value.trim() || "Ouvert tous les jours"; st.hours = hoursText(st);
+    if ($("#sFz")) st.forfaits = $("#sFz").checked; // V6
     menuChanged(); toast("Paramètres enregistrés"); return;
   }
   if (d.zadd) { zoneSync(); zoneDraft().push({ id: "", name: "", active: true, eta: null }); renderAdminKeep(); $("#zN" + (zoneDraft().length - 1))?.focus(); return; }
@@ -3091,6 +3638,7 @@ document.addEventListener("submit", async (e) => {
   if (e.target.closest("#dlg2")) return;
   e.preventDefault();
   if (e.target.id === "coForm") return placeOrder();
+  if (e.target.id === "fzForm") return submitFz(); // V6: Enter in the forfait form
   if (e.target.id === "pwForm") {
     const cur = $("#pwCur").value, nx = $("#pwNew").value, nx2 = $("#pwNew2").value, msg = $("#pwMsg"), btn = $("#pwBtn");
     msg.style.color = "";

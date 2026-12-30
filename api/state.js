@@ -1,6 +1,7 @@
 // GET   /api/state -> the menu (categories, products, ingredients, options, packs), theme, settings and its revision
 // PUT   /api/state -> admin saves the menu / theme / settings. Everything is validated and cleaned on the server.
 // PATCH /api/state -> admin sets one dish DISPONIBLE / ÉPUISÉ ({ pid, soldOut }), saved at once (V4)
+//                    V6.1: one forfait DISPONIBLE / INDISPONIBLE ({ fplan, available }), or all the forfaits shown / hidden ({ forfaits })
 import { handler, send, body, db, K, loadMenu, requireAdmin, fail, core, withLock, limit } from "./_lib.js";
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -57,6 +58,19 @@ export default handler({
     await requireAdmin(req);
     await limit("avail", 240, 60);
     const b = await body(req);
+    // V6.1: availability of the forfaits, in cascade: the whole section, then each forfait
+    if (b && (b.fplan !== undefined || b.forfaits !== undefined)) {
+      const plan = b.fplan !== undefined ? core.forfaitPlan(String(b.fplan)) : null;
+      if (b.fplan !== undefined && (!plan || typeof b.available !== "boolean")) fail(400, "Indiquez le forfait et sa disponibilité.");
+      if (b.fplan === undefined && typeof b.forfaits !== "boolean") fail(400, "Indiquez si les forfaits sont affichés.");
+      return withLock("state", async () => {
+        const cur = await loadMenu(), st = cur.menu.settings;
+        if (plan) { const off = new Set(st.forfaitsOff || []); if (b.available) off.delete(plan.id); else off.add(plan.id); st.forfaitsOff = core.FORFAIT_PLANS.map((p) => p.id).filter((id) => off.has(id)); }
+        else st.forfaits = b.forfaits;
+        const rev = await write(cur, cur.menu, cur.theme);
+        send(res, 200, { ok: true, rev, forfaits: st.forfaits !== false, forfaitsOff: st.forfaitsOff || [] });
+      });
+    }
     const pid = typeof b?.pid === "string" ? b.pid.slice(0, 60) : "";
     if (!pid || typeof b.soldOut !== "boolean") fail(400, "Indiquez le plat et sa disponibilité.");
     await withLock("state", async () => {

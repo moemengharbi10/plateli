@@ -67,6 +67,13 @@ export const K = {
   providerRef: (ref) => P + "notif-ref:" + ref, // provider message id -> delivery, for delivery receipts
   notifSecret: P + "notif-secret", // signs the receipts sent back by the admin devices (push)
   notifGroupMember: (g, u) => P + "notif-gm:" + g + ":" + u, // is this admin in the Telegram group of the alerts (10 min)
+  // V6 · forfaits
+  forfait: (id) => P + "forfait:" + id,
+  forfaits: P + "forfaits", // sorted set: every forfait, by creation time
+  forfaitsLive: P + "forfaits-live", // sorted set: forfaits waiting for payment or in progress (the daily tick reads it)
+  fseq: P + "forfait-seq",
+  forfaitTick: P + "forfait-tick", // at most one tick a minute from /api/pulse
+  forfaitDone: P + "forfait-done", // the last « phase » of the day (date + before / after 08:00) fully processed
 };
 
 // ---------------------------------------------------------------- http helpers

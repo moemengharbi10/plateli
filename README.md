@@ -1,7 +1,26 @@
-# PLATELI V5
+# PLATELI V6.1
 
 Site de commande de plats protéinés : site client, panier, suivi de livraison, espace admin, API et synchronisation en direct.
-La V5 garde le design et toutes les fonctions de la V4 et ajoute :
+
+**V6 : les forfaits.** La V6 garde le design, les numéros, les alertes et toutes les fonctions de la V5, et ajoute :
+
+- **6 forfaits** dans une section « Nos forfaits » (même design de cartes que les packs) : SOLO, DUO, ATHLÈTE (1, 2 ou 3 plats par jour) × Semaine (6 jours) ou Mois (24 jours).
+- **Remise sur chaque plat dès le premier** : −8 % (6 à 11 repas), −10 % (12 à 23), −12 % (24 et plus, jamais davantage).
+- **Le client choisit ses plats** (bowls, salades, toasts, pâtes, sweets, shakes protéinés), sauf le **Creamy Steak Signature, proposé seulement dans SOLO Semaine (−8 %)**. Les boissons fraîches (sodas, jus) ne font pas partie des forfaits.
+- **Une seule livraison par jour, même avec 3 plats** : 2,000 DT par jour, quel que soit le nombre de plats.
+- **Paiement avant le début** : le forfait est « En attente de paiement » jusqu'à ce qu'un admin confirme l'encaissement en espèces ; il démarre ensuite.
+- **Chaque jour devient une commande** à 08:00 (heure de Tunis), sur le tableau habituel, avec le workflow V5 (Reçue → En préparation → Prête → En route → Livrée) et les alertes aux 3 admins (« Livraison forfait … · payé (forfait) »).
+- **Page « Mon forfait »** : planning, statut de chaque livraison, changement de plats ou report d'un jour jusqu'à 22h la veille.
+- **Admin → Forfaits** : à encaisser, en cours, terminés ; « Paiement reçu », annulation avec le montant à rembourser, plats à préparer aujourd'hui et demain. Paramètres : « Forfaits affichés sur le site ».
+
+**V6.1** :
+- **Disponibilité des forfaits dans l'admin**, en cascade (Disponibilité et Forfaits) : « Forfaits sur le site » (affichés / masqués), puis chaque forfait, groupé Semaine / Mois, DISPONIBLE ou INDISPONIBLE. Enregistré tout de suite ; sur le site, un forfait indisponible reste visible, grisé, avec « Pas disponible pour le moment », et le serveur le refuse.
+- **Prix d'un menu neuf = prix du site en ligne au 30/12/2026** (Triple Egg 15,000 ; Beef Melt 17,500 ; Earthy 14,500 ; Classic Caesar 13,500 ; Mediterranean 14,700 ; Signature Salade 15,700 ; Creamy Carbonara 11,900). Le menu enregistré en ligne n'est jamais modifié par le déploiement : vos prix restent ceux de l'admin.
+- **En-tête** : le lien « Personnalise » est retiré (le bouton « Personnalise ton plat » et sa section restent).
+
+V6 : `docs/RAPPORT-V6.md` (rapport complet, V6.1 au § 0) et `docs/DEPLOIEMENT-V6.md` (pas à pas).
+
+**V5 (conservée) :**
 
 - **Paiement en espèces à la livraison uniquement** (la carte a disparu ; une ancienne page qui enverrait « Carte » est refusée avec un message clair).
 - **Beef Melt Bowl à 17,000 DT** (mise à jour unique qui fixe le prix ; déjà 17,000 DT en ligne depuis la V4).
@@ -21,12 +40,14 @@ Documents V4 : `docs/AUDIT-V4.md`, `docs/DEPLOIEMENT.md`, `docs/MIGRATION-ET-RET
 | `index.html` | Toute l'interface (site client, panier, suivi, espace admin), JavaScript sans framework. |
 | `api/_core.js` | Règles du menu et calcul des prix, partagés : le serveur s'en sert pour chaque commande, la page en a une copie exacte (entre `CORE:START` et `CORE:END`). |
 | `api/_lib.js` | Base de données, migrations du menu, authentification admin, limites de débit. |
-| `api/state.js` | `GET` menu public · `PUT` enregistrement du menu (admin) · `PATCH` DISPONIBLE / ÉPUISÉ d'un plat (admin, V4). |
+| `api/state.js` | `GET` menu public · `PUT` enregistrement du menu (admin) · `PATCH` DISPONIBLE / ÉPUISÉ d'un plat (admin, V4), d'un forfait ou de tous les forfaits (admin, V6.1). |
 | `api/orders.js` | `POST` commande (public, prix recalculés, plat épuisé refusé) · `GET` / `PATCH` commandes (admin). Après l'enregistrement : événement `NEW_ORDER_CREATED`. |
 | `api/_notify.js` | Service de notifications (V4) : événement central, canaux push / Telegram / SMS / WhatsApp, idempotence, nouveaux essais, historique. |
 | `api/notify.js` | Section « Notifications & Alertes » (admin) : état des canaux, destinataires masqués, tests, historique, nouvel essai, appareils push. |
 | `api/notify-hook.js` | Accusés de réception signés : Twilio (SMS), WhatsApp (Meta), appareils push. |
 | `sw.js`, `manifest.webmanifest` | Service worker des notifications push (enregistré seulement quand un admin active le push) et manifeste (app sur l'écran d'accueil, nécessaire pour le push sur iPhone). |
+| `api/forfaits.js` | Forfaits (V6) : `POST` demande (public, prix recalculés par le serveur) · `GET` un forfait (lien du client) ou la liste (admin) · `PATCH` changer / reporter un jour (client avec son lien) · payer / annuler (admin) · `GET ?op=tick` tâche quotidienne. |
+| `api/_forfait.js` | Vie d'un forfait (V6) : création, paiement, changements, reports, annulation, et création des commandes du jour (une seule fois par jour, sous verrou). |
 | `api/track.js` | Suivi d'une commande par le client (sans nom, téléphone ni position ; l'adresse seulement sur l'appareil qui a commandé), étapes, estimation d'arrivée (V5). |
 | `api/_eta.js` | Estimation de livraison (V5) : Geocoding + Routes API de Google côté serveur, repli sans clé. |
 | `api/login.js` | Connexion admin (jeton signé, 12 h). |
@@ -50,7 +71,10 @@ Documents V4 : `docs/AUDIT-V4.md`, `docs/DEPLOIEMENT.md`, `docs/MIGRATION-ET-RET
 | `plateli:notify-settings` | Canaux activés, noms des admins, numéros ou chats Telegram saisis dans l'admin (jamais de secret). |
 | `plateli:push-subs`, `plateli:vapid`, `plateli:notif-secret` | Appareils abonnés au push, clés VAPID générées (si non fournies), secret de signature des accusés. |
 | `plateli:lock:*`, `plateli:notif-lock:*`, `plateli:notif-ref:*` | Verrous courts (8–30 s) et correspondance identifiant du fournisseur → envoi. |
-| `plateli:order:<id>` | Une commande, avec la copie figée de chaque ligne (nom, prix, options, suppléments, sauce). |
+| `plateli:order:<id>` | Une commande, avec la copie figée de chaque ligne (nom, prix, options, suppléments, sauce). V6 : une commande d'un jour de forfait porte `forfait` (numéro, jour n/N, date, créneau, différence à encaisser). |
+| `plateli:forfait:F-xxxx` | V6 : un forfait (client, zone, créneau, jour de repos, jours avec leurs plats et leurs prix, statut, paiement, historique). |
+| `plateli:forfaits`, `plateli:forfaits-live` | V6 : index des forfaits ; forfaits en attente ou en cours (pour la tâche de 08:00). |
+| `plateli:forfait-seq`, `plateli:forfait-tick`, `plateli:forfait-done` | V6 : numérotation des forfaits (F-1001…), garde « au plus une fois par minute » de la tâche, dernier moment de la journée traité (après minuit / après 08:00). |
 | `plateli:orders` | Index des commandes par date. |
 | `plateli:img:<id>` | Photo envoyée depuis l'admin. |
 | `plateli:rev:menu`, `plateli:rev:orders` | Numéros de version pour la synchronisation. |
@@ -131,7 +155,11 @@ Ouvert directement comme fichier (sans serveur), le site passe en **mode démo**
 ## 5. Tests
 
 ```
-npm test                                          → 61 tests (dont 19 V5 : espèces, zones, prix, workflow, estimation, 3 admins) : prix de tout le menu, les 3 exemples du cahier des charges,
+npm test                                          → 77 tests, dont 16 V6 / V6.1 (forfaits : offre, Creamy Steak, prix serveur, accès par lien, disponibilité,
+                                                     paiement, commandes de 08:00, changements, reports, 22h, annulation, alertes)
+python tests/e2e_v6.py URL /tmp/plateli-clock     → V6 dans un vrai navigateur (serveur lancé avec une horloge de test :
+                                                     PLATELI_TEST_CLOCK=/tmp/plateli-clock node --import ./tests/clock.mjs dev-server.mjs)
+                                                     les 61 autres, prix du 30/12/2026 (dont 19 V5 : espèces, zones, prix, workflow, estimation, 3 admins) : prix de tout le menu, les 3 exemples du cahier des charges,
                                                      suppléments plat par plat, ingrédients fixes, sauces, API complète,
                                                      limites de débit, migrations V1 / V2 / V3 → V4, sauvegarde / restauration,
                                                      mot de passe admin ; V4 : +1 DT appliqué une seule fois, photos,
@@ -231,7 +259,8 @@ Chaque commande, **une fois enregistrée**, déclenche un seul événement `NEW_
 
 ## 9. Synchronisation « temps réel »
 
-Pas de WebSocket sur Vercel : chaque page interroge `/api/pulse` (admin toutes les 3 s, client qui suit une commande toutes les 4 s, autres pages toutes les 15 s ; plus espacé quand l'onglet est caché). Seul ce qui a changé est rechargé. Délai : quelques secondes.
+Pas de WebSocket sur Vercel : chaque page interroge `/api/pulse` (admin toutes les 3 s, client qui suit une commande ou un forfait toutes les 4 s, autres pages toutes les 15 s ; plus espacé quand l'onglet est caché). Seul ce qui a changé est rechargé. Délai : quelques secondes.
+V6 : ce même signal crée aussi, au plus une fois par minute, les commandes du jour des forfaits payés (à partir de 08:00, heure de Tunis) ; la tâche quotidienne de Vercel (`vercel.json`, `crons`) le fait aussi quand personne n'a ouvert le site.
 
 ## 10. Limites connues
 

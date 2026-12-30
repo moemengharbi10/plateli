@@ -1,7 +1,7 @@
 @echo off
-rem PLATELI V5 - test local : base en memoire, SMS et WhatsApp simules, aucun message reel, jamais la vraie base, pas de cle Google (estimation de l equipe)
+rem PLATELI V6 - test local : base en memoire, SMS et WhatsApp simules, aucun message reel, jamais la vraie base, pas de cle Google (estimation de l equipe)
 cd /d "%~dp0"
-title PLATELI V5 - test local
+title PLATELI V6 - test local
 if not exist node_modules (
   echo Installation des dependances...
   call npm install || goto :err

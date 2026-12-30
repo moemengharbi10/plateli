@@ -1,4 +1,4 @@
-// PLATELI V5 · notifications of new orders to the admins (three since V5: ADMIN_COUNT).
+// PLATELI V6 · notifications of new orders (and, from V6, new forfaits) to the admins (three since V5: ADMIN_COUNT).
 //
 // One central event, NEW_ORDER_CREATED, is emitted by POST /api/orders only after the order is saved in the
 // database. Each channel then works on its own: one failing never stops another, and never the order.
@@ -133,19 +133,25 @@ export function channelInfo() {
 const hhmm = (t) => new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(t);
 const short = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
 function facts(ev) {
-  const o = ev.order || {};
-  return { no: o.id || ev.id, name: short(o.name, 30) || "client", total: core.fmtDT(o.total || 0), time: hhmm(o.at || ev.at), n: o.n || 0, zone: short(o.zone, 28) };
+  const o = ev.order || {}, fz = o.forfait || null;
+  return { no: o.id || ev.id, name: short(o.name, 30) || "client", total: core.fmtDT(o.total || 0), time: hhmm(o.at || ev.at), n: o.n || 0, zone: short(o.zone, 28), fz,
+    // V6: a day of a forfait is already paid (only a difference after a change of dish is collected)
+    paid: fz ? (o.total > 0 ? `payé (forfait) + ${core.fmtDT(o.total)} à encaisser` : "payé (forfait)") : "" };
 }
 // SMS: plain characters only (no long dash, no middle dot) so it stays one 160-character SMS
 export function message(ev) {
   const f = facts(ev);
-  const head = ev.kind === "test" ? "PLATELI: TEST des alertes, aucune commande." : `PLATELI: nouvelle commande ${f.no}.`;
   const zone = f.zone ? " " + f.zone.split("/")[0].replace("…", "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").slice(0, 20).trim() : "";
-  return `${head} Client: ${f.name}. Total: ${f.total}. Livraison${zone}. ${f.time}. Admin: ${publicUrl().replace(/^https?:\/\//, "")}/#admin`;
+  const admin = `Admin: ${publicUrl().replace(/^https?:\/\//, "")}/#admin`;
+  const plain = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (ev.kind === "forfait") { const x = ev.forfait || {}; return `PLATELI: nouveau forfait ${f.no} (${plain(x.plan || "")}). Client: ${f.name}. A encaisser avant le debut: ${f.total}. Debut ${x.start || ""}${zone}. ${admin}`; }
+  if (f.fz) return `PLATELI: livraison forfait ${f.no} (${f.fz.id} jour ${f.fz.n}/${f.fz.of}, ${f.fz.slot}). Client: ${f.name}. ${plain(f.paid)}. Livraison${zone}. ${admin}`;
+  const head = ev.kind === "test" ? "PLATELI: TEST des alertes, aucune commande." : `PLATELI: nouvelle commande ${f.no}.`;
+  return `${head} Client: ${f.name}. Total: ${f.total}. Livraison${zone}. ${f.time}. ${admin}`;
 }
 
 // ---------------------------------------------------------------- the central event
-const HANDLERS = { NEW_ORDER_CREATED: [(order) => dispatch(orderEvent(order))] };
+const HANDLERS = { NEW_ORDER_CREATED: [(order) => dispatch(orderEvent(order))], NEW_FORFAIT_CREATED: [(f) => dispatch(forfaitEvent(f))] };
 const inflight = new Set();
 // Emit an event: the handlers run in the background (waitUntil on Vercel). Returns a promise for tests.
 export function emit(type, payload) {
@@ -155,7 +161,13 @@ export function emit(type, payload) {
 }
 export const settle = () => Promise.allSettled([...inflight]); // tests: wait for background work
 function orderEvent(o) {
-  return { id: o.id, kind: "order", at: Date.now(), order: { id: o.id, name: o.name, total: o.total, at: o.at, zone: o.zone ? o.zone.name : "", n: (o.items || []).reduce((s, i) => s + (i.q || 0), 0) } };
+  const fz = o.forfait ? { id: o.forfait.id, n: o.forfait.n, of: o.forfait.of, slot: o.forfait.slotText || o.forfait.slot } : undefined;
+  return { id: o.id, kind: "order", at: Date.now(), order: { id: o.id, name: o.name, total: o.total, at: o.at, zone: o.zone ? o.zone.name : "", n: (o.items || []).reduce((s, i) => s + (i.q || 0), 0), ...(fz ? { forfait: fz } : {}) } };
+}
+// V6: a new forfait sent from the site (to collect before it starts)
+function forfaitEvent(f) {
+  const slot = (core.FORFAIT_SLOTS.find((s) => s.id === f.slot) || {}).label || f.slot;
+  return { id: f.id, kind: "forfait", at: Date.now(), forfait: { plan: f.planName, start: core.dateFR(f.start), slot, days: f.days.length }, order: { id: f.id, name: f.name, total: f.total, at: f.at, zone: f.zone ? f.zone.name : "", n: f.days.reduce((s, d) => s + d.items.length, 0) } };
 }
 export function testEvent(ch, who) {
   return { id: "T-" + Date.now().toString(36) + crypto.randomBytes(2).toString("hex"), kind: "test", at: Date.now(), only: { ch, who }, order: { id: "TEST", name: "Test PLATELI", total: 0, at: Date.now(), n: 0 } };
@@ -344,9 +356,14 @@ async function sendTelegram(ev, p) {
   if (!token) throw new SendError("Telegram non configuré (TELEGRAM_BOT_TOKEN).", true);
   if (!p.tg) throw new SendError(`Aucun chat Telegram lié pour ${p.name}.`, true);
   const f = facts(ev);
+  const x = ev.forfait || {};
   const text = ev.kind === "test"
     ? `✅ PLATELI · test des alertes\nCe message confirme que ${p.name} reçoit bien les nouvelles commandes sur Telegram.`
-    : `🛎️ Nouvelle commande ${f.no}\nClient : ${f.name}\nTotal : ${f.total}${f.n ? ` · ${f.n} article(s)` : ""} · espèces\nLivraison${f.zone ? " · " + f.zone : ""} · ${f.time}\n${publicUrl()}/#admin`;
+    : ev.kind === "forfait"
+      ? `🧾 Nouveau forfait ${f.no} · ${x.plan}\nClient : ${f.name}\nÀ encaisser avant le début : ${f.total} (espèces)\n${f.n} plats · ${x.days} jours · début ${x.start} · ${x.slot}\nLivraison${f.zone ? " · " + f.zone : ""}\n${publicUrl()}/#admin`
+      : f.fz
+        ? `🍱 Livraison forfait ${f.no}\n${f.fz.id} · jour ${f.fz.n}/${f.fz.of} · ${f.fz.slot}\nClient : ${f.name}${f.n ? ` · ${f.n} plat(s)` : ""} · ${f.paid}\nLivraison${f.zone ? " · " + f.zone : ""} · ${f.time}\n${publicUrl()}/#admin`
+        : `🛎️ Nouvelle commande ${f.no}\nClient : ${f.name}\nTotal : ${f.total}${f.n ? ` · ${f.n} article(s)` : ""} · espèces\nLivraison${f.zone ? " · " + f.zone : ""} · ${f.time}\n${publicUrl()}/#admin`;
   const url = `${E("TELEGRAM_API_BASE") || "https://api.telegram.org"}/bot${token}/sendMessage`;
   let res = await http(url, { method: "POST", json: { chat_id: p.tg, text, disable_web_page_preview: true } });
   // a group turned into a supergroup gets a new id: Telegram gives it, the link is updated and the message sent there
@@ -402,7 +419,9 @@ async function sendWhatsapp(ev, p) {
   const token = E("WHATSAPP_ACCESS_TOKEN"), phoneId = E("WHATSAPP_PHONE_NUMBER_ID");
   if (!token || !phoneId) throw new SendError("WhatsApp non configuré (jeton ou identifiant du numéro).", true);
   const f = facts(ev);
-  const params = ev.kind === "test" ? ["TEST", "Test PLATELI", core.fmtDT(0), f.time] : [f.no, f.name, f.total, f.time];
+  // the approved template keeps its 4 values; V6: for a forfait, the « total » value says what is collected
+  const total = ev.kind === "forfait" ? `${f.total} (forfait, à encaisser avant le début)` : f.fz ? `${f.paid} · ${f.fz.id} jour ${f.fz.n}/${f.fz.of}` : f.total;
+  const params = ev.kind === "test" ? ["TEST", "Test PLATELI", core.fmtDT(0), f.time] : [f.no, f.name, total, f.time];
   const res = await http(`${E("WHATSAPP_API_BASE") || "https://graph.facebook.com"}/${E("WHATSAPP_API_VERSION") || "v22.0"}/${encodeURIComponent(phoneId)}/messages`, {
     method: "POST", headers: { Authorization: "Bearer " + token },
     json: { messaging_product: "whatsapp", to: p.phone.slice(1), type: "template", template: { name: E("WHATSAPP_TEMPLATE") || "nouvelle_commande", language: { code: E("WHATSAPP_TEMPLATE_LANG") || "fr" }, components: [{ type: "body", parameters: params.map((text) => ({ type: "text", text: String(text) })) }] } },
@@ -458,7 +477,9 @@ async function sendPush(ev, d) {
   const v = await vapidKeys(), f = facts(ev);
   const payload = JSON.stringify(ev.kind === "test"
     ? { title: "PLATELI · test des alertes", body: "Les notifications push arrivent bien sur cet appareil.", tag: "test-" + ev.id, url: "/#admin", ev: ev.id, dk: d.k, ack: await ackToken(ev.id, d.k) }
-    : { title: `Nouvelle commande ${f.no}`, body: `${f.name} · ${f.total} · ${f.time}`, tag: "order-" + f.no, order: f.no, url: "/#admin", ev: ev.id, dk: d.k, ack: await ackToken(ev.id, d.k) });
+    : ev.kind === "forfait"
+      ? { title: `Nouveau forfait ${f.no}`, body: `${f.name} · ${(ev.forfait || {}).plan || ""} · à encaisser ${f.total}`, tag: "forfait-" + f.no, url: "/#admin", ev: ev.id, dk: d.k, ack: await ackToken(ev.id, d.k) }
+      : { title: f.fz ? `Livraison forfait ${f.no}` : `Nouvelle commande ${f.no}`, body: f.fz ? `${f.name} · ${f.fz.id} jour ${f.fz.n}/${f.fz.of} · ${f.paid}` : `${f.name} · ${f.total} · ${f.time}`, tag: "order-" + f.no, order: f.no, url: "/#admin", ev: ev.id, dk: d.k, ack: await ackToken(ev.id, d.k) });
   const opts = { TTL: 3600, urgency: "high", timeout: 8000, vapidDetails: { subject: E("VAPID_SUBJECT") || publicUrl().replace(/^http:\/\/localhost.*/, "https://plateli.vercel.app"), publicKey: v.publicKey, privateKey: v.privateKey } };
   const res = await Promise.allSettled(subs.map((s) => webpush.sendNotification(s.sub, payload, opts)));
   const gone = subs.filter((s, i) => res[i].status === "rejected" && [404, 410].includes(res[i].reason?.statusCode));

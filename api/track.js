@@ -3,6 +3,7 @@
 // Returns only what the tracking page needs: never the name, the phone or the shared position.
 // The delivery address is returned only with the token (the device that placed the order); the zone always.
 // V5: the « Prête » step, the times of each step and, once the rider has left, the delivery estimate.
+// V6: for a day of a forfait, which forfait and which day (already paid).
 import crypto from "node:crypto";
 import { handler, send, db, K, ip, limit, query, fail } from "./_lib.js";
 import { origin, publicEta } from "./_eta.js";
@@ -26,6 +27,8 @@ export default handler({
       readyAt: o.readyAt || null, dispatchedAt: o.dispatchedAt || null, deliveredAt: o.deliveredAt || null,
       zone: o.zone ? o.zone.name : null, addr: byToken ? o.addr : null, from: origin().label,
       eta: o.status === 2 ? publicEta(o.eta, o.dispatchedAt) : null,
+      // V6: a day of a forfait (already paid; total = what is left to collect after a change of dish)
+      ...(o.forfait ? { forfait: { id: o.forfait.id, n: o.forfait.n, of: o.forfait.of, date: o.forfait.date, slot: o.forfait.slot, slotText: o.forfait.slotText || "", diff: o.forfait.diff || 0 } } : {}),
     } });
   },
 });

@@ -74,6 +74,15 @@
     },
     "api/notify-hook.js": {
       "maxDuration": 10
+    },
+    "api/forfaits.js": {
+      "maxDuration": 30
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/forfaits?op=tick",
+      "schedule": "5 7 * * *"
+    }
+  ]
 }
