@@ -140,7 +140,7 @@ test("rollback tool: undoes exactly the V4 update (prices of the 3 sections, 2 p
   await applyRollback(r, K, plan);
   const m = (await L.loadMenu()).menu;
   assert.equal(C.findProduct(m, "oriental-green-bowl").price, 15000);
-  assert.equal(C.findProduct(m, "creamy-carbonara").price, 10900);
+  assert.equal(C.findProduct(m, "creamy-carbonara").price, 11900); // pâtes: not part of the V4 update
   assert.equal(C.findProduct(m, "fresh-glow-bowl").image, "img/p/fresh-glow-bowl.webp");
   assert.equal(C.findProduct(m, "pancake-paradise").soldOut, true);
   assert.equal(C.findProduct((await L.loadMenu()).menu, "oriental-green-bowl").price, 15000, "the update does not come back by itself");
@@ -155,7 +155,7 @@ test("prices: cart total and order total computed by the server with the new pri
   const items = [{ pid: "classic-caesar", q: 2, opts: opts(m, "classic-caesar") }, { pid: "avocado-sunrise", q: 1, opts: opts(m, "avocado-sunrise") }, { pid: "creamy-carbonara", q: 1, opts: opts(m, "creamy-carbonara") }];
   const r = await call("/api/orders", { method: "POST", data: { ...customer, items, total: 1 } });
   assert.equal(r.status, 201, JSON.stringify(r.body));
-  assert.equal(r.body.total, 2 * 13000 + 13000 + 10900 + m.settings.fee); // pâtes unchanged
+  assert.equal(r.body.total, 2 * 13500 + 13000 + 11900 + m.settings.fee); // prices of 30/12/2026
   await N.settle();
 });
 

@@ -56,21 +56,21 @@ async def main():
         await expect(cust.locator("footer")).to_contain_text("paiement en espèces à la livraison")
         ok("footer lists the delivery areas and the cash payment")
 
-        print("checkout: Beef Melt Bowl at 17,000 DT, cash only, zone required")
+        print("checkout: Beef Melt Bowl at 17,500 DT (price of 30/12/2026), cash only, zone required")
         await cust.locator('[data-pid="beef-melt-bowl"] [data-add]').click()
         sheet = cust.locator("#czDrawer")
         await expect(sheet).to_have_class(re.compile("open"))
         for c in ["riz|blanc", "fromage|mozzarella", "cuisson|huile"]:
             await sheet.locator(f'[data-sko="{c}"]').click()
-        await expect(cust.locator("#czAdd")).to_contain_text("17,000 DT")
+        await expect(cust.locator("#czAdd")).to_contain_text("17,500 DT")
         await cust.locator("#czAdd").click()
         await cust.locator("#cartBtn").click()
-        await expect(cust.locator("#cartSum")).to_contain_text("19,000 DT")  # 17 + 2 delivery
+        await expect(cust.locator("#cartSum")).to_contain_text("19,500 DT")  # 17.5 + 2 delivery
         await expect(cust.locator("[data-pay]")).to_have_count(0)
         await expect(cust.locator("#cartBody")).not_to_contain_text("Carte")
         await expect(cust.locator(".cash")).to_contain_text("Paiement en espèces à la livraison")
         await expect(cust.locator("#coZone option")).to_have_count(9)
-        ok("17,000 DT in the sheet, 19,000 DT with delivery; no card choice; 8 zones offered")
+        ok("17,500 DT in the sheet, 19,500 DT with delivery; no card choice; 8 zones offered")
         await cust.fill("#coName", "Client V5"); await cust.fill("#coPhone", "55 444 555"); await cust.fill("#coAddr", "Rue Habib Thameur 12, 2e étage")
         await cust.locator("#placeBtn").click()
         await expect(cust.locator("#coErr")).to_have_text("Choisis ta zone de livraison.")
